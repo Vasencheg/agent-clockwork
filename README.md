@@ -99,14 +99,14 @@ cwk answer         # its questions and its finished work, one by one
 
 ## Get it
 
-You need Linux, git, Rust 1.89 or later, [`hc`](https://herdr.dev/core/) for the terminals of the agents, and at least one [agent program](docs/reference/agent-programs.md) that is signed in.
+You need Linux, git, [`hc`](https://herdr.dev/core/) for the terminals of the agents, and at least one [agent program](docs/reference/agent-programs.md) that is signed in.
 
 ```sh
-git clone https://github.com/Vasencheg/agent-clockwork.git
-cd agent-clockwork
-cargo build --release
-install -m 755 target/release/cwk ~/.local/bin/cwk
+curl -L https://github.com/Vasencheg/agent-clockwork/releases/latest/download/cwk-$(uname -m)-linux.tar.gz | tar -xz
+install -D -m 755 cwk-$(uname -m)-linux/cwk ~/.local/bin/cwk
 ```
+
+You can also [build it yourself](docs/getting-started/installation.md) with Rust.
 
 **Want to see it run?** [A clock that does not strike yet](examples/clock/README.md) is a small project to copy. A crew teaches it to strike, asks you one question on the way, and merges once you agree.
 

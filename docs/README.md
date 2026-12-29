@@ -83,6 +83,7 @@ For developers who want to change the code. Read them in this order.
 | [The domain language](architecture/domain-language.md) | Every word of the program, and what each thing is. This is the requirement |
 | [What calls what](architecture/what-calls-what.md) | How a command travels through the code, and what each module does |
 | [Tests and checks](architecture/tests.md) | What must pass, and how the recorded commands work |
+| [Releases](architecture/releases.md) | How a new version is published |
 | [Writing skills](architecture/writing-skills.md) | How to write the texts that instruct agents |
 
 The rules for a change are in [`AGENTS.md`](../AGENTS.md).

@@ -4,9 +4,8 @@
 
 ## What you need
 
-- **Linux.** macOS and Windows have not been tested.
+- **Linux** on an `x86_64` or `aarch64` processor. macOS and Windows have not been tested.
 - **git.** Your project must be a git repository.
-- **Rust with `cargo`**, version 1.89 or later, to build the program.
 - **An agent program**, installed and signed in. The default is `claude` ([Claude Code](https://code.claude.com/docs/en/setup)). `agy` ([Antigravity CLI](https://antigravity.google/docs/cli)) works too. [Agent programs](../reference/agent-programs.md) explains how they differ, and which others you can try.
 - **`hc`** from [herdr-core](https://herdr.dev/core/). It gives each agent a terminal that you can open.
 - **`notify-send`**, if you want desktop notifications. You can use [another program](../guides/notifications.md) instead.
@@ -20,17 +19,28 @@ Agents work unattended, so nobody is there to approve each step. That is why `cw
 
 `cwk` blocks `claude` and `agy` from git commands that their role does not allow, such as `git push`. This prevents mistakes, but it is not a sandbox. If there is anything on your machine that an agent must not reach, [run the agents in a container](../guides/agents-in-a-container.md).
 
-## Build and install
+## Install
 
-In a clone of this repository:
+Download the [latest release](https://github.com/Vasencheg/agent-clockwork/releases/latest), unpack it and copy the program to a folder on your `PATH`:
 
 ```sh
-cargo build --release
-install -m 755 target/release/cwk ~/.local/bin/cwk
+curl -L https://github.com/Vasencheg/agent-clockwork/releases/latest/download/cwk-$(uname -m)-linux.tar.gz | tar -xz
+install -D -m 755 cwk-$(uname -m)-linux/cwk ~/.local/bin/cwk
 cwk --version
 ```
 
-Make sure `~/.local/bin` is on your `PATH`. Agents call `cwk` by name, so it must be on their `PATH` too.
+It needs no libraries of your system, so it runs on any distribution. `SHA256SUMS` in the release has the checksums.
+
+To build it yourself, you need Rust 1.89 or later:
+
+```sh
+git clone https://github.com/Vasencheg/agent-clockwork.git
+cd agent-clockwork
+cargo build --release
+install -D -m 755 target/release/cwk ~/.local/bin/cwk
+```
+
+If `cwk` is not found, add `~/.local/bin` to your `PATH`. Agents call `cwk` by name, so it must be on their `PATH` too.
 
 `cwk` is a single file with its roles, skills, prompts and documents built in. The first command that needs them unpacks them into [a folder on your machine](../reference/files.md#the-machine), because agents open them by path.
 

@@ -4,15 +4,15 @@
 
 ## Install a new version
 
-Stop all motors first. Then build, and overwrite the old file:
+Stop all motors first:
 
 ```sh
 cwk motor stop
-cargo build --release
-install -m 755 target/release/cwk ~/.local/bin/cwk
 ```
 
-Then start your motors again. Your boards are not affected. If your agents run in a container, copy the same file there too.
+Then [install the new version](../getting-started/installation.md) over the old one.
+
+Start your motors again. Your boards are not affected. If your agents run in a container, copy the same file there too.
 
 ## Remove it from a project
 
