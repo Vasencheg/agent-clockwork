@@ -21,6 +21,7 @@ For everybody who changes this repository, person or agent. Read first:
 - In a Markdown page a paragraph is one line, however long, and so is each point of a list `(test)`. Whoever shows the page breaks it to the width of the window. Some programs show a break of ours as a new line in the middle of a sentence.
 - A link inside one page leads to a heading of one word, or it is no link `(test)`. GitHub writes `#two-words` for a longer one, and other programs do not find that. A section that many pages link to is a page of its own.
 - A command of `cwk` stands in no table, but in a list, at the beginning of its point `(test)`. A narrow window breaks it in a table.
+- A page in [`docs/`](docs/) begins with the way back to the contents and to the first page `(test)`. GitHub shows none.
 - What the program prints in a frame is a picture in [`docs/images/`](docs/images/), drawn by [`crates/cli/tests/picture.rs`](crates/cli/tests/picture.rs), and never text `(test)`. A narrow window breaks the lines of a frame.
 - Tests compare names, options, defaults and links `(test)`, and no sentence. So before each release a reader who did not write the pages checks them against the code.
 

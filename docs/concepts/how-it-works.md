@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Concepts
+
 # How it works
 
 Open the case and you will find less than you might expect: a folder of files, a loop, and agents that come and go.

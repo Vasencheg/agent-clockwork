@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Keep the board in git
 
 The board is your project's memory, so it should not get lost. It is already in git: `cwk init` creates a branch called `agent-clockwork`, which shares no commits with your code, and every change to the board is a commit on it. The folder `.agent-clockwork` is the working tree of that branch. If your project is a subfolder `app` of its repository, the branch is called `agent-clockwork-app`.

@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Concepts
+
 # Tasks and goals
 
 Nobody is told to "build the door". One agent gets the motor, another the radio, and a third reviews what they wrote. Each of these pieces is a **task**. "The door" is their **goal**.

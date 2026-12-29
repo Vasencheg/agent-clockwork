@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Getting started
+
 # Your first goal
 
 By the end of this page a small crew will have built something for you, and you will have accepted it. You type a few commands. The rest is conversation.

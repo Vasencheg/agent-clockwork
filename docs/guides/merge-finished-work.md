@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Merge finished work
 
 Accepting work does not merge it: it is still on its branch. The board reminds you:

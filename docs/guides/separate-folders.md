@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Give each branch a folder
 
 By default there is one workbench and one agent at a time. With a folder for each branch, several agents can work side by side. This has a price: more disk space, a full build in every folder, and more merging.

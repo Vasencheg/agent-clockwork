@@ -1,11 +1,6 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
-  <img src="docs/images/logo-light.svg" alt="" width="112" align="right">
-</picture>
-
 # Agent Clockwork
 
-**Wind it up and let it run.**
+![Wind it up and let it run.](docs/images/slogan.svg)
 
 One coding agent is a helper. Five of them are five terminals, and you are the one who keeps them all turning.
 

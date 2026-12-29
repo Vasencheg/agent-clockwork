@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Concepts
+
 # Knowledge
 
 An agent spends half a day measuring and finds that the ADC needs 16 samples. That does not belong in a task, because the next task is about something else. It does not belong in a chat either, because the chat is gone tomorrow. So the agent writes it down for the next one in its role.

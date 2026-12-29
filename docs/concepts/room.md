@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Concepts
+
 # The room
 
 This is where you will spend most of your time. The room is a terminal with the architect in it. You talk about what you want, what comes next and what went wrong, while the other agents work elsewhere.

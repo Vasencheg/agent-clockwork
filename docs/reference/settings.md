@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Reference
+
 # Settings
 
 Settings are written in TOML files. Two commands help you with them:

@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # When work stands still
 
 The clock has stopped ticking. Before you shake it, look. Go through these in order; none of them changes anything:

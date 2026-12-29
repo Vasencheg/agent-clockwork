@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Work in the room
 
 This page picks up where [your first goal](../getting-started/first-goal.md) ends: what to tell the architect, and what to leave to it.

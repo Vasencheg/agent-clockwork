@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Concepts
+
 # Slots and resources
 
 You have one soldering iron and three people who want it. Here nobody grabs it: they queue.

@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Plan work by hand
 
 You can turn every gear with your own finger. That is useful for a small job, or to see exactly how things work. Normally the architect does this for you in the [room](../concepts/room.md).

@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Architecture
+
 # Overview of the code
 
 Agent Clockwork is written in Rust, as a workspace of six crates. It builds one program, `cwk`. There is no server and no database: each command reads files, does one thing and ends. The motor is the same program in a loop.

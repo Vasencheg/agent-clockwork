@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Reference
+
 # Shipped roles, skills and documents
 
 These come with `cwk`. Their source is in `assets/` in this repository. A project can replace a shipped role, but not a shipped skill or document: names that begin with `cwk-` are reserved for those.

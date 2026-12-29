@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Decide on proposals
 
 While fixing the lock, an agent sees that the hinge is dry. It does not oil it, because that is not its job. It files a proposal and carries on with the lock. The decision comes later, from you or from a planner.

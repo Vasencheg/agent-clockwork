@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Install roles
 
 Why train somebody if you can hire them? Install roles that others have written, or that you use in several projects, from a folder or a git repository:

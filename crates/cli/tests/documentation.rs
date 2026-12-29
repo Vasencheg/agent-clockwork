@@ -390,6 +390,31 @@ fn what_the_program_prints_in_a_frame_is_a_picture() {
     }
 }
 
+/// GitHub shows a page without a way to the list that it belongs to.
+#[test]
+fn a_page_begins_with_the_way_back() {
+    let sections = regex(r"(?m)^## (.+)$");
+    let contents = page("docs/README.md");
+    for name in pages_in("docs") {
+        let way_back = match name.split('/').nth(2) {
+            None => "[Agent Clockwork](../README.md) / Documentation".to_string(),
+            Some(_) => {
+                let folder = name.split('/').nth(1).unwrap().replace('-', " ");
+                let section = sections
+                    .captures_iter(&contents)
+                    .map(|captures| captures[1].to_string())
+                    .find(|section| section.to_lowercase() == folder);
+                let section = section.unwrap();
+                format!(
+                    "[Agent Clockwork](../../README.md) / \
+                     [Documentation](../README.md) / {section}"
+                )
+            }
+        };
+        assert_eq!(page(&name).lines().next(), Some(way_back.as_str()), "{name}");
+    }
+}
+
 /// Return the names by which links lead to the headings of a page.
 fn anchors(text: &str) -> BTreeSet<String> {
     let text = regex(r"(?s)```.*?```").replace_all(text, "").into_owned();

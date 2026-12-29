@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Get notifications
 
 A clock that has to be watched misses the point. While a motor is running, you are notified when something is waiting for you: a question, finished work, a stopped task, a proposal, a failed start, or an agent that is stuck. You are notified once about each. By default, notifications are shown with `notify-send` and stay until you close them.

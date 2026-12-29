@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Choose agents and models
 
 Planning a job takes more thought than doing a well-described part of it. So let your strongest model plan and review, and let a cheaper one build. They do not even have to come from the same vendor, because they work together through the board.

@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Share a bench between projects
 
 You have two projects and one bench. Declare the bench once for the whole machine, and agents from both projects share one queue. For what a resource is, see [Slots and resources](../concepts/slots-and-resources.md).

@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Concepts
+
 # Branches and folders
 
 Your project folder is yours. Agents on a task do not work there, and none of them switches your branch while you are using it. They have a workshop of their own.

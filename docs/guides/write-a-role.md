@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Guides
+
 # Write your own role
 
 You rarely have to. Tell the architect what is missing, and `role-crafter` interviews you and writes the role. Somebody may also have written it already: see [Install roles](install-roles.md). This page is for writing a role yourself, or changing one you have.

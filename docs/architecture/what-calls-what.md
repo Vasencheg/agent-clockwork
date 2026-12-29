@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Architecture
+
 # What calls what
 
 A map of this repository: where a command goes, what each crate and module is asked for, and who asks it.

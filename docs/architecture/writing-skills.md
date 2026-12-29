@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Architecture
+
 # Writing skills
 
 How the skills under `assets/skills/` are written. Each is a folder with a `SKILL.md`. A rule marked **(tested)** is checked by `crates/cli/tests/assets.rs`. The others are for a reviewer.

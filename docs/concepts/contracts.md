@@ -1,3 +1,5 @@
+[Agent Clockwork](../../README.md) / [Documentation](../README.md) / Concepts
+
 # Contracts
 
 "I'm done, it's somewhere in the repo" is not much of a handover. Here, each task states what it will deliver **before** it starts, and what it needs from others. That is a contract: a name and a type.
