@@ -1,0 +1,15 @@
+[package]
+name = "cwk-domain"
+description = "Tasks, contracts and the rules over them. No files, no git, no clock."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+sha2 = "0.10"
+

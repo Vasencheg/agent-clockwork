@@ -1,0 +1,301 @@
+# Work that needs a check does not start while the check says no.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Release the lock" --role architect --branch feat/lock --gives driver:file
+  ✓ doo-0001  new  Release the lock
+$ cwk task new "Design the role" --role role-crafter --parent doo-0001 --gives role_name:string
+  ✓ doo-0002  new  Design the role
+$ cwk motor once --slots 1
+  ✓ doo-0002  role-crafter  Design the role
+  · role-crafter has no agent in settings, so it uses the default: claude.
+$ cwk task hand-off --id doo-0002 --report "Designed." --delivers role_name=locksmith --how hand --source "the person"
+  ✓ doo-0002  fixed  Design the role
+  · delivered: doo-0002.role_name
+  · stage: in-progress → fixed
+
+# The goal is told of, together with what is still missing from its plan.
+
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! doo-0001  architect  doo-0001 has all tasks beneath it finished: no task there promises driver │
+  │                        if no work for it is missing, check the result, then cwk task hand-off    │
+  │                        --id doo-0001 --report "..."                                              │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role          state            branch     title                                   │
+  │ ● doo-0001     architect     1/1 handed over  feat/lock  Release the lock                        │
+  │ └─ ✓ doo-0002  role-crafter  fixed                       Design the role                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/lock
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task new "Drive the motor" --role developer --parent doo-0001 --gives driver:file --gives stop:string
+  ✓ doo-0003  new  Drive the motor
+$ cwk task new "Review it" --role reviewer --parent doo-0001 --kind review --gives result:verdict --needs doo-0003.driver
+  ✓ doo-0004  new  Review it
+$ cwk task new "Merge the lock" --role integrator --parent doo-0001 --gives result:verdict --needs doo-0004.result --brief "Merge it."
+  ✓ doo-0005  new  Merge the lock
+
+# What no agent has begun can be edited. What would never end is refused.
+
+$ cwk task edit --id doo-0004 --needs doo-0003.stop --brief "Look at the stop too."
+  ✓ doo-0004  new  Review it
+  · edited: new description, now needs doo-0003.stop
+$ cwk task edit --id doo-0004 --without doo-0003.stop
+  ✓ doo-0004  new  Review it
+  · edited: no longer needs doo-0003.stop
+$ cwk task edit --id doo-0004 --without doo-0003.stop
+  ✗ doo-0004 does not need doo-0003.stop.
+  [1]
+$ cwk task edit --id doo-0005 --needs doo-0004.result
+  ✗ doo-0005 needs doo-0004.result already.
+  [1]
+$ cwk task edit --id doo-0004 --needs doo-0005.result
+  ✗ doo-0005.result is delivered only after this work, so waiting for it would never end.
+  [1]
+$ cwk task edit --id doo-0004 --needs doo-0001.driver
+  ✗ doo-0001.driver is delivered only after this work, so waiting for it would never end.
+  [1]
+$ cwk task edit --id doo-0004 --needs doo-0003.nothing
+  ✗ doo-0003 does not promise nothing. It promises: driver, stop.
+  [1]
+$ cwk task edit --id doo-0004 --brief ""
+  ✗ a description cannot be empty. Leave it out to keep the old one.
+  [1]
+$ cwk task edit --id doo-0005 --brief "Merge it."
+  ✗ doo-0005 stays as it is. Give another description, or what it needs.
+  [1]
+$ cwk task new "Test it" --role reviewer --parent doo-0001 --needs doo-0001.driver
+  ✗ doo-0001.driver is delivered only after this work, so waiting for it would never end.
+  [1]
+$ cwk task edit --id doo-0002 --brief "Another."
+  ✗ doo-0002 was begun already, and only a task that no agent has begun can be edited.
+  [1]
+$ cwk --as developer task edit --id doo-0004 --brief "Say pass."
+  ✗ developer does not plan, and only a planning role may do this. Report what is missing to the role
+  that plans.
+  [1]
+$ cwk task show --id doo-0004
+  ╭─ doo-0004 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Review it                                                                                        │
+  │                                                                                                  │
+  │ kind        review                                                                               │
+  │ role        reviewer                                                                             │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       waiting on doo-0003.driver                                                           │
+  │ under       doo-0001                                                                             │
+  │ folder      /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk                                │
+  │ gives       result : verdict  [owed]                                                             │
+  │ needs       doo-0003.driver                                                                      │
+  │                                                                                                  │
+  │ Look at the stop too.                                                                            │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk motor once --slots 1
+  ✓ doo-0003  developer  Drive the motor
+  · developer has no agent in settings, so it uses the default: claude.
+$ export CWK_ROLE=developer CWK_TASK_ID=doo-0003 CWK_BOARD=$PWD/.agent-clockwork; cd .agent-clockwork/trees/door_cwk && echo "drive" > motor.c && cwk ipc task checkpoint --message "Drive it" --files motor.c && cwk ipc task hand-off --report "It turns." --delivers driver=motor.c --delivers stop=brake --how code --source motor.c
+  ok: doo-0003 is in-progress: Drive the motor
+  - commit 8e9289c: Drive it
+  ok: doo-0003 is fixed: Drive the motor
+  - delivered: doo-0003.driver
+  - delivered: doo-0003.stop
+  - stage: in-progress → fixed
+$ cwk motor once --slots 1
+  ✓ doo-0004  reviewer  Review it
+  · reviewer has no agent in settings, so it uses the default: claude.
+$ cwk task edit --id doo-0004 --brief "Too late."
+  ✗ doo-0004 was begun already, and only a task that no agent has begun can be edited.
+  [1]
+$ cwk task hand-off --id doo-0004 --report "It never stops." --delivers result=fail --how hand --source "motor.c"
+  ✓ doo-0004  fixed  Review it
+  · delivered: doo-0004.result
+  · stage: in-progress → fixed
+
+# The merge waits, until the check passes or its failure is accepted.
+
+$ cwk motor next --slots 1
+  no task is waiting to start
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! doo-0004  reviewer  doo-0004 did not pass.                                                     │
+  │                       read `cwk task show --id doo-0004` and send back the work it was built on, │
+  │                       or accept the failure with `cwk task accept --despite`                     │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role          state                      branch     title                         │
+  │ ● doo-0001     architect     3/4 handed over            feat/lock  Release the lock              │
+  │ ├─ ✓ doo-0002  role-crafter  fixed                                 Design the role               │
+  │ ├─ ✓ doo-0003  developer     fixed                                 Drive the motor               │
+  │ ├─ ✗ doo-0004  reviewer      did not pass                          Review it                     │
+  │ └─ ○ doo-0005  integrator    waits for doo-0004.result             Merge the lock                │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/lock
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task start --id doo-0005
+  ✗ doo-0005 is not ready to start. To see why: `cwk task show --id doo-0005`.
+  [1]
+$ cwk task accept --id doo-0003 --report "Read it." --despite "The brake is on the other board."
+  ✓ doo-0003  closed  Drive the motor
+  · stage: fixed → closed
+$ cwk task accept --id doo-0004 --report "Read it." --despite "The brake is on the other board."
+  ✓ doo-0004  closed  Review it
+  · stage: fixed → closed
+$ cwk motor next --slots 1
+  ╭─ Starts now ─────────────────────────────────────────────────────────────────────────────────────╮
+  │ task      role        title                                                                      │
+  │ doo-0005  integrator  Merge the lock                                                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ grep "task edited" .agent-clockwork/journal.jsonl
+  {"at": "<time>+00:00", "what": "task edited", "task": "doo-0004", "brief-before": "", "needs-added": "doo-0003.stop"}
+  {"at": "<time>+00:00", "what": "task edited", "task": "doo-0004", "needs-removed": "doo-0003.stop"}
+
+# Work outside of a goal can need a check beneath it. The goal may be finished and the
+# check not accepted: somebody is still told of it.
+
+$ cwk motor once --slots 1
+  ✓ doo-0005  integrator  Merge the lock
+  · integrator has no agent in settings, so it uses the default: claude.
+$ cwk task hand-off --id doo-0005 --report "Merged." --delivers result=pass --how hand --source "the bench"
+  ✓ doo-0005  fixed  Merge the lock
+  · delivered: doo-0005.result
+  · stage: in-progress → fixed
+$ cwk task new "Second door" --role architect --branch feat/second --gives report:string
+  ✓ doo-0006  new  Second door
+$ cwk task new "Look at it" --role reviewer --parent doo-0006 --gives result:verdict
+  ✓ doo-0007  new  Look at it
+$ cwk task new "Paint it" --role developer --branch feat/paint --needs doo-0007.result
+  ✓ doo-0008  new  Paint it
+$ cwk motor once --slots 1
+  ✓ doo-0007  reviewer  Look at it
+  · reviewer has no agent in settings, so it uses the default: claude.
+$ cwk task hand-off --id doo-0007 --report "It leaks." --delivers result=fail --how hand --source "the bench"
+  ✓ doo-0007  fixed  Look at it
+  · delivered: doo-0007.result
+  · stage: in-progress → fixed
+$ cwk task hand-off --id doo-0006 --report "Good enough." --despite "Known fault" --delivers report=done --how hand --source "the bench"
+  ✓ doo-0006  fixed  Second door
+  · delivered: doo-0006.report
+  · stage: in-progress → fixed
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! doo-0001  architect  doo-0001 has all tasks beneath it finished.                               │
+  │                        if no work for it is missing, check the result, then cwk task hand-off    │
+  │                        --id doo-0001 --report "..."                                              │
+  │ ! doo-0007  reviewer   doo-0007 did not pass.                                                    │
+  │                        read `cwk task show --id doo-0007` and send back the work it was built    │
+  │                        on, or accept the failure with `cwk task accept --despite`                │
+  │ ✓ doo-0006  architect  Second door                                                               │
+  ╰───────────────────────────────────────────────────────────────────────────────────── cwk answer ─╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role          state                      branch       title                       │
+  │ ● doo-0001     architect     4/4 handed over            feat/lock    Release the lock            │
+  │ ├─ ✓ doo-0002  role-crafter  fixed                                   Design the role             │
+  │ ├─ ✓ doo-0003  developer     closed                                  Drive the motor             │
+  │ ├─ ✓ doo-0004  reviewer      closed                                  Review it                   │
+  │ └─ ✓ doo-0005  integrator    fixed                                   Merge the lock              │
+  │ ✓ doo-0006     architect     fixed                      feat/second  Second door                 │
+  │ └─ ✗ doo-0007  reviewer      did not pass                            Look at it                  │
+  │ ○ doo-0008     developer     waits for doo-0007.result  feat/paint   Paint it                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/second
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task accept --id doo-0007 --report "Seen." --despite "Known fault"
+  ✓ doo-0007  closed  Look at it
+  · stage: fixed → closed
+$ cwk motor next --slots 1
+  ╭─ Starts now ─────────────────────────────────────────────────────────────────────────────────────╮
+  │ task      role       title                                                                       │
+  │ doo-0008  developer  Paint it                                                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+# What came back was begun, so it is not edited.
+
+$ cwk task send-back --id doo-0006 --reason "Name the fault."
+  ✓ doo-0006  in-progress  Second door
+  · withdrawn: doo-0006.report, because Name the fault.
+  · stage: fixed → in-progress
+$ cwk task edit --id doo-0006 --brief "Something else"
+  ✗ doo-0006 was begun already, and only a task that no agent has begun can be edited.
+  [1]
+
+# Beneath an abandoned goal nothing can be sent back, so the plan has to change.
+
+$ cwk task new "Third door" --role architect --branch feat/third
+  ✓ doo-0009  new  Third door
+$ cwk task new "Look at it" --role reviewer --parent doo-0009 --gives result:verdict
+  ✓ doo-0010  new  Look at it
+$ cwk task new "Paint it" --role developer --branch feat/paint --needs doo-0010.result --needs doo-0003.driver --brief "In red."
+  ✓ doo-0011  new  Paint it
+$ cwk task start --id doo-0010
+  ✓ doo-0010  in-progress  Look at it
+  ✓ doo-0009  in-progress  Third door
+  · doo-0010 stage: new → in-progress
+  · doo-0009 stage: new → in-progress
+  · reviewer has no agent in settings, so it uses the default: claude.
+$ cwk task hand-off --id doo-0010 --report "It leaks." --delivers result=fail --how hand --source "the bench"
+  ✓ doo-0010  fixed  Look at it
+  · delivered: doo-0010.result
+  · stage: in-progress → fixed
+$ cwk task abandon --id doo-0009 --reason "Not wanted."
+  ✓ doo-0009  abandoned  Third door
+  · stage: in-progress → abandoned
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! doo-0001  architect  doo-0001 has all tasks beneath it finished.                               │
+  │                        if no work for it is missing, check the result, then cwk task hand-off    │
+  │                        --id doo-0001 --report "..."                                              │
+  │ ! doo-0006  architect  doo-0006 has all tasks beneath it finished: no task there promises report │
+  │                        if no work for it is missing, check the result, then cwk task hand-off    │
+  │                        --id doo-0006 --report "..."                                              │
+  │ ! doo-0011  developer  doo-0011 needs something no task will deliver now.                        │
+  │                        change the plan: `cwk task show --id doo-0011` shows what is missing      │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role          state                                 branch       title            │
+  │ ● doo-0001     architect     4/4 handed over                       feat/lock    Release the lock │
+  │ ├─ ✓ doo-0002  role-crafter  fixed                                              Design the role  │
+  │ ├─ ✓ doo-0003  developer     closed                                             Drive the motor  │
+  │ ├─ ✓ doo-0004  reviewer      closed                                             Review it        │
+  │ └─ ✓ doo-0005  integrator    fixed                                              Merge the lock   │
+  │ ● doo-0006     architect     1/1 handed over                       feat/second  Second door      │
+  │ └─ ✓ doo-0007  reviewer      closed                                             Look at it       │
+  │ ○ doo-0008     developer     ready                                 feat/paint   Paint it         │
+  │ ⊘ doo-0009     architect     abandoned                             feat/third   Third door       │
+  │ └─ ✗ doo-0010  reviewer      did not pass                                       Look at it       │
+  │ ○ doo-0011     developer     stranded, nothing will deliver        feat/paint   Paint it         │
+  │                              doo-0010.result                                                     │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/third
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task edit --id doo-0011 --brief " " --without doo-0010.result
+  ✗ a description cannot be empty. Leave it out to keep the old one.
+  [1]
+$ cwk task edit --id doo-0011 --without doo-0010.result --needs doo-0010.result
+  ✗ doo-0009 was abandoned, so doo-0010.result is never delivered.
+  [1]
+$ cwk task edit --id doo-0011 --without doo-0010.result
+  ✓ doo-0011  new  Paint it
+  · edited: no longer needs doo-0010.result
+$ cwk task show --id doo-0011
+  ╭─ doo-0011 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Paint it                                                                                         │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       waits for feat/lock in main                                                          │
+  │ branch      feat/paint                                                                           │
+  │ needs       doo-0003.driver                                                                      │
+  │                                                                                                  │
+  │ In red.                                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

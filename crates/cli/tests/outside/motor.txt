@@ -1,0 +1,71 @@
+# A round starts what is ready, with a folder for each branch.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ printf '\n[isolation]\nuse = "worktree"\n' >> .agent-clockwork/settings.toml
+$ cwk task new "Open the door" --role developer --branch feat/door
+  ✓ doo-0001  new  Open the door
+$ cwk task new "Paint the door" --role developer --branch feat/paint
+  ✓ doo-0002  new  Paint the door
+$ cwk task new "Oil the hinge" --role developer --branch fix/hinge
+  ✓ doo-0003  new  Oil the hinge
+$ cwk motor once --slots 2
+  ✓ doo-0001  developer  Open the door
+  ✓ doo-0002  developer  Paint the door
+  · developer has no agent in settings, so it uses the default: claude.
+$ ls .agent-clockwork/trees
+  feat-door
+  feat-paint
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state        branch      title                                            │
+  │ ● doo-0001  developer  in-progress  feat/door   Open the door                                    │
+  │ ● doo-0002  developer  in-progress  feat/paint  Paint the door                                   │
+  │ ○ doo-0003  developer  ready        fix/hinge   Oil the hinge                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ feat-door is for feat/door  doo-0001
+  ⎇ feat-paint is for feat/paint  doo-0002
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk motor once --slots 2
+  ✗ nothing was started: nothing is ready, or no slot or resource is free. `cwk motor next` shows
+  which.
+  [1]
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state        branch      title                                            │
+  │ ● doo-0001  developer  in-progress  feat/door   Open the door                                    │
+  │ ● doo-0002  developer  in-progress  feat/paint  Paint the door                                   │
+  │ ○ doo-0003  developer  ready        fix/hinge   Oil the hinge                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ feat-door is for feat/door  doo-0001
+  ⎇ feat-paint is for feat/paint  doo-0002
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk --as developer motor once
+  ✗ developer does not plan, and only a planning role may do this. Report what is missing to the role
+  that plans.
+  [1]
+$ cwk motor stop
+  ✗ no motor is running on this board.
+  [1]
+$ echo 'use = "nothing"' >> .agent-clockwork/settings.toml && cwk board
+  ✗ .agent-clockwork/settings.toml: <reason>
+  ! What waits for you could not be read. Finished work is in cwk board --finished
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state        branch      title                                            │
+  │ ● doo-0001  developer  in-progress  feat/door   Open the door                                    │
+  │ ● doo-0002  developer  in-progress  feat/paint  Paint the door                                   │
+  │ ○ doo-0003  developer  ready        fix/hinge   Oil the hinge                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+  [1]
+$ cwk motor start
+  ✗ .agent-clockwork/settings.toml: <reason>
+  [1]

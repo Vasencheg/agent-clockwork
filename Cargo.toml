@@ -1,0 +1,21 @@
+# Each layer of the engine is a crate, so the compiler refuses an import against the order:
+# domain <- operations <- application <- cli, domain <- adapters <- application, and
+# domain <- presenters <- cli.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+unwrap_used = "warn"
+expect_used = "warn"

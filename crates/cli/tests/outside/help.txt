@@ -1,0 +1,644 @@
+# Every command says what it takes, to a person and to an agent.
+
+$ cwk
+  ╭─ cwk ────────────────────────────────────────────────────────────────────────────────────────────╮
+  │ Agent Clockwork: a crew of agents for your project. Wind it up and let it run.                   │
+  │                                                                                                  │
+  │ cwk [--board PATH] [--as ROLE] <command>, or cwk --version                                       │
+  │                                                                                                  │
+  │ init       start a board here                                                                    │
+  │ board      show the tasks and what blocks them                                                   │
+  │ answer     answer questions put to you, accept finished work or send it back                     │
+  │ room       talk with the agent that plans, or look in on one at work                             │
+  │ task       create, start, hand over and accept tasks                                             │
+  │            new  show  diff  start  prompt  hand-off  send-back  accept  checkpoint  attach  ask  │
+  │            answer  halt  lift  edit  priority  branch  abandon                                   │
+  │ ipc        the same commands for an agent: plain text, only what it may use                      │
+  │ agent      show the supported agents and which are installed                                     │
+  │            list                                                                                  │
+  │ settings   show what can be set, and where                                                       │
+  │            show  example                                                                         │
+  │ hook       callbacks from the agent programs, not typed by hand                                  │
+  │            started  before-command                                                               │
+  │ proposal   suggest work that is not planned yet                                                  │
+  │            new  show  list  take  reject                                                         │
+  │ resource   declare limited resources and see who holds them                                      │
+  │            declare  list  hold  release  undeclare                                               │
+  │ motor      run the loop that starts tasks and delivers news                                      │
+  │            next  start  status  stop  once                                                       │
+  │ role       show the roles and the prompt each one gets                                           │
+  │            list  check  install  prompt                                                          │
+  │ knowledge  keep what a role has found out for later sessions                                     │
+  │            list  show  write                                                                     │
+  ╰─────────────────────────────────────────────────────────────────────────── cwk <command> --help ─╯
+$ cwk --help
+  ╭─ cwk ────────────────────────────────────────────────────────────────────────────────────────────╮
+  │ Agent Clockwork: a crew of agents for your project. Wind it up and let it run.                   │
+  │                                                                                                  │
+  │ cwk [--board PATH] [--as ROLE] <command>, or cwk --version                                       │
+  │                                                                                                  │
+  │ init       start a board here                                                                    │
+  │ board      show the tasks and what blocks them                                                   │
+  │ answer     answer questions put to you, accept finished work or send it back                     │
+  │ room       talk with the agent that plans, or look in on one at work                             │
+  │ task       create, start, hand over and accept tasks                                             │
+  │            new  show  diff  start  prompt  hand-off  send-back  accept  checkpoint  attach  ask  │
+  │            answer  halt  lift  edit  priority  branch  abandon                                   │
+  │ ipc        the same commands for an agent: plain text, only what it may use                      │
+  │ agent      show the supported agents and which are installed                                     │
+  │            list                                                                                  │
+  │ settings   show what can be set, and where                                                       │
+  │            show  example                                                                         │
+  │ hook       callbacks from the agent programs, not typed by hand                                  │
+  │            started  before-command                                                               │
+  │ proposal   suggest work that is not planned yet                                                  │
+  │            new  show  list  take  reject                                                         │
+  │ resource   declare limited resources and see who holds them                                      │
+  │            declare  list  hold  release  undeclare                                               │
+  │ motor      run the loop that starts tasks and delivers news                                      │
+  │            next  start  status  stop  once                                                       │
+  │ role       show the roles and the prompt each one gets                                           │
+  │            list  check  install  prompt                                                          │
+  │ knowledge  keep what a role has found out for later sessions                                     │
+  │            list  show  write                                                                     │
+  ╰─────────────────────────────────────────────────────────────────────────── cwk <command> --help ─╯
+$ cwk ipc --help
+  You are a person.
+  .
+  cwk ipc task show [--id ID]
+    show one task in full
+  cwk ipc task prompt [--id ID]
+    print the full prompt an agent gets for the task
+  cwk ipc task checkpoint [--id ID] --message TEXT [--files PATH]
+    commit the work done so far and record it
+  cwk ipc task attach [--id ID] --name NAME [--file PATH]
+    attach a log, a trace or a capture to the task
+  cwk ipc task ask [--id ID] --text TEXT [--to ROLE | --merge]
+    ask a question; the answer arrives on the task
+  cwk ipc task halt [--id ID] --reason REASON [--kind {environment,escalation}]
+    stop a task with a reason
+  cwk ipc task hand-off [--id ID] --report REPORT [--despite WHY] [--delivers NAME=VALUE] [--how {code,hand,outside}] [--source SOURCE]
+    deliver what was promised
+  cwk ipc proposal new [--why WHY] [--about ID] title
+    file a proposal
+  cwk ipc proposal list
+    list proposals and their decisions
+  cwk ipc proposal show --id ID
+    show one proposal in full
+  cwk ipc knowledge list [--role ROLE]
+    list your role's notes; for a person, the notes of every role
+  cwk ipc knowledge show --id ID [--role ROLE]
+    show one note in full
+  cwk ipc knowledge write --id ID [--role ROLE] text
+    write a note, or replace it
+  cwk ipc role list
+    list the roles on this board
+  cwk ipc role check --id ID
+    check that a role can work, and that what its file names exists
+  cwk ipc role prompt --id ID
+    print the full prompt of a role
+  cwk ipc board [--finished] [--abandoned] [--all] [--last N]
+    show the tasks and what blocks them
+  cwk ipc task new --role ROLE [--kind {task,bugfix,feature,review,doc}] [--brief BRIEF] (--branch NAME | --parent ID) [--priority {urgent,high,normal,low}] [--gives NAME:TYPE] [--needs ID.NAME] [--takes RESOURCE] title
+    create a task
+  cwk ipc task edit [--id ID] [--brief BRIEF] [--needs ID.NAME] [--without ID.NAME]
+    change a task that no agent has begun
+  cwk ipc task answer [--id ID] [--text TEXT] [--yes | --no]
+    answer the question on a task
+  cwk ipc task accept [--id ID] --report REPORT [--despite WHY]
+    accept delivered work and close it
+  cwk ipc task send-back [--id ID] --reason REASON
+    send delivered work back with a reason
+  cwk ipc task lift [--id ID]
+    let a stopped task go on
+  cwk ipc task priority [--id ID] --to {urgent,high,normal,low}
+    change the priority of a task
+  cwk ipc task branch [--id ID] --to NAME
+    name the branch of a task, or rename it
+  cwk ipc task abandon [--id ID] --reason REASON
+    give up a task with a reason
+  cwk ipc proposal take --id ID --role ROLE [--kind {task,bugfix,feature,review,doc}] [--brief BRIEF] (--branch NAME | --parent ID) [--priority {urgent,high,normal,low}] [--gives NAME:TYPE] [--needs ID.NAME] [--takes RESOURCE]
+    turn a proposal into a task
+  cwk ipc proposal reject --id ID --reason REASON
+    reject a proposal with a reason
+  cwk ipc resource list
+    list resources and who holds them
+  cwk ipc resource declare --id ID [--capacity N] [--description TEXT]
+    declare a resource and how many there are
+  cwk ipc resource undeclare --id ID
+    remove a resource
+  .
+  A long text is given as `-` and piped in: cwk ipc task hand-off --report - < report.md
+$ for command in init board answer room task "task new" "task show" "task diff" "task start" "task prompt" "task hand-off" "task send-back" "task accept" "task checkpoint" "task attach" "task ask" "task answer" "task halt" "task lift" "task priority" "task branch" "task abandon"; do cwk $command --help; done
+  ╭─ cwk init ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ start a board here                                                                               │
+  │                                                                                                  │
+  │ cwk init [options]                                                                               │
+  │                                                                                                  │
+  │ --prefix LETTERS    what the names of new tasks begin with, as in `acm` for acm-1a2b (default:   │
+  │                     from the name of the folder)                                                 │
+  │ --remote ADDRESS    a repository for the board alone, which you can send it to; nothing is sent  │
+  │                     by itself                                                                    │
+  │ --as ROLE           role you act in (default: you are a person)                                  │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk board ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ show the tasks and what blocks them                                                              │
+  │                                                                                                  │
+  │ cwk board [options]                                                                              │
+  │                                                                                                  │
+  │ --finished     show finished work instead, the latest first                                      │
+  │ --abandoned    show abandoned work instead, with the reasons                                     │
+  │ --all          show the work, what is finished and what is abandoned                             │
+  │ --last N       how many finished or abandoned goals to show (default: 20)                        │
+  │ --watch        keep it on the screen, read afresh, until Ctrl+C                                  │
+  │ --as ROLE      role you act in (default: you are a person)                                       │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk answer ─────────────────────────────────────────────────────────────────────────────────────╮
+  │ answer questions put to you, accept finished work or send it back                                │
+  │                                                                                                  │
+  │ cwk answer [options]                                                                             │
+  │                                                                                                  │
+  │ --id ID      task ID (default: all that waits for you)                                           │
+  │ --as ROLE    role you act in (default: you are a person)                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk room ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ talk with the agent that plans, or look in on one at work                                        │
+  │                                                                                                  │
+  │ cwk room [options]                                                                               │
+  │                                                                                                  │
+  │ --id ID        open the terminal of the agent on this task                                       │
+  │ --role ROLE    the planning role that gets the room, if there are several                        │
+  │ --fresh        start a new conversation; the old one is not resumed                              │
+  │ --as ROLE      role you act in (default: you are a person)                                       │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ create, start, hand over and accept tasks                                                        │
+  │                                                                                                  │
+  │ cwk task <command>                                                                               │
+  │                                                                                                  │
+  │ new         create a task                                                                        │
+  │ show        show one task in full                                                                │
+  │ diff        show what the work on the task changes, by its branch                                │
+  │ start       start an agent on the task                                                           │
+  │ prompt      print the full prompt an agent gets for the task                                     │
+  │ hand-off    deliver what was promised                                                            │
+  │ send-back   send delivered work back with a reason                                               │
+  │ accept      accept delivered work and close it                                                   │
+  │ checkpoint  commit the work done so far and record it                                            │
+  │ attach      attach a log, a trace or a capture to the task                                       │
+  │ ask         ask a question; the answer arrives on the task                                       │
+  │ answer      answer the question on a task                                                        │
+  │ halt        stop a task with a reason                                                            │
+  │ lift        let a stopped task go on                                                             │
+  │ edit        change a task that no agent has begun                                                │
+  │ priority    change the priority of a task                                                        │
+  │ branch      name the branch of a task, or rename it                                              │
+  │ abandon     give up a task with a reason                                                         │
+  ╰────────────────────────────────────────────────────────────────────── cwk task <command> --help ─╯
+  ╭─ cwk task new ───────────────────────────────────────────────────────────────────────────────────╮
+  │ create a task                                                                                    │
+  │                                                                                                  │
+  │ cwk task new TITLE --role ROLE (--branch NAME | --parent ID) [options]                           │
+  │                                                                                                  │
+  │ TITLE                needed   the task in a few words                                            │
+  │ --role ROLE          needed   who does it: `cwk role list`                                       │
+  │ --branch NAME        needed*  git branch, as in feat/factory-reset                               │
+  │ --parent ID          needed*  the goal it is a part of; without --branch it takes the branch of  │
+  │                               the goal                                                           │
+  │ --kind KIND                   kind of work (default: task); one of: task, bugfix, feature,       │
+  │                               review, doc                                                        │
+  │ --brief BRIEF                 the description: what to do and when it is done                    │
+  │ --priority PRIORITY           priority (default: normal); one of: urgent, high, normal, low      │
+  │ --gives NAME:TYPE             what it delivers, as in code:file; may be repeated                 │
+  │ --needs ID.NAME               what another task delivers to it; may be repeated                  │
+  │ --takes RESOURCE              limited resource the task needs while it runs                      │
+  │ --as ROLE                     role you act in (default: you are a person)                        │
+  │ * one of these                                                                                   │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task show ──────────────────────────────────────────────────────────────────────────────────╮
+  │ show one task in full                                                                            │
+  │                                                                                                  │
+  │ cwk task show [options]                                                                          │
+  │                                                                                                  │
+  │ --id ID      task ID (default: the task this agent is on)                                        │
+  │ --as ROLE    role you act in (default: you are a person)                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task diff ──────────────────────────────────────────────────────────────────────────────────╮
+  │ show what the work on the task changes, by its branch                                            │
+  │                                                                                                  │
+  │ cwk task diff [options]                                                                          │
+  │                                                                                                  │
+  │ --id ID      task ID (default: the task this agent is on)                                        │
+  │ --files      only the names of the files                                                         │
+  │ --as ROLE    role you act in (default: you are a person)                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task start ─────────────────────────────────────────────────────────────────────────────────╮
+  │ start an agent on the task                                                                       │
+  │                                                                                                  │
+  │ cwk task start [options]                                                                         │
+  │                                                                                                  │
+  │ --id ID      task ID (default: the task this agent is on)                                        │
+  │ --as ROLE    role you act in (default: you are a person)                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task prompt ────────────────────────────────────────────────────────────────────────────────╮
+  │ print the full prompt an agent gets for the task                                                 │
+  │                                                                                                  │
+  │ cwk task prompt [options]                                                                        │
+  │                                                                                                  │
+  │ --id ID      task ID (default: the task this agent is on)                                        │
+  │ --raw        print the exact text the agent gets                                                 │
+  │ --as ROLE    role you act in (default: you are a person)                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task hand-off ──────────────────────────────────────────────────────────────────────────────╮
+  │ deliver what was promised                                                                        │
+  │                                                                                                  │
+  │ cwk task hand-off --report REPORT [options]                                                      │
+  │                                                                                                  │
+  │ --report REPORT        needed  what was done, checked and left out                               │
+  │ --id ID                        task ID (default: the task this agent is on)                      │
+  │ --despite WHY                  reason to go on although a check failed                           │
+  │ --delivers NAME=VALUE          a promised value; may be repeated                                 │
+  │ --how HOW                      how the values were made: by code, by hand, or outside this       │
+  │                                board. Required with --delivers; one of: code, hand, outside      │
+  │ --source SOURCE                where the values came from: the program, the person, the          │
+  │                                datasheet or the bench. Required with --delivers                  │
+  │ --as ROLE                      role you act in (default: you are a person)                       │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task send-back ─────────────────────────────────────────────────────────────────────────────╮
+  │ send delivered work back with a reason                                                           │
+  │                                                                                                  │
+  │ cwk task send-back --reason REASON [options]                                                     │
+  │                                                                                                  │
+  │ --reason REASON  needed  what has to change                                                      │
+  │ --id ID                  task ID (default: the task this agent is on)                            │
+  │ --as ROLE                role you act in (default: you are a person)                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task accept ────────────────────────────────────────────────────────────────────────────────╮
+  │ accept delivered work and close it                                                               │
+  │                                                                                                  │
+  │ cwk task accept --report REPORT [options]                                                        │
+  │                                                                                                  │
+  │ --report REPORT  needed  why the result is good                                                  │
+  │ --id ID                  task ID (default: the task this agent is on)                            │
+  │ --despite WHY            reason to go on although a check failed                                 │
+  │ --as ROLE                role you act in (default: you are a person)                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task checkpoint ────────────────────────────────────────────────────────────────────────────╮
+  │ commit the work done so far and record it                                                        │
+  │                                                                                                  │
+  │ cwk task checkpoint --message TEXT [options]                                                     │
+  │                                                                                                  │
+  │ --message TEXT  needed  what this increment was                                                  │
+  │ --id ID                 task ID (default: the task this agent is on)                             │
+  │ --files PATH            only these files (default: all tracked files that changed)               │
+  │ --as ROLE               role you act in (default: you are a person)                              │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task attach ────────────────────────────────────────────────────────────────────────────────╮
+  │ attach a log, a trace or a capture to the task                                                   │
+  │                                                                                                  │
+  │ cwk task attach --name NAME [options]                                                            │
+  │                                                                                                  │
+  │ --name NAME  needed  file name to keep it under                                                  │
+  │ --id ID              task ID (default: the task this agent is on)                                │
+  │ --file PATH          file to read (default: standard input)                                      │
+  │ --as ROLE            role you act in (default: you are a person)                                 │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task ask ───────────────────────────────────────────────────────────────────────────────────╮
+  │ ask a question; the answer arrives on the task                                                   │
+  │                                                                                                  │
+  │ cwk task ask --text TEXT [options]                                                               │
+  │                                                                                                  │
+  │ --text TEXT  needed  the question                                                                │
+  │ --id ID              task ID (default: the task this agent is on)                                │
+  │ --to ROLE            a role, or `person` (default: the author of the task)                       │
+  │ --merge              ask the person to agree to merging the branch as it is now                  │
+  │ --as ROLE            role you act in (default: you are a person)                                 │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task answer ────────────────────────────────────────────────────────────────────────────────╮
+  │ answer the question on a task                                                                    │
+  │                                                                                                  │
+  │ cwk task answer [options]                                                                        │
+  │                                                                                                  │
+  │ --id ID        task ID (default: the task this agent is on)                                      │
+  │ --text TEXT    the answer; with `--yes` or `--no` it can be omitted                              │
+  │ --yes          agree to a merge                                                                  │
+  │ --no           refuse a merge                                                                    │
+  │ --as ROLE      role you act in (default: you are a person)                                       │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task halt ──────────────────────────────────────────────────────────────────────────────────╮
+  │ stop a task with a reason                                                                        │
+  │                                                                                                  │
+  │ cwk task halt --reason REASON [options]                                                          │
+  │                                                                                                  │
+  │ --reason REASON  needed  why it cannot go on                                                     │
+  │ --id ID                  task ID (default: the task this agent is on)                            │
+  │ --kind KIND              what stops it (default: escalation); one of: environment, escalation    │
+  │ --as ROLE                role you act in (default: you are a person)                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task lift ──────────────────────────────────────────────────────────────────────────────────╮
+  │ let a stopped task go on                                                                         │
+  │                                                                                                  │
+  │ cwk task lift [options]                                                                          │
+  │                                                                                                  │
+  │ --id ID      task ID (default: the task this agent is on)                                        │
+  │ --as ROLE    role you act in (default: you are a person)                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task priority ──────────────────────────────────────────────────────────────────────────────╮
+  │ change the priority of a task                                                                    │
+  │                                                                                                  │
+  │ cwk task priority --to TO [options]                                                              │
+  │                                                                                                  │
+  │ --to TO    needed  the new priority; one of: urgent, high, normal, low                           │
+  │ --id ID            task ID (default: the task this agent is on)                                  │
+  │ --as ROLE          role you act in (default: you are a person)                                   │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task branch ────────────────────────────────────────────────────────────────────────────────╮
+  │ name the branch of a task, or rename it                                                          │
+  │                                                                                                  │
+  │ cwk task branch --to NAME [options]                                                              │
+  │                                                                                                  │
+  │ --to NAME  needed  git branch, as in feat/factory-reset                                          │
+  │ --id ID            task ID (default: the task this agent is on)                                  │
+  │ --as ROLE          role you act in (default: you are a person)                                   │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk task abandon ───────────────────────────────────────────────────────────────────────────────╮
+  │ give up a task with a reason                                                                     │
+  │                                                                                                  │
+  │ cwk task abandon --reason REASON [options]                                                       │
+  │                                                                                                  │
+  │ --reason REASON  needed  why it is given up                                                      │
+  │ --id ID                  task ID (default: the task this agent is on)                            │
+  │ --as ROLE                role you act in (default: you are a person)                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ for command in agent settings hook "hook started" "hook before-command" proposal "proposal new" "proposal show" "proposal take" "proposal reject" resource "resource declare" "resource hold" "resource release" "resource undeclare" motor "motor next" "motor start" "motor once" role "role check" "role prompt" knowledge "knowledge show" "knowledge write"; do cwk $command --help; done
+  ╭─ cwk agent ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ show the supported agents and which are installed                                                │
+  │                                                                                                  │
+  │ cwk agent <command>                                                                              │
+  │                                                                                                  │
+  │ list  list the agents and the roles that use them                                                │
+  ╰───────────────────────────────────────────────────────────────────── cwk agent <command> --help ─╯
+  ╭─ cwk settings ───────────────────────────────────────────────────────────────────────────────────╮
+  │ show what can be set, and where                                                                  │
+  │                                                                                                  │
+  │ cwk settings <command>                                                                           │
+  │                                                                                                  │
+  │ show     show the settings that count here, and where each was set                               │
+  │ example  print every setting with its default                                                    │
+  ╰────────────────────────────────────────────────────────────────── cwk settings <command> --help ─╯
+  ╭─ cwk hook ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ callbacks from the agent programs, not typed by hand                                             │
+  │                                                                                                  │
+  │ cwk hook <command>                                                                               │
+  │                                                                                                  │
+  │ started         an agent program reports a new conversation                                      │
+  │ before-command  an agent program is about to run a shell command                                 │
+  ╰────────────────────────────────────────────────────────────────────── cwk hook <command> --help ─╯
+  ╭─ cwk hook started ───────────────────────────────────────────────────────────────────────────────╮
+  │ an agent program reports a new conversation                                                      │
+  │                                                                                                  │
+  │ cwk hook started --agent AGENT [options]                                                         │
+  │                                                                                                  │
+  │ --agent AGENT  needed  which agent program; one of: claude, agy, opencode                        │
+  │ --id ID                task ID (default: the task this agent is on)                              │
+  │ --as ROLE              role you act in (default: you are a person)                               │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk hook before-command ────────────────────────────────────────────────────────────────────────╮
+  │ an agent program is about to run a shell command                                                 │
+  │                                                                                                  │
+  │ cwk hook before-command --agent AGENT [options]                                                  │
+  │                                                                                                  │
+  │ --agent AGENT  needed  which agent program; one of: claude, agy, opencode                        │
+  │ --as ROLE              role you act in (default: you are a person)                               │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk proposal ───────────────────────────────────────────────────────────────────────────────────╮
+  │ suggest work that is not planned yet                                                             │
+  │                                                                                                  │
+  │ cwk proposal <command>                                                                           │
+  │                                                                                                  │
+  │ new     file a proposal                                                                          │
+  │ show    show one proposal in full                                                                │
+  │ list    list proposals and their decisions                                                       │
+  │ take    turn a proposal into a task                                                              │
+  │ reject  reject a proposal with a reason                                                          │
+  ╰────────────────────────────────────────────────────────────────── cwk proposal <command> --help ─╯
+  ╭─ cwk proposal new ───────────────────────────────────────────────────────────────────────────────╮
+  │ file a proposal                                                                                  │
+  │                                                                                                  │
+  │ cwk proposal new TITLE [options]                                                                 │
+  │                                                                                                  │
+  │ TITLE       needed  the proposal in a few words                                                  │
+  │ --why WHY           why it should be done                                                        │
+  │ --about ID          task it came up on (default: the task this agent is on)                      │
+  │ --as ROLE           role you act in (default: you are a person)                                  │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk proposal show ──────────────────────────────────────────────────────────────────────────────╮
+  │ show one proposal in full                                                                        │
+  │                                                                                                  │
+  │ cwk proposal show --id ID [options]                                                              │
+  │                                                                                                  │
+  │ --id ID    needed  which one                                                                     │
+  │ --as ROLE          role you act in (default: you are a person)                                   │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk proposal take ──────────────────────────────────────────────────────────────────────────────╮
+  │ turn a proposal into a task                                                                      │
+  │                                                                                                  │
+  │ cwk proposal take --id ID --role ROLE (--branch NAME | --parent ID) [options]                    │
+  │                                                                                                  │
+  │ --id ID              needed   which one                                                          │
+  │ --role ROLE          needed   who does it: `cwk role list`                                       │
+  │ --branch NAME        needed*  git branch, as in feat/factory-reset                               │
+  │ --parent ID          needed*  the goal it is a part of; without --branch it takes the branch of  │
+  │                               the goal                                                           │
+  │ --kind KIND                   kind of work (default: task); one of: task, bugfix, feature,       │
+  │                               review, doc                                                        │
+  │ --brief BRIEF                 the description: what to do and when it is done                    │
+  │ --priority PRIORITY           priority (default: normal); one of: urgent, high, normal, low      │
+  │ --gives NAME:TYPE             what it delivers, as in code:file; may be repeated                 │
+  │ --needs ID.NAME               what another task delivers to it; may be repeated                  │
+  │ --takes RESOURCE              limited resource the task needs while it runs                      │
+  │ --as ROLE                     role you act in (default: you are a person)                        │
+  │ * one of these                                                                                   │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk proposal reject ────────────────────────────────────────────────────────────────────────────╮
+  │ reject a proposal with a reason                                                                  │
+  │                                                                                                  │
+  │ cwk proposal reject --id ID --reason REASON [options]                                            │
+  │                                                                                                  │
+  │ --id ID          needed  which one                                                               │
+  │ --reason REASON  needed  why it is turned down                                                   │
+  │ --as ROLE                role you act in (default: you are a person)                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk resource ───────────────────────────────────────────────────────────────────────────────────╮
+  │ declare limited resources and see who holds them                                                 │
+  │                                                                                                  │
+  │ cwk resource <command>                                                                           │
+  │                                                                                                  │
+  │ declare    declare a resource and how many there are                                             │
+  │ list       list resources and who holds them                                                     │
+  │ hold       take a resource for yourself                                                          │
+  │ release    free a resource that you hold                                                         │
+  │ undeclare  remove a resource                                                                     │
+  ╰────────────────────────────────────────────────────────────────── cwk resource <command> --help ─╯
+  ╭─ cwk resource declare ───────────────────────────────────────────────────────────────────────────╮
+  │ declare a resource and how many there are                                                        │
+  │                                                                                                  │
+  │ cwk resource declare --id ID [options]                                                           │
+  │                                                                                                  │
+  │ --id ID             needed  resource name                                                        │
+  │ --capacity N                how many there are (default: as it was, or 1)                        │
+  │ --description TEXT          what it is and how to reach it, told to the agent whose task takes   │
+  │                             it                                                                   │
+  │ --as ROLE                   role you act in (default: you are a person)                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk resource hold ──────────────────────────────────────────────────────────────────────────────╮
+  │ take a resource for yourself                                                                     │
+  │                                                                                                  │
+  │ cwk resource hold --id ID [options]                                                              │
+  │                                                                                                  │
+  │ --id ID      needed  which one                                                                   │
+  │ --note NOTE          what for, shown to who waits                                                │
+  │ --as ROLE            role you act in (default: you are a person)                                 │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk resource release ───────────────────────────────────────────────────────────────────────────╮
+  │ free a resource that you hold                                                                    │
+  │                                                                                                  │
+  │ cwk resource release --id ID [options]                                                           │
+  │                                                                                                  │
+  │ --id ID    needed  which one                                                                     │
+  │ --as ROLE          role you act in (default: you are a person)                                   │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk resource undeclare ─────────────────────────────────────────────────────────────────────────╮
+  │ remove a resource                                                                                │
+  │                                                                                                  │
+  │ cwk resource undeclare --id ID [options]                                                         │
+  │                                                                                                  │
+  │ --id ID    needed  which one                                                                     │
+  │ --as ROLE          role you act in (default: you are a person)                                   │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk motor ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ run the loop that starts tasks and delivers news                                                 │
+  │                                                                                                  │
+  │ cwk motor <command>                                                                              │
+  │                                                                                                  │
+  │ next    show what would start now and what is next in line                                       │
+  │ start   start the motor in the background                                                        │
+  │ status  show whether a motor is running and since when                                           │
+  │ stop    stop the motor after the current round                                                   │
+  │ once    run a single round                                                                       │
+  ╰───────────────────────────────────────────────────────────────────── cwk motor <command> --help ─╯
+  ╭─ cwk motor next ─────────────────────────────────────────────────────────────────────────────────╮
+  │ show what would start now and what is next in line                                               │
+  │                                                                                                  │
+  │ cwk motor next [options]                                                                         │
+  │                                                                                                  │
+  │ --slots N    how many agents may run at once (default: 1). While they share one checkout, it is  │
+  │              always 1                                                                            │
+  │ --as ROLE    role you act in (default: you are a person)                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk motor start ────────────────────────────────────────────────────────────────────────────────╮
+  │ start the motor in the background                                                                │
+  │                                                                                                  │
+  │ cwk motor start [options]                                                                        │
+  │                                                                                                  │
+  │ --slots N       how many agents may run at once (default: 1). While they share one checkout, it  │
+  │                 is always 1                                                                      │
+  │ --foreground    stay in this terminal and print each round                                       │
+  │ --as ROLE       role you act in (default: you are a person)                                      │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk motor once ─────────────────────────────────────────────────────────────────────────────────╮
+  │ run a single round                                                                               │
+  │                                                                                                  │
+  │ cwk motor once [options]                                                                         │
+  │                                                                                                  │
+  │ --slots N    how many agents may run at once (default: 1). While they share one checkout, it is  │
+  │              always 1                                                                            │
+  │ --as ROLE    role you act in (default: you are a person)                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk role ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ show the roles and the prompt each one gets                                                      │
+  │                                                                                                  │
+  │ cwk role <command>                                                                               │
+  │                                                                                                  │
+  │ list     list the roles on this board                                                            │
+  │ check    check that a role can work, and that what its file names exists                         │
+  │ install  take roles from a folder or a repository onto this board                                │
+  │ prompt   print the full prompt of a role                                                         │
+  ╰────────────────────────────────────────────────────────────────────── cwk role <command> --help ─╯
+  ╭─ cwk role check ─────────────────────────────────────────────────────────────────────────────────╮
+  │ check that a role can work, and that what its file names exists                                  │
+  │                                                                                                  │
+  │ cwk role check --id ID [options]                                                                 │
+  │                                                                                                  │
+  │ --id ID    needed  role name                                                                     │
+  │ --as ROLE          role you act in (default: you are a person)                                   │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk role prompt ────────────────────────────────────────────────────────────────────────────────╮
+  │ print the full prompt of a role                                                                  │
+  │                                                                                                  │
+  │ cwk role prompt --id ID [options]                                                                │
+  │                                                                                                  │
+  │ --id ID    needed  role name                                                                     │
+  │ --raw              print the exact text the agent gets                                           │
+  │ --as ROLE          role you act in (default: you are a person)                                   │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk knowledge ──────────────────────────────────────────────────────────────────────────────────╮
+  │ keep what a role has found out for later sessions                                                │
+  │                                                                                                  │
+  │ cwk knowledge <command>                                                                          │
+  │                                                                                                  │
+  │ list   list your role's notes; for a person, the notes of every role                             │
+  │ show   show one note in full                                                                     │
+  │ write  write a note, or replace it                                                               │
+  ╰───────────────────────────────────────────────────────────────── cwk knowledge <command> --help ─╯
+  ╭─ cwk knowledge show ─────────────────────────────────────────────────────────────────────────────╮
+  │ show one note in full                                                                            │
+  │                                                                                                  │
+  │ cwk knowledge show --id ID [options]                                                             │
+  │                                                                                                  │
+  │ --id ID      needed  topic of the note                                                           │
+  │ --role ROLE          whose notes; an agent may name another role only if it plans                │
+  │ --as ROLE            role you act in (default: you are a person)                                 │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ cwk knowledge write ────────────────────────────────────────────────────────────────────────────╮
+  │ write a note, or replace it                                                                      │
+  │                                                                                                  │
+  │ cwk knowledge write --id ID TEXT [options]                                                       │
+  │                                                                                                  │
+  │ --id ID      needed  topic of the note; an existing one is replaced                              │
+  │ TEXT         needed  what you found out                                                          │
+  │ --role ROLE          whose notes; an agent may name another role only if it plans                │
+  │ --as ROLE            role you act in (default: you are a person)                                 │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+# What is mistyped is named, with how to type it.
+
+$ cwk tsak
+  ✗ there is no command `cwk tsak`. Did you mean `cwk task`?
+  · cwk <command>    all of it: cwk --help
+  [2]
+$ cwk task nwe
+  ✗ there is no command `cwk task nwe`.
+  · cwk task <command>    all of it: cwk task --help
+  [2]
+$ cwk task new
+  ✗ title, --role are missing.
+  · cwk task new TITLE --role ROLE (--branch NAME | --parent ID) [options]    all of it: cwk task new
+  --help
+  [2]
+$ cwk task new "A task" --role dev --brnach feat/x
+  ✗ `cwk task new` does not take --brnach feat/x. Did you mean `--branch`?
+  · cwk task new TITLE --role ROLE (--branch NAME | --parent ID) [options]    all of it: cwk task new
+  --help
+  [2]
+$ cwk task priority --id x --to hgih
+  ✗ --to cannot be 'hgih'. It is one of: urgent, high, normal, low.
+  · cwk task priority --to TO [options]    all of it: cwk task priority --help
+  [2]
+$ cwk ipc init
+  refused: `cwk init` is for a person. `cwk ipc` lists what you may run.
+  [1]
+$ cwk motor start --slots 0
+  ✗ --slots has to be a whole number, at least 1, and not '0'.
+  · cwk motor start [options]    all of it: cwk motor start --help
+  [2]

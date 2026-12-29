@@ -1,0 +1,189 @@
+# A goal is split into parts that build on each other.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Release the lock" --role architect --branch feat/lock --brief "Firmware 1.0"
+  ✓ doo-0001  new  Release the lock
+$ cwk task new "Drive the motor" --role developer --parent doo-0001 --gives driver:file --gives current:int
+  ✓ doo-0002  new  Drive the motor
+$ cwk task new "Release it" --role developer --parent doo-0001 --needs doo-0002.driver --needs doo-0002.current --gives notes:string
+  ✓ doo-0003  new  Release it
+$ cwk task new "Review it" --role reviewer --parent doo-0001 --kind review --needs doo-0002.driver
+  ✓ doo-0004  new  Review it
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role       state                                      branch     title            │
+  │ ○ doo-0001     architect  0/3 handed over                            feat/lock  Release the lock │
+  │ ├─ ○ doo-0002  developer  ready                                                 Drive the motor  │
+  │ ├─ ○ doo-0003  developer  waits for doo-0002.driver,                            Release it       │
+  │                           doo-0002.current                                                       │
+  │ └─ ○ doo-0004  reviewer   waits for doo-0002.driver                             Review it        │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task show --id doo-0001
+  ╭─ doo-0001 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Release the lock                                                                                 │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        architect                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       ready                                                                                │
+  │ branch      feat/lock                                                                            │
+  │                                                                                                  │
+  │ Firmware 1.0                                                                                     │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk task show --id doo-0003
+  ╭─ doo-0003 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Release it                                                                                       │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       waiting on doo-0002.driver, doo-0002.current                                         │
+  │ under       doo-0001                                                                             │
+  │ gives       notes : string  [owed]                                                               │
+  │ needs       doo-0002.driver                                                                      │
+  │ needs       doo-0002.current                                                                     │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk motor next --slots 5
+  ╭─ Starts now ─────────────────────────────────────────────────────────────────────────────────────╮
+  │ task      role       title                                                                       │
+  │ doo-0002  developer  Drive the motor                                                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cat .agent-clockwork/tasks/doo-0003.md
+  ---
+  {
+    "id": "doo-0003",
+    "title": "Release it",
+    "role": "developer",
+    "kind": "task",
+    "stage": "new",
+    "priority": "normal",
+    "added": "<time>+00:00",
+    "created-by": {
+      "person": "ann"
+    },
+    "parent": "doo-0001",
+    "provides": [
+      {
+        "name": "notes",
+        "type": "string"
+      }
+    ],
+    "requires": [
+      {
+        "task": "doo-0002",
+        "name": "driver"
+      },
+      {
+        "task": "doo-0002",
+        "name": "current"
+      }
+    ]
+  }
+  ---
+  .
+  .
+$ cwk ipc board
+  motor: not running, so no task starts by itself. The person starts it
+  .
+  in work:
+  - doo-0001 architect, 0/3 handed over, branch feat/lock: Release the lock
+    - doo-0002 developer, ready: Drive the motor
+    - doo-0003 developer, waits for doo-0002.driver, doo-0002.current: Release it
+    - doo-0004 reviewer, waits for doo-0002.driver: Review it
+$ cwk ipc --as architect board
+  refused: `cwk ipc board` is the same for everybody, so --as is not accepted.
+  [1]
+$ cwk ipc task show --id doo-0003
+  task: doo-0003
+  title: Release it
+  kind: task
+  role: developer
+  created by: the person (ann)
+  stage: new
+  state: waiting on doo-0002.driver, doo-0002.current
+  parent: doo-0001
+  branch: feat/lock
+  .
+  needs:
+  - `driver` — promised by doo-0002 and not delivered yet.
+  - `current` — promised by doo-0002 and not delivered yet.
+  .
+  delivers:
+  - notes : string  [owed]
+  .
+  description:
+  This task has no description. If the title and the contracts are not enough to start, ask with `cwk-task-ask` instead of guessing.
+
+# A promise that nobody makes is not taken, and what is given has a known type.
+
+$ cwk task new "A task" --role developer --parent doo-0001 --needs doo-0002.nothing
+  ✗ doo-0002 does not promise nothing. It promises: driver, current.
+  [1]
+$ cwk task new "A task" --role developer --parent doo-0001 --gives x:nothing
+  ✗ 'nothing' is not a type of a contract. Known: string, int, bool, file, dir, url, json, verdict,
+  and list[...] of one.
+  [1]
+$ cwk task new "A task" --role developer --parent doo-0001 --gives driver
+  ✗ a contract needs a type, written as name:type. Known: string, int, bool, file, dir, url, json,
+  verdict, and list[...] of one.
+  [1]
+$ cwk task abandon --id doo-0002 --reason "Bought instead."
+  ✓ doo-0002  abandoned  Drive the motor
+  · stage: new → abandoned
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! doo-0003  developer  doo-0003 needs something no task will deliver now.                        │
+  │                        change the plan: `cwk task show --id doo-0003` shows what is missing      │
+  │ ! doo-0004  reviewer   doo-0004 needs something no task will deliver now.                        │
+  │                        change the plan: `cwk task show --id doo-0004` shows what is missing      │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role       state                                      branch     title            │
+  │ ○ doo-0001     architect  0/2 handed over                            feat/lock  Release the lock │
+  │ ├─ ○ doo-0003  developer  stranded, nothing will deliver                        Release it       │
+  │                           doo-0002.driver, doo-0002.current                                      │
+  │ └─ ○ doo-0004  reviewer   stranded, nothing will deliver                        Review it        │
+  │                           doo-0002.driver                                                        │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · 1 abandoned: cwk board --abandoned
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task abandon --id doo-0001 --reason "Not now."
+  ✗ doo-0001 has unfinished tasks beneath it: doo-0003, doo-0004. Finish or abandon each of them
+  first.
+  [1]
+$ cwk board --all
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! doo-0003  developer  doo-0003 needs something no task will deliver now.                        │
+  │                        change the plan: `cwk task show --id doo-0003` shows what is missing      │
+  │ ! doo-0004  reviewer   doo-0004 needs something no task will deliver now.                        │
+  │                        change the plan: `cwk task show --id doo-0004` shows what is missing      │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role       state                                      branch     title            │
+  │ ○ doo-0001     architect  0/2 handed over                            feat/lock  Release the lock │
+  │ ├─ ○ doo-0003  developer  stranded, nothing will deliver                        Release it       │
+  │                           doo-0002.driver, doo-0002.current                                      │
+  │ └─ ○ doo-0004  reviewer   stranded, nothing will deliver                        Review it        │
+  │                           doo-0002.driver                                                        │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Finished ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ nothing                                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Abandoned ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       when        title                                                         │
+  │ ⊘ doo-0002  developer  2026-01-01  Drive the motor                                               │
+  │                                    Bought instead.                                               │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start

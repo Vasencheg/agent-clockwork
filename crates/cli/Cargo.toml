@@ -1,0 +1,29 @@
+[package]
+name = "cwk-cli"
+description = "The program that is typed."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cwk-application = { path = "../application" }
+cwk-domain = { path = "../domain" }
+cwk-presenters = { path = "../presenters" }
+clap = { version = "4", default-features = false, features = ["std", "error-context"] }
+ctrlc = { version = "3", features = ["termination"] }
+shlex = "2"
+strsim = "0.11"
+terminal_size = "0.4"
+
+[[bin]]
+name = "cwk"
+path = "src/main.rs"
+
+[dev-dependencies]
+regex = { version = "1", default-features = false, features = ["std", "unicode-case", "unicode-perl"] }
+serde_json = { version = "1", features = ["preserve_order"] }

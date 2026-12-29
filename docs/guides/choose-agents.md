@@ -1,0 +1,31 @@
+# Choose agents and models
+
+Planning a job takes more thought than doing a well-described part of it. So let your strongest model plan and review, and let a cheaper one build. They do not even have to come from the same vendor, because they work together through the board.
+
+By default, every role uses `claude` with its own default model. Change this for all projects in `~/.config/agent-clockwork/settings.toml`, or for one project in `.agent-clockwork/settings.toml`:
+
+```toml
+[default]
+agent = "agy"          # for everybody else
+
+[roles.architect]
+agent = "claude"
+model = "opus"
+effort = "high"
+
+[roles.reviewer]
+agent = "claude"
+```
+
+- `agent` is `claude` or `agy`. For other options and their limits, see [Agent programs](../reference/agent-programs.md).
+- `model` is passed on exactly as written. `cwk` does not check it.
+- `effort` is `low`, `medium`, `high`, `xhigh` or `max`.
+- Each setting that a role leaves out is taken from `[default]`. So if `[default]` has a `model` and a role uses a different `agent`, give that role its own `model`: one vendor's model names mean nothing to another.
+
+To see the result, and whether any program is missing:
+
+```sh
+cwk agent list
+```
+
+A change takes effect the next time an agent starts. A conversation cannot move to a different program, so the new agent starts from what is on the board.

@@ -1,0 +1,55 @@
+# Agent Clockwork
+
+> Runs a crew of coding agents (`claude`, `agy`) on one project: it splits work into tasks, starts an agent for each, has the work reviewed, and calls the person when a decision is needed. The command is `cwk`. Linux, Rust, terminal only.
+
+This file is for an agent that helps a person install, set up or understand it. Agents started by `cwk` do not need it: they have their own skills.
+
+It is a program, not a library, framework or server. It starts agent programs that the person has installed, on that person's accounts.
+
+## Before you type anything
+
+These start real agents, which cost money and can run any command. Leave them to the person, or ask first:
+
+- `cwk motor start`, `cwk motor once`, `cwk task start`, `cwk room`
+
+These only display information:
+
+- `cwk board`, `cwk motor next`, `cwk motor status`, `cwk task show --id ID`, `cwk task diff --id ID`
+- `cwk role list`, `cwk role check --id ROLE`, `cwk agent list`, `cwk settings show`, `cwk settings example`
+- `cwk --help`, and `--help` after each command
+
+`cwk answer`, `cwk task answer` and `cwk task accept` are the person's decisions. Do not make them on the person's behalf. Do not edit files in `.agent-clockwork/tasks/`: use the commands.
+
+`cwk ipc board` prints the board as plain text, which is easier to read for a program.
+
+## Get started
+
+- [Installation](docs/getting-started/installation.md): requirements, and the risk of agents that work without asking
+- [Your first goal](docs/getting-started/first-goal.md): from an idea to finished work
+- [A clock that does not strike yet](examples/clock/README.md): a small project to copy, with a plan ready to run
+- [Agent programs](docs/reference/agent-programs.md): what is supported, and to what extent
+- [Choose agents and models](docs/guides/choose-agents.md)
+
+## Look something up
+
+- [Commands](docs/reference/commands.md)
+- [Settings](docs/reference/settings.md)
+- [Files and variables](docs/reference/files.md)
+- [Shipped roles, skills and documents](docs/reference/shipped-roles.md)
+- [Write a role](docs/guides/write-a-role.md)
+- [Install roles](docs/guides/install-roles.md)
+
+## Find out why
+
+- [When work stands still](docs/guides/when-work-stands-still.md): each state on the board, and what to do about it
+- [How it works](docs/concepts/how-it-works.md): the parts, and who decides what
+- [The life of a task](docs/concepts/life-of-a-task.md)
+
+## Change the program itself
+
+- [Rules for a change](AGENTS.md): read this first
+- [Overview of the code](docs/architecture/overview.md)
+
+## All pages
+
+- [Documentation](docs/README.md)

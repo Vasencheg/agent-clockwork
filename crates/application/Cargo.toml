@@ -1,0 +1,16 @@
+[package]
+name = "cwk-application"
+description = "What a command asks of a board, and what it changes there."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cwk-adapters = { path = "../adapters" }
+cwk-domain = { path = "../domain" }
+cwk-operations = { path = "../operations" }

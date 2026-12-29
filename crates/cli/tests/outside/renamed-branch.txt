@@ -1,0 +1,112 @@
+# The person renames a branch in git. Work that needs its files waits until the board
+# knows the new name.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Release the lock" --role architect --branch feat/lock
+  ✓ doo-0001  new  Release the lock
+$ cwk task new "Drive the motor" --role developer --parent doo-0001 --gives driver:file
+  ✓ doo-0002  new  Drive the motor
+$ cwk task new "Review it" --role reviewer --parent doo-0001 --needs doo-0002.driver
+  ✓ doo-0003  new  Review it
+$ cwk task new "Open the door" --role developer --branch feat/door --needs doo-0002.driver
+  ✓ doo-0004  new  Open the door
+$ cwk motor once --slots 1
+  ✓ doo-0002  developer  Drive the motor
+  · developer has no agent in settings, so it uses the default: claude.
+$ export CWK_ROLE=developer CWK_TASK_ID=doo-0002 CWK_BOARD=$PWD/.agent-clockwork; cd .agent-clockwork/trees/door_cwk
+> echo "drive" > motor.c && cwk ipc task checkpoint --message "Drive it" --files motor.c
+> cwk ipc task hand-off --report "It turns." --delivers driver=motor.c --how code --source motor.c
+  ok: doo-0002 is in-progress: Drive the motor
+  - commit 8e9289c: Drive it
+  ok: doo-0002 is fixed: Drive the motor
+  - delivered: doo-0002.driver
+  - stage: in-progress → fixed
+$ git branch -m feat/lock feat/lock-v2
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! doo-0001  architect  doo-0001 has a branch with another name in git: feat/lock is called       │
+  │                        feat/lock-v2 in git now, and the board has the old name.                  │
+  │                        `cwk task branch --id doo-0001 --to <new name>`, or rename it back in git │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role       state            branch     title                                      │
+  │ ● doo-0001     architect  1/2 handed over  feat/lock  Release the lock                           │
+  │ ├─ ✓ doo-0002  developer  fixed                       Drive the motor                            │
+  │ └─ ○ doo-0003  reviewer   ready                       Review it                                  │
+  │ ○ doo-0004     developer  ready            feat/door  Open the door                              │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/lock-v2
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task start --id doo-0004
+  ✗ doo-0004 is not started: feat/lock is called feat/lock-v2 in git now, and the board has the old
+  name. To name one: `cwk task branch --id doo-0001 --to <name>`.
+  [1]
+$ cwk task start --id doo-0003
+  ✗ doo-0003 is not started: feat/lock is called feat/lock-v2 in git now, and the board has the old
+  name. To name one: `cwk task branch --id doo-0001 --to <name>`.
+  [1]
+$ cwk task branch --id doo-0001 --to feat/lock-v2
+  ✓ doo-0001  in-progress  Release the lock
+  · branch: feat/lock → feat/lock-v2
+$ cwk task start --id doo-0004
+  ✗ doo-0004 is not started: it needs doo-0002.driver, which is in feat/lock-v2 and not in main. It
+  can start after feat/lock-v2 is merged into main, or deleted if that was done as one commit.
+  [1]
+$ cwk motor next --slots 1
+  ╭─ Starts now ─────────────────────────────────────────────────────────────────────────────────────╮
+  │ task      role      title                                                                        │
+  │ doo-0003  reviewer  Review it                                                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · doo-0004 waits for feat/lock-v2 in main
+
+# A task that is handed over keeps its branch, so the name goes back in git.
+
+$ cwk task new "Oil the hinge" --role developer --branch feat/hinge --gives oil:file
+  ✓ doo-0005  new  Oil the hinge
+$ cwk task new "Test the hinge" --role developer --branch feat/test --needs doo-0005.oil
+  ✓ doo-0006  new  Test the hinge
+$ cwk task start --id doo-0005
+  ✓ doo-0005  in-progress  Oil the hinge
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.
+$ export CWK_ROLE=developer CWK_TASK_ID=doo-0005 CWK_BOARD=$PWD/.agent-clockwork; cd .agent-clockwork/trees/door_cwk
+> echo "oil" > oil.c && cwk ipc task checkpoint --message "Oil it" --files oil.c
+> cwk ipc task hand-off --report "Oiled." --delivers oil=oil.c --how code --source oil.c
+  ok: doo-0005 is in-progress: Oil the hinge
+  - commit fa9a724: Oil it
+  ok: doo-0005 is fixed: Oil the hinge
+  - delivered: doo-0005.oil
+  - stage: in-progress → fixed
+$ git branch -m feat/hinge feat/hinge-v2
+$ cwk task start --id doo-0006
+  ✗ doo-0006 is not started: feat/hinge is called feat/hinge-v2 in git now, and the board has the old
+  name. Rename it back to feat/hinge in git.
+  [1]
+$ git branch -m feat/hinge-v2 feat/hinge
+$ cwk task start --id doo-0006
+  ✗ doo-0006 is not started: it needs doo-0005.oil, which is in feat/hinge and not in main. It can
+  start after feat/hinge is merged into main, or deleted if that was done as one commit.
+  [1]
+
+# After a merge as one commit the old branch is in the way until it is deleted.
+
+$ git switch -q main && git merge -q --squash feat/hinge && git commit -qm "Oil the hinge"
+  Squash commit -- not updating HEAD
+$ cwk task start --id doo-0006
+  ✗ doo-0006 is not started: it needs doo-0005.oil, which is in feat/hinge and not in main. It can
+  start after feat/hinge is merged into main, or deleted if that was done as one commit.
+  [1]
+$ git -C .agent-clockwork/trees/door_cwk switch -q --detach main && git branch -q -D feat/hinge
+$ cwk task start --id doo-0006
+  ✓ doo-0006  in-progress  Test the hinge
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.

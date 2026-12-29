@@ -1,0 +1,88 @@
+# A goal is handed over after its branch was merged and deleted.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Release the lock" --role architect --branch feat/lock --gives driver:file --gives notes:file
+  ✓ doo-0001  new  Release the lock
+$ cwk task new "Drive the motor" --role developer --parent doo-0001 --gives driver:file
+  ✓ doo-0002  new  Drive the motor
+$ cwk motor once --slots 1
+  ✓ doo-0002  developer  Drive the motor
+  · developer has no agent in settings, so it uses the default: claude.
+$ export CWK_ROLE=developer CWK_TASK_ID=doo-0002 CWK_BOARD=$PWD/.agent-clockwork; cd .agent-clockwork/trees/door_cwk && echo "drive" > motor.c && cwk ipc task checkpoint --message "Drive it" --files motor.c && cwk ipc task hand-off --report "It turns." --delivers driver=motor.c --how code --source motor.c
+  ok: doo-0002 is in-progress: Drive the motor
+  - commit 8e9289c: Drive it
+  ok: doo-0002 is fixed: Drive the motor
+  - delivered: doo-0002.driver
+  - stage: in-progress → fixed
+
+# On another branch the files are not those of the goal while they are not merged.
+
+$ git -C .agent-clockwork/trees/door_cwk switch -q --detach main
+$ cwk task hand-off --id doo-0001 --report "It opens." --delivers driver=motor.c --delivers notes=door.c --how hand --source "the code"
+  ✗ doo-0001 is work for branch feat/lock, and /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk
+  is on no branch, so its files cannot be checked. Ask the person to switch the folder back.
+  [1]
+
+# After the merge they are in the main branch, whatever the folder is on.
+
+$ git merge -q --no-ff -m "Merge the lock" feat/lock && git branch -q -d feat/lock && git branch
+  + agent-clockwork
+  * main
+$ cwk task hand-off --id doo-0001 --report "It opens." --delivers driver=motor.c --delivers notes=missing.md --how hand --source "the code"
+  ✗ notes is a file, and no file is at 'missing.md'. Give the path from the folder you work in. It was
+  looked for in main.
+  [1]
+$ cwk task hand-off --id doo-0001 --report "It opens." --delivers driver=motor.c --delivers notes=door.c --how hand --source "the code"
+  ✓ doo-0001  fixed  Release the lock
+  · delivered: doo-0001.driver
+  · delivered: doo-0001.notes
+  · stage: in-progress → fixed
+
+# The same for a branch that is merged and still there, a goal in another one's branch,
+# and a file that git ignores.
+
+$ cwk task new "Second door" --role architect --branch feat/second --gives bell:file --gives image:file
+  ✓ doo-0003  new  Second door
+$ cwk task new "The bell" --role architect --parent doo-0003 --branch feat/bell --gives bell:file --gives image:file
+  ✓ doo-0004  new  The bell
+$ cwk task new "Ring it" --role developer --parent doo-0004 --gives bell:file
+  ✓ doo-0005  new  Ring it
+$ cwk motor once --slots 1
+  ✓ doo-0005  developer  Ring it
+  · developer has no agent in settings, so it uses the default: claude.
+$ export CWK_ROLE=developer CWK_TASK_ID=doo-0005 CWK_BOARD=$PWD/.agent-clockwork; cd .agent-clockwork/trees/door_cwk && echo "ring" > bell.c && cwk ipc task checkpoint --message "Ring it" --files bell.c && cwk ipc task hand-off --report "It rings." --delivers bell=bell.c --how code --source bell.c
+  ok: doo-0005 is in-progress: Ring it
+  - commit 634296f: Ring it
+  ok: doo-0005 is fixed: Ring it
+  - delivered: doo-0005.bell
+  - stage: in-progress → fixed
+$ echo "/build" >> .git/info/exclude; cd .agent-clockwork/trees/door_cwk && mkdir build && echo "image" > build/bell.bin && git switch -q -c feat/second main && git merge -q --no-ff -m "Merge the bell" feat/bell && git switch -q --detach main && git branch --list 'feat/*'
+    feat/bell
+    feat/second
+$ cwk task hand-off --id doo-0004 --report "It rings." --delivers bell=bell.c --delivers image=build/bell.bin --how hand --source "the code"
+  ✓ doo-0004  fixed  The bell
+  · delivered: doo-0004.bell
+  · delivered: doo-0004.image
+  · stage: in-progress → fixed
+$ cwk task accept --id doo-0001 --report "Seen."
+  ✓ doo-0002  closed  Drive the motor
+  ✓ doo-0001  closed  Release the lock
+  · doo-0002 stage: fixed → closed
+  · doo-0001 stage: fixed → closed
+$ cwk board --finished
+  ╭─ Finished ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role       when        branch     title                                           │
+  │ ✓ doo-0001     architect  2026-01-01  feat/lock  Release the lock                                │
+  │ └─ ✓ doo-0002  developer  2026-01-01             Drive the motor                                 │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on no branch
+  ○ no motor is running, so nothing starts by itself: cwk motor start

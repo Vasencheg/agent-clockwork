@@ -1,0 +1,503 @@
+# An agent works on a branch in the folder of the agents, and the person decides.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Open the door" --role developer --branch feat/door --brief "It opens." --gives code:file --gives volts:int
+  ✓ doo-0001  new  Open the door
+$ cwk task start --id doo-0001
+  ✓ doo-0001  in-progress  Open the door
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.
+$ cat ~/started
+  agent: claude
+    given: --dangerously-skip-permissions
+    given: --plugin-dir
+    given: /tmp/of-the-test/home/.local/share/agent-clockwork/<version>
+    given: --session-id
+    given: <session>
+    given: # developer
+  .
+  You do not create tasks. Report missing work to the role that plans.
+  .
+  You write the code that a task asks for, in the language and the style that the project
+  already has.
+  .
+  ## What you work on
+  .
+  **The project's own way.** Before you change anything, find out how this project is built,
+  tested and laid out: its instructions for agents, its README, the build files, and the code
+  next to the place you change. Use what is there. A new dependency or a new pattern needs a
+  reason that the task gives.
+  .
+  **What the task asks for, and no more.** The change does what the brief says and leaves the
+  rest alone. What you notice on the way is a proposal.
+  .
+  **Proof that it works.** Run the project's own build and checks. Add a test where the
+  project has tests. If something cannot be run here, say in the report what was not run and
+  why.
+  .
+  **Failure.** Handle what can go wrong where the code meets the outside: files, networks,
+  devices, input. Do not hide an error to make a check pass.
+  .
+  ## What is not yours
+  .
+  **What only a specialist knows.** If the work needs knowledge that neither the project nor
+  its documentation gives, say so and name what is missing. Do not guess.
+  .
+  **Testing on a real device.** That belongs to `device-tester`. Deliver what they need and
+  finish.
+  .
+  **Merging.** Your work stays on its branch.
+  .
+  ## Your workflow and skills
+  .
+  **Your workflow is `cwk-flow-implementer`.** Follow it: it gives the order of steps, the decisions, and where your turn ends.
+  .
+  **Skills you may use:** `cwk-code-review`, `cwk-knowledge-load`, `cwk-knowledge-save`, `cwk-my-role`, `cwk-resource-use`, `cwk-task-analyze`, `cwk-task-ask`, `cwk-task-attach`, `cwk-task-block`, `cwk-task-checkpoint`, `cwk-task-handoff`, `cwk-task-proposal`.
+  .
+  No others: they belong to other roles. If you need what one does, say so and stop.
+  .
+  Open a skill by its name and follow it to its end. Then go back to the step that sent you there. A skill name is not a command, and the engine refuses it as one.
+  .
+  # Rules for every role
+  .
+  ## Commands
+  .
+  The engine is `cwk`. **Its commands are in the skills and nowhere else.** Open the skill
+  first, then type what it shows: a command typed from memory is usually refused. If the
+  shell cannot find `cwk`, the machine is broken: stop and say so. Do not install anything.
+  .
+  Only a command changes the board. Text written in this terminal is not read by the
+  engine and reaches no one. Never edit the files of the board by hand.
+  .
+  | What | Skill |
+  |---|---|
+  | read your task | `cwk-task-analyze` |
+  | commit a step | `cwk-task-checkpoint` |
+  | use a declared resource, or need one | `cwk-resource-use` |
+  | ask, then stop | `cwk-task-ask` |
+  | stop work that cannot go on | `cwk-task-block` |
+  | keep evidence when you find it | `cwk-task-attach` |
+  | file work that is not your task | `cwk-task-proposal` |
+  | deliver, which ends your turn | `cwk-task-handoff` |
+  | read your role and its limits again | `cwk-my-role` |
+  .
+  ## Access
+  .
+  A resource you cannot reach is a fact to report, not a problem to solve.
+  .
+  - Never read, list, copy, decrypt or try credentials: keys, tokens, passwords,
+    credential helpers, or the places that hold them (`~/.ssh`, `~/.aws`, `~/.docker`,
+    `~/.netrc`, `.env` and similar).
+  - Never go around a refusal: no public mirror of a private source, no verification
+    switched off, no search for a local copy, no other artifact in place of the named one.
+  .
+  Report the exact resource, the exact error and what you were doing: with
+  `cwk-task-ask` if a person can give access, with `cwk-task-block` if the work stops.
+  .
+  ## Git
+  .
+  - The engine has put the folder on the branch of your task. Unless your workflow
+    says so, do not switch to another one: tasks after yours use the same folder.
+  - Unless your role says otherwise, never run `git push`, `git pull`, `git merge`,
+    `git rebase`, `git reset` or `git stash`, and never delete a branch. Others
+    use the same repository, and tasks name its commits.
+  - You have no editor. A git command that opens one waits for ever, and the task looks busy.
+    Give the message with `-m`, set `GIT_EDITOR=true` where git asks for one, and use
+    `git --no-pager`.
+  .
+  ## Your context
+  .
+  Keep raw output out of it. Delegate bulk reading if you can, or filter it, and keep the
+  conclusion: a search over the whole repository, a diff over 30 lines, a log over 50.
+  .
+  .
+  ## Reference documents
+  .
+  Open one when you need an exact rule. The rules are not repeated in this prompt.
+  .
+  - **How Code Is Written Here**
+    `<assets>/documents/cwk-code-standards.md`
+  - **Escalation**
+    `<assets>/documents/cwk-escalation.md`
+  - **Notes of a Role**
+    `<assets>/documents/cwk-knowledge.md`
+  - **The Task Model**
+    `<assets>/documents/cwk-task-model.md`
+  .
+  ## What this role already found out
+  .
+  Your role has no notes yet. When something took a while to find out, write it down with `cwk-knowledge-save`.
+  .
+  .
+  ---
+  .
+  Everything above is true whenever you work here. Below is your task.
+  .
+  # Open the door
+  .
+  `doo-0001` · task · role developer · given by the person (ann)
+  .
+  It opens.
+  .
+  .
+  .
+  ## What you are given
+  .
+  Nothing.
+  .
+  ## What you deliver
+  .
+  - code : file  [owed]
+  - volts : int  [owed]
+  .
+  ## Where you work
+  .
+  Work on branch `feat/door`. Commit only there.
+  .
+  ## Resources
+  .
+  None are declared.
+  .
+  ## State
+  .
+  ready
+  .
+  Your turn ends with one of these skills: `cwk-task-handoff` when the work is done,
+  `cwk-task-ask` when you need something that is not here, `cwk-task-block` when the work
+  cannot go on as described.
+  .
+  .
+    CWK_BOARD=/tmp/of-the-test/door/.agent-clockwork
+    CWK_MACHINE=/tmp/of-the-test/home/.config/agent-clockwork
+    CWK_ROLE=developer
+    CWK_ROOM=
+    CWK_RULES=<digest>
+    CWK_TASK_ID=doo-0001
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state        branch     title                                             │
+  │ ● doo-0001  developer  in-progress  feat/door  Open the door                                     │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/door
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ git worktree list | sed 's,  *[0-9a-f]\{7\} , ,'
+  /tmp/of-the-test/door [main]
+  /tmp/of-the-test/door/.agent-clockwork [agent-clockwork]
+  /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk [feat/door]
+$ cd .agent-clockwork/trees/door_cwk && git branch --show-current && ls -A
+  feat/door
+  .agents
+  .claude
+  .git
+  door.c
+$ cat .agent-clockwork/tasks/doo-0001.md
+  ---
+  {
+    "id": "doo-0001",
+    "title": "Open the door",
+    "role": "developer",
+    "kind": "task",
+    "stage": "in-progress",
+    "priority": "normal",
+    "added": "<time>+00:00",
+    "created-by": {
+      "person": "ann"
+    },
+    "conversation": {
+      "name": "<session>",
+      "with": "claude",
+      "begun-after": 0,
+      "rules": "<digest>"
+    },
+    "agent-started": true,
+    "branch": "feat/door",
+    "provides": [
+      {
+        "name": "code",
+        "type": "file"
+      },
+      {
+        "name": "volts",
+        "type": "int"
+      }
+    ]
+  }
+  ---
+  .
+  It opens.
+$ export CWK_ROLE=developer CWK_TASK_ID=doo-0001 CWK_BOARD=$PWD/.agent-clockwork; cwk ipc task show
+  task: doo-0001
+  title: Open the door
+  kind: task
+  role: developer
+  created by: the person (ann)
+  stage: in-progress
+  state: ready
+  branch: feat/door
+  .
+  needs:
+  Nothing.
+  .
+  delivers:
+  - code : file  [owed]
+  - volts : int  [owed]
+  .
+  description:
+  It opens.
+$ export CWK_ROLE=developer CWK_TASK_ID=doo-0001 CWK_BOARD=$PWD/.agent-clockwork; cd .agent-clockwork/trees/door_cwk
+> cwk ipc task checkpoint --message "Nothing yet"
+> echo "int open(void);" >> door.c && cwk ipc task checkpoint --message "Open it"
+> echo new > new.c && cwk ipc task hand-off --report "Done." --delivers code=door.c --delivers volts=12 --how hand --source bench
+> cwk ipc task checkpoint --message "One more" --files new.c
+> cwk ipc task hand-off --report "Done."
+> cwk ipc task hand-off --report "Done." --delivers code=missing.c --delivers volts=12 --how hand --source bench
+> cwk ipc task hand-off --report "Done." --delivers code=door.c --delivers volts=many --how hand --source bench
+> cwk ipc task hand-off --report "It opens." --delivers code=door.c --delivers volts=12 --how hand --source bench
+  refused: nothing was committed: no changes in the tracked files.
+  ok: doo-0001 is in-progress: Open the door
+  - commit 1bbc8ce: Open it
+  refused: not committed: new.c. Make a checkpoint and hand over again. If the change is not yours, ask the person.
+  ok: doo-0001 is in-progress: Open the door
+  - commit 8383ecb: One more
+  refused: doo-0001 has not delivered code, volts. Deliver them, or abandon the task: entering fixed tells other tasks that they are ready.
+  refused: code is a file, and no file is at 'missing.c'. Give the path from the folder you work in.
+  refused: volts has to be a whole number, not 'many'.
+  ok: doo-0001 is fixed: Open the door
+  - delivered: doo-0001.code
+  - delivered: doo-0001.volts
+  - stage: in-progress → fixed
+$ cwk task hand-off --id doo-0001 --report "It opens." --delivers code=door.c --delivers volts=12 --how hand --source ann
+  ✗ doo-0001 was handed over already. To change it, it has to be sent back first.
+  [1]
+$ git log --format=%s%n%b --all
+  doo-0001: contract delivered, doo-0001: fixed
+  .
+  One more
+  .
+  Begin
+  .
+  doo-0001: step taken
+  .
+  Open it
+  .
+  doo-0001: step taken
+  .
+  doo-0001: agent started
+  .
+  doo-0001: in-progress
+  .
+  doo-none: planned
+  .
+  set up the board
+  .
+  begin the board
+  .
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ✓ doo-0001  developer  Open the door                                                             │
+  ╰───────────────────────────────────────────────────────────────────────────────────── cwk answer ─╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ nothing                                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · 1 finished: cwk board --finished
+  ⎇ the folder of the agents is on feat/door
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task show --id doo-0001
+  ╭─ doo-0001 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Open the door                                                                                    │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       fixed                                                                                │
+  │ branch      feat/door                                                                            │
+  │ folder      /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk                                │
+  │ gives       code : file = door.c                                                                 │
+  │ gives       volts : int = 12                                                                     │
+  │ reported    It opens.                                                                            │
+  │                                                                                                  │
+  │ It opens.                                                                                        │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Done so far ────────────────────────────────────────────────────────────────────────────────────╮
+  │ 1bbc8ce  Open it                                                                                 │
+  │ 8383ecb  One more                                                                                │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk task diff --id doo-0001
+  · changes on feat/door
+  diff --git a/door.c b/door.c
+  index eba2976..a00b470 100644
+  --- a/door.c
+  +++ b/door.c
+  @@ -1 +1,2 @@
+   int main(void);
+  +int open(void);
+  diff --git a/new.c b/new.c
+  new file mode 100644
+  index 0000000..3e75765
+  --- /dev/null
+  +++ b/new.c
+  @@ -0,0 +1 @@
+  +new
+$ cwk task diff --id doo-0001 --files
+  · changes on feat/door
+  M	door.c
+  A	new.c
+$ cwk task send-back --id doo-0001 --reason "It squeaks."
+  ✓ doo-0001  new  Open the door
+  · withdrawn: doo-0001.code, because It squeaks.
+  · withdrawn: doo-0001.volts, because It squeaks.
+  · stage: fixed → new
+$ cwk task show --id doo-0001
+  ╭─ doo-0001 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Open the door                                                                                    │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       ready                                                                                │
+  │ sent back   1 of 3 rounds                                                                        │
+  │ branch      feat/door                                                                            │
+  │ folder      /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk                                │
+  │ gives       code : file  [owed]                                                                  │
+  │ gives       volts : int  [owed]                                                                  │
+  │ reported    It opens.                                                                            │
+  │                                                                                                  │
+  │ It opens.                                                                                        │
+  │                                                                                                  │
+  │ — returned: It squeaks.                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Done so far ────────────────────────────────────────────────────────────────────────────────────╮
+  │ 1bbc8ce  Open it                                                                                 │
+  │ 8383ecb  One more                                                                                │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk task start --id doo-0001
+  ✓ doo-0001  in-progress  Open the door
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.
+$ cwk task hand-off --id doo-0001 --report "No squeak." --delivers code=door.c --delivers volts=11 --how hand --source ann
+  ✓ doo-0001  fixed  Open the door
+  · delivered: doo-0001.code
+  · delivered: doo-0001.volts
+  · stage: in-progress → fixed
+$ cwk task accept --id doo-0001 --report "Good."
+  ✓ doo-0001  closed  Open the door
+  · stage: fixed → closed
+$ cwk board --finished
+  ╭─ Finished ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       when        branch     title                                              │
+  │ ✓ doo-0001  developer  2026-01-01  feat/door  Open the door                                      │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on no branch
+  ! accepted, but not merged: feat/door. Merge such a branch, or delete it if it is not needed
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task show --id doo-0001
+  ╭─ doo-0001 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Open the door                                                                                    │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       closed                                                                               │
+  │ sent back   1 of 3 rounds                                                                        │
+  │ branch      feat/door                                                                            │
+  │ gives       code : file = door.c                                                                 │
+  │ gives       volts : int = 11                                                                     │
+  │ reported    No squeak.                                                                           │
+  │                                                                                                  │
+  │ It opens.                                                                                        │
+  │                                                                                                  │
+  │ — returned: It squeaks.                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Done so far ────────────────────────────────────────────────────────────────────────────────────╮
+  │ 1bbc8ce  Open it                                                                                 │
+  │ 8383ecb  One more                                                                                │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cat .agent-clockwork/tasks/doo-0001.md
+  ---
+  {
+    "id": "doo-0001",
+    "title": "Open the door",
+    "role": "developer",
+    "kind": "task",
+    "stage": "closed",
+    "priority": "normal",
+    "added": "<time>+00:00",
+    "created-by": {
+      "person": "ann"
+    },
+    "steps": [
+      {
+        "commit": "1bbc8ce",
+        "said": "Open it"
+      },
+      {
+        "commit": "8383ecb",
+        "said": "One more"
+      }
+    ],
+    "sent-back": 1,
+    "conversation": {
+      "name": "<session>",
+      "with": "claude",
+      "begun-after": 0,
+      "rules": "<digest>"
+    },
+    "agent-started": true,
+    "branch": "feat/door",
+    "provides": [
+      {
+        "name": "code",
+        "type": "file",
+        "delivered": {
+          "value": "door.c",
+          "by": "hand",
+          "source": "ann"
+        }
+      },
+      {
+        "name": "volts",
+        "type": "int",
+        "delivered": {
+          "value": "11",
+          "by": "hand",
+          "source": "ann"
+        }
+      }
+    ]
+  }
+  ---
+  .
+  It opens.
+  .
+  — returned: It squeaks.
+$ cat .agent-clockwork/journal.jsonl
+  {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "new", "to": "in-progress"}
+  {"at": "<time>+00:00", "what": "agent started", "task": "doo-0001", "role": "developer", "agent": "claude", "host": "process", "under.cwk-code-review": "297ea1ae0b07", "under.cwk-flow-implementer": "47c15e52c760", "under.cwk-knowledge-load": "46bc29523598", "under.cwk-knowledge-save": "f0ada88ad7ac", "under.cwk-my-role": "fff7e901306e", "under.cwk-resource-use": "70eb65678901", "under.cwk-task-analyze": "7be3318c1cb9", "under.cwk-task-ask": "494e5199acd3", "under.cwk-task-attach": "5e1d4e153fe9", "under.cwk-task-block": "82b19dbdcd41", "under.cwk-task-checkpoint": "6cf8ccfbf151", "under.cwk-task-handoff": "0d043d948297", "under.cwk-task-proposal": "7e47652b5b89"}
+  {"at": "<time>+00:00", "what": "step taken", "task": "doo-0001", "role": "developer", "commit": "1bbc8ce", "said": "Open it", "typed at": "doo-0001"}
+  {"at": "<time>+00:00", "what": "step taken", "task": "doo-0001", "role": "developer", "commit": "8383ecb", "said": "One more", "typed at": "doo-0001"}
+  {"at": "<time>+00:00", "what": "contract delivered", "task": "doo-0001", "contract": "code", "typed at": "doo-0001"}
+  {"at": "<time>+00:00", "what": "contract delivered", "task": "doo-0001", "contract": "volts", "typed at": "doo-0001"}
+  {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "in-progress", "to": "fixed", "report": "It opens.", "typed at": "doo-0001"}
+  {"at": "<time>+00:00", "what": "contract withdrawn", "task": "doo-0001", "contract": "code", "because": "It squeaks."}
+  {"at": "<time>+00:00", "what": "contract withdrawn", "task": "doo-0001", "contract": "volts", "because": "It squeaks."}
+  {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "fixed", "to": "new"}
+  {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "new", "to": "in-progress"}
+  {"at": "<time>+00:00", "what": "agent started", "task": "doo-0001", "role": "developer", "agent": "claude", "host": "process", "under.cwk-code-review": "297ea1ae0b07", "under.cwk-flow-implementer": "47c15e52c760", "under.cwk-knowledge-load": "46bc29523598", "under.cwk-knowledge-save": "f0ada88ad7ac", "under.cwk-my-role": "fff7e901306e", "under.cwk-resource-use": "70eb65678901", "under.cwk-task-analyze": "7be3318c1cb9", "under.cwk-task-ask": "494e5199acd3", "under.cwk-task-attach": "5e1d4e153fe9", "under.cwk-task-block": "82b19dbdcd41", "under.cwk-task-checkpoint": "6cf8ccfbf151", "under.cwk-task-handoff": "0d043d948297", "under.cwk-task-proposal": "7e47652b5b89"}
+  {"at": "<time>+00:00", "what": "contract delivered", "task": "doo-0001", "contract": "code"}
+  {"at": "<time>+00:00", "what": "contract delivered", "task": "doo-0001", "contract": "volts"}
+  {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "in-progress", "to": "fixed", "report": "No squeak."}
+  {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "fixed", "to": "closed", "report": "Good."}
+$ git branch
+  + agent-clockwork
+    feat/door
+  * main

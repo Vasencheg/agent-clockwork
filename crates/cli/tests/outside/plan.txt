@@ -1,0 +1,194 @@
+# Tasks are created, ordered and given up, and the board shows them.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Open the door" --role developer --branch feat/door --brief "It opens."
+  ✓ doo-0001  new  Open the door
+$ cwk task new "Paint the door" --role developer --branch feat/paint --kind doc
+  ✓ doo-0002  new  Paint the door
+$ cwk task new "Oil the hinge" --role developer --branch fix/hinge --priority low
+  ✓ doo-0003  new  Oil the hinge
+$ cat .agent-clockwork/tasks/doo-0001.md
+  ---
+  {
+    "id": "doo-0001",
+    "title": "Open the door",
+    "role": "developer",
+    "kind": "task",
+    "stage": "new",
+    "priority": "normal",
+    "added": "<time>+00:00",
+    "created-by": {
+      "person": "ann"
+    },
+    "branch": "feat/door"
+  }
+  ---
+  .
+  It opens.
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch      title                                                  │
+  │ ○ doo-0001  developer  ready  feat/door   Open the door                                          │
+  │ ○ doo-0002  developer  ready  feat/paint  Paint the door                                         │
+  │ ○ doo-0003  developer  ready  fix/hinge   Oil the hinge                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk motor next --slots 2
+  ╭─ Starts now ─────────────────────────────────────────────────────────────────────────────────────╮
+  │ task      role       title                                                                       │
+  │ doo-0001  developer  Open the door                                                               │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Next in line ───────────────────────────────────────────────────────────────────────────────────╮
+  │ 1. doo-0002  normal                                                                              │
+  │ 2. doo-0003  low                                                                                 │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk task priority --id doo-0003 --to high
+  ✓ doo-0003  new  Oil the hinge
+  · priority: low → high
+$ cwk motor next
+  ╭─ Starts now ─────────────────────────────────────────────────────────────────────────────────────╮
+  │ task      role       title                                                                       │
+  │ doo-0003  developer  Oil the hinge                                                               │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Next in line ───────────────────────────────────────────────────────────────────────────────────╮
+  │ 1. doo-0001  normal                                                                              │
+  │ 2. doo-0002  normal                                                                              │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk task show --id doo-0001
+  ╭─ doo-0001 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Open the door                                                                                    │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       ready                                                                                │
+  │ branch      feat/door                                                                            │
+  │                                                                                                  │
+  │ It opens.                                                                                        │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk task branch --id doo-0001 --to feat/front-door
+  ✓ doo-0001  new  Open the door
+  · branch: feat/door → feat/front-door
+$ cwk task abandon --id doo-0002 --reason "No paint."
+  ✓ doo-0002  abandoned  Paint the door
+  · stage: new → abandoned
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch           title                                             │
+  │ ○ doo-0001  developer  ready  feat/front-door  Open the door                                     │
+  │ ○ doo-0003  developer  ready  fix/hinge        Oil the hinge                                     │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · 1 abandoned: cwk board --abandoned
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk board --abandoned
+  ╭─ Abandoned ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       when        branch      title                                             │
+  │ ⊘ doo-0002  developer  2026-01-01  feat/paint  Paint the door                                    │
+  │                                                No paint.                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk board --all
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch           title                                             │
+  │ ○ doo-0001  developer  ready  feat/front-door  Open the door                                     │
+  │ ○ doo-0003  developer  ready  fix/hinge        Oil the hinge                                     │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Finished ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ nothing                                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Abandoned ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       when        branch      title                                             │
+  │ ⊘ doo-0002  developer  2026-01-01  feat/paint  Paint the door                                    │
+  │                                                No paint.                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk ipc board
+  motor: not running, so no task starts by itself. The person starts it
+  .
+  in work:
+  - doo-0001 developer, ready, branch feat/front-door: Open the door
+  - doo-0003 developer, ready, branch fix/hinge: Oil the hinge
+  .
+  abandoned and not shown: 1
+
+# What cannot be is refused, and nothing changes.
+
+$ cwk task new "A task" --role nobody --branch feat/x
+  ✗ nobody is not a role on this board. It has: architect, developer, device-tester, integrator,
+  reviewer, role-crafter.
+  [1]
+$ cwk task new "A task" --role developer
+  ✗ no branch is named for this work, such as feat/factory-reset, or chore/count-files if no file
+  changes. Add `--branch <name>`.
+  [1]
+$ cwk task new "A task" --role developer --branch main
+  ✗ main is the branch that work starts from, and gets there only by a merge. Name another one.
+  [1]
+$ cwk task new "A task" --role developer --branch "bad name"
+  ✗ git does not accept 'bad name' as the name of a branch.
+  [1]
+$ cwk task new "A task" --role developer --parent doo-0009
+  ✗ doo-0009 is not on this board, so it cannot be the parent of doo-none. To see the tasks: `cwk
+  board`.
+  [1]
+$ cwk task show --id doo-0009
+  ✗ There is no task doo-0009 on this board. To see the tasks: `cwk board`.
+  [1]
+$ cwk task lift --id doo-0001
+  ✗ doo-0001 is not stopped.
+  [1]
+$ cwk task accept --id doo-0001 --report "Good."
+  ✗ new → closed: only finished work can be accepted, and nothing was handed over.
+  [1]
+$ cwk --as developer task new "A task" --role developer --branch feat/x
+  ✗ developer does not plan, and only a planning role may do this. Report what is missing to the role
+  that plans.
+  [1]
+$ cwk task abandon --id doo-0002 --reason "Again."
+  ✗ doo-0002 was abandoned already.
+  [1]
+$ cwk board --all
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch           title                                             │
+  │ ○ doo-0001  developer  ready  feat/front-door  Open the door                                     │
+  │ ○ doo-0003  developer  ready  fix/hinge        Oil the hinge                                     │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Finished ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ nothing                                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Abandoned ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       when        branch      title                                             │
+  │ ⊘ doo-0002  developer  2026-01-01  feat/paint  Paint the door                                    │
+  │                                                No paint.                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+
+# A priority and a kind are changed and shown.
+
+$ cwk task priority --id doo-0001 --to urgent
+  ✓ doo-0001  new  Open the door
+  · priority: normal → urgent
+$ cwk task show --id doo-0001
+  ╭─ doo-0001 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Open the door                                                                                    │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       ready                                                                                │
+  │ priority    urgent                                                                               │
+  │ branch      feat/front-door                                                                      │
+  │                                                                                                  │
+  │ It opens.                                                                                        │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

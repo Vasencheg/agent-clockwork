@@ -1,0 +1,538 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 378" width="1215" height="567" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14">
+<title>One goal, from the plan to the merge</title>
+<style>
+@keyframes s0{0.00%{opacity:1}10.00%,100%{opacity:0}}
+.s0{animation:s0 30s step-end infinite}
+@keyframes s1{0%{opacity:0}10.00%{opacity:1}20.00%,100%{opacity:0}}
+.s1{animation:s1 30s step-end infinite}
+@keyframes s2{0%{opacity:0}20.00%{opacity:1}30.00%,100%{opacity:0}}
+.s2{animation:s2 30s step-end infinite}
+@keyframes s3{0%{opacity:0}30.00%{opacity:1}40.00%,100%{opacity:0}}
+.s3{animation:s3 30s step-end infinite}
+@keyframes s4{0%{opacity:0}40.00%{opacity:1}50.00%,100%{opacity:0}}
+.s4{animation:s4 30s step-end infinite}
+@keyframes s5{0%{opacity:0}50.00%{opacity:1}60.00%,100%{opacity:0}}
+.s5{animation:s5 30s step-end infinite}
+@keyframes s6{0%{opacity:0}60.00%{opacity:1}73.33%,100%{opacity:0}}
+.s6{animation:s6 30s step-end infinite}
+@keyframes s7{0%{opacity:0}73.33%{opacity:1}86.67%,100%{opacity:0}}
+.s7{animation:s7 30s step-end infinite}
+@keyframes s8{0%{opacity:0}86.67%{opacity:1}100.00%,100%{opacity:0}}
+.s8{animation:s8 30s step-end infinite}
+@media (prefers-reduced-motion:reduce){g{animation:none!important}}
+</style>
+<rect width="100%" height="100%" rx="10" fill="#1c2128"/>
+<g class="s0">
+<text fill="#56c5d6"><tspan x="18.0" y="32">$</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="32">cwk</tspan><tspan x="69.6" y="32">board</tspan><tspan x="121.2" y="32">--watch</tspan></text>
+<path d="M18.0 37m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 37m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="51">In</tspan><tspan x="69.6" y="51">work</tspan></text>
+<path d="M112.6 37m0 9.5h8.6M121.2 37m0 9.5h8.6M129.8 37m0 9.5h8.6M138.4 37m0 9.5h8.6M147.0 37m0 9.5h8.6M155.6 37m0 9.5h8.6M164.2 37m0 9.5h8.6M172.8 37m0 9.5h8.6M181.4 37m0 9.5h8.6M190.0 37m0 9.5h8.6M198.6 37m0 9.5h8.6M207.2 37m0 9.5h8.6M215.8 37m0 9.5h8.6M224.4 37m0 9.5h8.6M233.0 37m0 9.5h8.6M241.6 37m0 9.5h8.6M250.2 37m0 9.5h8.6M258.8 37m0 9.5h8.6M267.4 37m0 9.5h8.6M276.0 37m0 9.5h8.6M284.6 37m0 9.5h8.6M293.2 37m0 9.5h8.6M301.8 37m0 9.5h8.6M310.4 37m0 9.5h8.6M319.0 37m0 9.5h8.6M327.6 37m0 9.5h8.6M336.2 37m0 9.5h8.6M344.8 37m0 9.5h8.6M353.4 37m0 9.5h8.6M362.0 37m0 9.5h8.6M370.6 37m0 9.5h8.6M379.2 37m0 9.5h8.6M387.8 37m0 9.5h8.6M396.4 37m0 9.5h8.6M405.0 37m0 9.5h8.6M413.6 37m0 9.5h8.6M422.2 37m0 9.5h8.6M430.8 37m0 9.5h8.6M439.4 37m0 9.5h8.6M448.0 37m0 9.5h8.6M456.6 37m0 9.5h8.6M465.2 37m0 9.5h8.6M473.8 37m0 9.5h8.6M482.4 37m0 9.5h8.6M491.0 37m0 9.5h8.6M499.6 37m0 9.5h8.6M508.2 37m0 9.5h8.6M516.8 37m0 9.5h8.6M525.4 37m0 9.5h8.6M534.0 37m0 9.5h8.6M542.6 37m0 9.5h8.6M551.2 37m0 9.5h8.6M559.8 37m0 9.5h8.6M568.4 37m0 9.5h8.6M577.0 37m0 9.5h8.6M585.6 37m0 9.5h8.6M594.2 37m0 9.5h8.6M602.8 37m0 9.5h8.6M611.4 37m0 9.5h8.6M620.0 37m0 9.5h8.6M628.6 37m0 9.5h8.6M637.2 37m0 9.5h8.6M645.8 37m0 9.5h8.6M654.4 37m0 9.5h8.6M663.0 37m0 9.5h8.6M671.6 37m0 9.5h8.6M680.2 37m0 9.5h8.6M688.8 37m0 9.5h8.6M697.4 37m0 9.5h8.6M706.0 37m0 9.5h8.6M714.6 37m0 9.5h8.6M723.2 37m0 9.5h8.6M731.8 37m0 9.5h8.6M740.4 37m0 9.5h8.6M749.0 37m0 9.5h8.6M757.6 37m0 9.5h8.6M766.2 37m0 9.5h8.6M774.8 37m0 9.5h8.6M783.4 37m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#768390"/>
+<path d="M18.0 56m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#768390"><tspan x="35.2" y="70">task</tspan></text>
+<text fill="#768390"><tspan x="164.2" y="70">role,</tspan><tspan x="215.8" y="70">state,</tspan><tspan x="276.0" y="70">branch</tspan></text>
+<text fill="#768390"><tspan x="525.4" y="70">title</tspan></text>
+<path d="M783.4 56m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 75m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="35.2" y="89">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="52.4" y="89">doo-0001</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="89">architect,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="89">0/5</tspan><tspan x="293.2" y="89">handed</tspan><tspan x="353.4" y="89">over</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="89">Open</tspan><tspan x="568.4" y="89">the</tspan><tspan x="602.8" y="89">door</tspan><tspan x="645.8" y="89">from</tspan><tspan x="688.8" y="89">the</tspan><tspan x="723.2" y="89">phone</tspan></text>
+<path d="M783.4 75m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 94m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6"><tspan x="164.2" y="108">feat/phone-lock</tspan></text>
+<path d="M783.4 94m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 113m4.3 0v19m0 -9.5h4.3M43.8 113m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="127">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="127">doo-0002</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="127">developer,</tspan></text>
+<text fill="#6bc46d"><tspan x="258.8" y="127">ready</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="127">Drive</tspan><tspan x="577.0" y="127">the</tspan><tspan x="611.4" y="127">lock</tspan><tspan x="654.4" y="127">motor</tspan></text>
+<path d="M783.4 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 132m4.3 0v19m0 -9.5h4.3M43.8 132m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="146">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="146">doo-0003</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="146">developer,</tspan></text>
+<text fill="#768390"><tspan x="258.8" y="146">waits</tspan><tspan x="310.4" y="146">for</tspan><tspan x="344.8" y="146">doo-0002.driver</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="146">Listen</tspan><tspan x="585.6" y="146">to</tspan><tspan x="611.4" y="146">the</tspan><tspan x="645.8" y="146">phone</tspan></text>
+<path d="M783.4 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 151m4.3 0v19m0 -9.5h4.3M43.8 151m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="165">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="165">doo-0004</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="165">reviewer,</tspan></text>
+<text fill="#768390"><tspan x="250.2" y="165">waits</tspan><tspan x="301.8" y="165">for</tspan><tspan x="336.2" y="165">doo-0003.radio</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="165">Review</tspan><tspan x="585.6" y="165">the</tspan><tspan x="620.0" y="165">code</tspan></text>
+<path d="M783.4 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 170m4.3 0v19m0 -9.5h4.3M43.8 170m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="184">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="184">doo-0005</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="184">device-tester,</tspan></text>
+<text fill="#768390"><tspan x="293.2" y="184">waits</tspan><tspan x="344.8" y="184">for</tspan><tspan x="379.2" y="184">doo-0004.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="184">Try</tspan><tspan x="559.8" y="184">it</tspan><tspan x="585.6" y="184">on</tspan><tspan x="611.4" y="184">a</tspan><tspan x="628.6" y="184">real</tspan><tspan x="671.6" y="184">door</tspan></text>
+<path d="M783.4 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 189m4.3 0v9.5h4.3M43.8 189m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="203">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="203">doo-0006</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="203">integrator,</tspan></text>
+<text fill="#768390"><tspan x="267.4" y="203">waits</tspan><tspan x="319.0" y="203">for</tspan><tspan x="353.4" y="203">doo-0005.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="203">Merge</tspan><tspan x="577.0" y="203">it</tspan></text>
+<path d="M783.4 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 208m4.3 0v5.5q0 4 4 4h0.3M26.6 208m0 9.5h8.6M35.2 208m0 9.5h8.6M43.8 208m0 9.5h8.6M52.4 208m0 9.5h8.6M61.0 208m0 9.5h8.6M69.6 208m0 9.5h8.6M78.2 208m0 9.5h8.6M86.8 208m0 9.5h8.6M95.4 208m0 9.5h8.6M104.0 208m0 9.5h8.6M112.6 208m0 9.5h8.6M121.2 208m0 9.5h8.6M129.8 208m0 9.5h8.6M138.4 208m0 9.5h8.6M147.0 208m0 9.5h8.6M155.6 208m0 9.5h8.6M164.2 208m0 9.5h8.6M172.8 208m0 9.5h8.6M181.4 208m0 9.5h8.6M190.0 208m0 9.5h8.6M198.6 208m0 9.5h8.6M207.2 208m0 9.5h8.6M215.8 208m0 9.5h8.6M224.4 208m0 9.5h8.6M233.0 208m0 9.5h8.6M241.6 208m0 9.5h8.6M250.2 208m0 9.5h8.6M258.8 208m0 9.5h8.6M267.4 208m0 9.5h8.6M276.0 208m0 9.5h8.6M284.6 208m0 9.5h8.6M293.2 208m0 9.5h8.6M301.8 208m0 9.5h8.6M310.4 208m0 9.5h8.6M319.0 208m0 9.5h8.6M327.6 208m0 9.5h8.6M336.2 208m0 9.5h8.6M344.8 208m0 9.5h8.6M353.4 208m0 9.5h8.6M362.0 208m0 9.5h8.6M370.6 208m0 9.5h8.6M379.2 208m0 9.5h8.6M387.8 208m0 9.5h8.6M396.4 208m0 9.5h8.6M405.0 208m0 9.5h8.6M413.6 208m0 9.5h8.6M422.2 208m0 9.5h8.6M430.8 208m0 9.5h8.6M439.4 208m0 9.5h8.6M448.0 208m0 9.5h8.6M456.6 208m0 9.5h8.6M465.2 208m0 9.5h8.6M473.8 208m0 9.5h8.6M482.4 208m0 9.5h8.6M491.0 208m0 9.5h8.6M499.6 208m0 9.5h8.6M508.2 208m0 9.5h8.6M516.8 208m0 9.5h8.6M525.4 208m0 9.5h8.6M534.0 208m0 9.5h8.6M542.6 208m0 9.5h8.6M551.2 208m0 9.5h8.6M559.8 208m0 9.5h8.6M568.4 208m0 9.5h8.6M577.0 208m0 9.5h8.6M585.6 208m0 9.5h8.6M594.2 208m0 9.5h8.6M602.8 208m0 9.5h8.6M611.4 208m0 9.5h8.6M620.0 208m0 9.5h8.6M628.6 208m0 9.5h8.6M637.2 208m0 9.5h8.6M645.8 208m0 9.5h8.6M654.4 208m0 9.5h8.6M663.0 208m0 9.5h8.6M671.6 208m0 9.5h8.6M680.2 208m0 9.5h8.6M688.8 208m0 9.5h8.6M697.4 208m0 9.5h8.6M706.0 208m0 9.5h8.6M714.6 208m0 9.5h8.6M723.2 208m0 9.5h8.6M731.8 208m0 9.5h8.6M740.4 208m0 9.5h8.6M749.0 208m0 9.5h8.6M757.6 208m0 9.5h8.6M766.2 208m0 9.5h8.6M774.8 208m0 9.5h8.6M783.4 208m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#768390"/>
+<text fill="#e5b93c"><tspan x="18.0" y="355">You</tspan><tspan x="52.4" y="355">said</tspan><tspan x="95.4" y="355">what</tspan><tspan x="138.4" y="355">you</tspan><tspan x="172.8" y="355">want.</tspan><tspan x="224.4" y="355">The</tspan><tspan x="258.8" y="355">architect</tspan><tspan x="344.8" y="355">made</tspan><tspan x="387.8" y="355">a</tspan><tspan x="405.0" y="355">plan</tspan><tspan x="448.0" y="355">of</tspan><tspan x="473.8" y="355">it.</tspan></text>
+</g>
+<g class="s1" opacity="0">
+<text fill="#56c5d6"><tspan x="18.0" y="32">$</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="32">cwk</tspan><tspan x="69.6" y="32">board</tspan><tspan x="121.2" y="32">--watch</tspan></text>
+<path d="M18.0 37m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 37m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="51">In</tspan><tspan x="69.6" y="51">work</tspan></text>
+<path d="M112.6 37m0 9.5h8.6M121.2 37m0 9.5h8.6M129.8 37m0 9.5h8.6M138.4 37m0 9.5h8.6M147.0 37m0 9.5h8.6M155.6 37m0 9.5h8.6M164.2 37m0 9.5h8.6M172.8 37m0 9.5h8.6M181.4 37m0 9.5h8.6M190.0 37m0 9.5h8.6M198.6 37m0 9.5h8.6M207.2 37m0 9.5h8.6M215.8 37m0 9.5h8.6M224.4 37m0 9.5h8.6M233.0 37m0 9.5h8.6M241.6 37m0 9.5h8.6M250.2 37m0 9.5h8.6M258.8 37m0 9.5h8.6M267.4 37m0 9.5h8.6M276.0 37m0 9.5h8.6M284.6 37m0 9.5h8.6M293.2 37m0 9.5h8.6M301.8 37m0 9.5h8.6M310.4 37m0 9.5h8.6M319.0 37m0 9.5h8.6M327.6 37m0 9.5h8.6M336.2 37m0 9.5h8.6M344.8 37m0 9.5h8.6M353.4 37m0 9.5h8.6M362.0 37m0 9.5h8.6M370.6 37m0 9.5h8.6M379.2 37m0 9.5h8.6M387.8 37m0 9.5h8.6M396.4 37m0 9.5h8.6M405.0 37m0 9.5h8.6M413.6 37m0 9.5h8.6M422.2 37m0 9.5h8.6M430.8 37m0 9.5h8.6M439.4 37m0 9.5h8.6M448.0 37m0 9.5h8.6M456.6 37m0 9.5h8.6M465.2 37m0 9.5h8.6M473.8 37m0 9.5h8.6M482.4 37m0 9.5h8.6M491.0 37m0 9.5h8.6M499.6 37m0 9.5h8.6M508.2 37m0 9.5h8.6M516.8 37m0 9.5h8.6M525.4 37m0 9.5h8.6M534.0 37m0 9.5h8.6M542.6 37m0 9.5h8.6M551.2 37m0 9.5h8.6M559.8 37m0 9.5h8.6M568.4 37m0 9.5h8.6M577.0 37m0 9.5h8.6M585.6 37m0 9.5h8.6M594.2 37m0 9.5h8.6M602.8 37m0 9.5h8.6M611.4 37m0 9.5h8.6M620.0 37m0 9.5h8.6M628.6 37m0 9.5h8.6M637.2 37m0 9.5h8.6M645.8 37m0 9.5h8.6M654.4 37m0 9.5h8.6M663.0 37m0 9.5h8.6M671.6 37m0 9.5h8.6M680.2 37m0 9.5h8.6M688.8 37m0 9.5h8.6M697.4 37m0 9.5h8.6M706.0 37m0 9.5h8.6M714.6 37m0 9.5h8.6M723.2 37m0 9.5h8.6M731.8 37m0 9.5h8.6M740.4 37m0 9.5h8.6M749.0 37m0 9.5h8.6M757.6 37m0 9.5h8.6M766.2 37m0 9.5h8.6M774.8 37m0 9.5h8.6M783.4 37m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#768390"/>
+<path d="M18.0 56m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#768390"><tspan x="35.2" y="70">task</tspan></text>
+<text fill="#768390"><tspan x="164.2" y="70">role,</tspan><tspan x="215.8" y="70">state,</tspan><tspan x="276.0" y="70">branch</tspan></text>
+<text fill="#768390"><tspan x="525.4" y="70">title</tspan></text>
+<path d="M783.4 56m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 75m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="35.2" y="89">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="52.4" y="89">doo-0001</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="89">architect,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="89">0/5</tspan><tspan x="293.2" y="89">handed</tspan><tspan x="353.4" y="89">over</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="89">Open</tspan><tspan x="568.4" y="89">the</tspan><tspan x="602.8" y="89">door</tspan><tspan x="645.8" y="89">from</tspan><tspan x="688.8" y="89">the</tspan><tspan x="723.2" y="89">phone</tspan></text>
+<path d="M783.4 75m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 94m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6"><tspan x="164.2" y="108">feat/phone-lock</tspan></text>
+<path d="M783.4 94m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 113m4.3 0v19m0 -9.5h4.3M43.8 113m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="61.0" y="127">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="127">doo-0002</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="127">developer,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="127">working</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="127">Drive</tspan><tspan x="577.0" y="127">the</tspan><tspan x="611.4" y="127">lock</tspan><tspan x="654.4" y="127">motor</tspan></text>
+<path d="M783.4 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 132m4.3 0v19m0 -9.5h4.3M43.8 132m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="146">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="146">doo-0003</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="146">developer,</tspan></text>
+<text fill="#768390"><tspan x="258.8" y="146">waits</tspan><tspan x="310.4" y="146">for</tspan><tspan x="344.8" y="146">doo-0002.driver</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="146">Listen</tspan><tspan x="585.6" y="146">to</tspan><tspan x="611.4" y="146">the</tspan><tspan x="645.8" y="146">phone</tspan></text>
+<path d="M783.4 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 151m4.3 0v19m0 -9.5h4.3M43.8 151m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="165">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="165">doo-0004</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="165">reviewer,</tspan></text>
+<text fill="#768390"><tspan x="250.2" y="165">waits</tspan><tspan x="301.8" y="165">for</tspan><tspan x="336.2" y="165">doo-0003.radio</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="165">Review</tspan><tspan x="585.6" y="165">the</tspan><tspan x="620.0" y="165">code</tspan></text>
+<path d="M783.4 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 170m4.3 0v19m0 -9.5h4.3M43.8 170m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="184">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="184">doo-0005</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="184">device-tester,</tspan></text>
+<text fill="#768390"><tspan x="293.2" y="184">waits</tspan><tspan x="344.8" y="184">for</tspan><tspan x="379.2" y="184">doo-0004.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="184">Try</tspan><tspan x="559.8" y="184">it</tspan><tspan x="585.6" y="184">on</tspan><tspan x="611.4" y="184">a</tspan><tspan x="628.6" y="184">real</tspan><tspan x="671.6" y="184">door</tspan></text>
+<path d="M783.4 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 189m4.3 0v9.5h4.3M43.8 189m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="203">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="203">doo-0006</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="203">integrator,</tspan></text>
+<text fill="#768390"><tspan x="267.4" y="203">waits</tspan><tspan x="319.0" y="203">for</tspan><tspan x="353.4" y="203">doo-0005.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="203">Merge</tspan><tspan x="577.0" y="203">it</tspan></text>
+<path d="M783.4 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 208m4.3 0v5.5q0 4 4 4h0.3M26.6 208m0 9.5h8.6M35.2 208m0 9.5h8.6M43.8 208m0 9.5h8.6M52.4 208m0 9.5h8.6M61.0 208m0 9.5h8.6M69.6 208m0 9.5h8.6M78.2 208m0 9.5h8.6M86.8 208m0 9.5h8.6M95.4 208m0 9.5h8.6M104.0 208m0 9.5h8.6M112.6 208m0 9.5h8.6M121.2 208m0 9.5h8.6M129.8 208m0 9.5h8.6M138.4 208m0 9.5h8.6M147.0 208m0 9.5h8.6M155.6 208m0 9.5h8.6M164.2 208m0 9.5h8.6M172.8 208m0 9.5h8.6M181.4 208m0 9.5h8.6M190.0 208m0 9.5h8.6M198.6 208m0 9.5h8.6M207.2 208m0 9.5h8.6M215.8 208m0 9.5h8.6M224.4 208m0 9.5h8.6M233.0 208m0 9.5h8.6M241.6 208m0 9.5h8.6M250.2 208m0 9.5h8.6M258.8 208m0 9.5h8.6M267.4 208m0 9.5h8.6M276.0 208m0 9.5h8.6M284.6 208m0 9.5h8.6M293.2 208m0 9.5h8.6M301.8 208m0 9.5h8.6M310.4 208m0 9.5h8.6M319.0 208m0 9.5h8.6M327.6 208m0 9.5h8.6M336.2 208m0 9.5h8.6M344.8 208m0 9.5h8.6M353.4 208m0 9.5h8.6M362.0 208m0 9.5h8.6M370.6 208m0 9.5h8.6M379.2 208m0 9.5h8.6M387.8 208m0 9.5h8.6M396.4 208m0 9.5h8.6M405.0 208m0 9.5h8.6M413.6 208m0 9.5h8.6M422.2 208m0 9.5h8.6M430.8 208m0 9.5h8.6M439.4 208m0 9.5h8.6M448.0 208m0 9.5h8.6M456.6 208m0 9.5h8.6M465.2 208m0 9.5h8.6M473.8 208m0 9.5h8.6M482.4 208m0 9.5h8.6M491.0 208m0 9.5h8.6M499.6 208m0 9.5h8.6M508.2 208m0 9.5h8.6M516.8 208m0 9.5h8.6M525.4 208m0 9.5h8.6M534.0 208m0 9.5h8.6M542.6 208m0 9.5h8.6M551.2 208m0 9.5h8.6M559.8 208m0 9.5h8.6M568.4 208m0 9.5h8.6M577.0 208m0 9.5h8.6M585.6 208m0 9.5h8.6M594.2 208m0 9.5h8.6M602.8 208m0 9.5h8.6M611.4 208m0 9.5h8.6M620.0 208m0 9.5h8.6M628.6 208m0 9.5h8.6M637.2 208m0 9.5h8.6M645.8 208m0 9.5h8.6M654.4 208m0 9.5h8.6M663.0 208m0 9.5h8.6M671.6 208m0 9.5h8.6M680.2 208m0 9.5h8.6M688.8 208m0 9.5h8.6M697.4 208m0 9.5h8.6M706.0 208m0 9.5h8.6M714.6 208m0 9.5h8.6M723.2 208m0 9.5h8.6M731.8 208m0 9.5h8.6M740.4 208m0 9.5h8.6M749.0 208m0 9.5h8.6M757.6 208m0 9.5h8.6M766.2 208m0 9.5h8.6M774.8 208m0 9.5h8.6M783.4 208m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#768390"/>
+<text fill="#e5b93c"><tspan x="18.0" y="355">The</tspan><tspan x="52.4" y="355">motor</tspan><tspan x="104.0" y="355">starts</tspan><tspan x="164.2" y="355">whoever</tspan><tspan x="233.0" y="355">has</tspan><tspan x="267.4" y="355">something</tspan><tspan x="353.4" y="355">to</tspan><tspan x="379.2" y="355">do.</tspan></text>
+</g>
+<g class="s2" opacity="0">
+<text fill="#56c5d6"><tspan x="18.0" y="32">$</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="32">cwk</tspan><tspan x="69.6" y="32">board</tspan><tspan x="121.2" y="32">--watch</tspan></text>
+<path d="M18.0 37m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 37m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="51">In</tspan><tspan x="69.6" y="51">work</tspan></text>
+<path d="M112.6 37m0 9.5h8.6M121.2 37m0 9.5h8.6M129.8 37m0 9.5h8.6M138.4 37m0 9.5h8.6M147.0 37m0 9.5h8.6M155.6 37m0 9.5h8.6M164.2 37m0 9.5h8.6M172.8 37m0 9.5h8.6M181.4 37m0 9.5h8.6M190.0 37m0 9.5h8.6M198.6 37m0 9.5h8.6M207.2 37m0 9.5h8.6M215.8 37m0 9.5h8.6M224.4 37m0 9.5h8.6M233.0 37m0 9.5h8.6M241.6 37m0 9.5h8.6M250.2 37m0 9.5h8.6M258.8 37m0 9.5h8.6M267.4 37m0 9.5h8.6M276.0 37m0 9.5h8.6M284.6 37m0 9.5h8.6M293.2 37m0 9.5h8.6M301.8 37m0 9.5h8.6M310.4 37m0 9.5h8.6M319.0 37m0 9.5h8.6M327.6 37m0 9.5h8.6M336.2 37m0 9.5h8.6M344.8 37m0 9.5h8.6M353.4 37m0 9.5h8.6M362.0 37m0 9.5h8.6M370.6 37m0 9.5h8.6M379.2 37m0 9.5h8.6M387.8 37m0 9.5h8.6M396.4 37m0 9.5h8.6M405.0 37m0 9.5h8.6M413.6 37m0 9.5h8.6M422.2 37m0 9.5h8.6M430.8 37m0 9.5h8.6M439.4 37m0 9.5h8.6M448.0 37m0 9.5h8.6M456.6 37m0 9.5h8.6M465.2 37m0 9.5h8.6M473.8 37m0 9.5h8.6M482.4 37m0 9.5h8.6M491.0 37m0 9.5h8.6M499.6 37m0 9.5h8.6M508.2 37m0 9.5h8.6M516.8 37m0 9.5h8.6M525.4 37m0 9.5h8.6M534.0 37m0 9.5h8.6M542.6 37m0 9.5h8.6M551.2 37m0 9.5h8.6M559.8 37m0 9.5h8.6M568.4 37m0 9.5h8.6M577.0 37m0 9.5h8.6M585.6 37m0 9.5h8.6M594.2 37m0 9.5h8.6M602.8 37m0 9.5h8.6M611.4 37m0 9.5h8.6M620.0 37m0 9.5h8.6M628.6 37m0 9.5h8.6M637.2 37m0 9.5h8.6M645.8 37m0 9.5h8.6M654.4 37m0 9.5h8.6M663.0 37m0 9.5h8.6M671.6 37m0 9.5h8.6M680.2 37m0 9.5h8.6M688.8 37m0 9.5h8.6M697.4 37m0 9.5h8.6M706.0 37m0 9.5h8.6M714.6 37m0 9.5h8.6M723.2 37m0 9.5h8.6M731.8 37m0 9.5h8.6M740.4 37m0 9.5h8.6M749.0 37m0 9.5h8.6M757.6 37m0 9.5h8.6M766.2 37m0 9.5h8.6M774.8 37m0 9.5h8.6M783.4 37m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#768390"/>
+<path d="M18.0 56m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#768390"><tspan x="35.2" y="70">task</tspan></text>
+<text fill="#768390"><tspan x="164.2" y="70">role,</tspan><tspan x="215.8" y="70">state,</tspan><tspan x="276.0" y="70">branch</tspan></text>
+<text fill="#768390"><tspan x="525.4" y="70">title</tspan></text>
+<path d="M783.4 56m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 75m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="35.2" y="89">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="52.4" y="89">doo-0001</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="89">architect,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="89">1/5</tspan><tspan x="293.2" y="89">handed</tspan><tspan x="353.4" y="89">over</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="89">Open</tspan><tspan x="568.4" y="89">the</tspan><tspan x="602.8" y="89">door</tspan><tspan x="645.8" y="89">from</tspan><tspan x="688.8" y="89">the</tspan><tspan x="723.2" y="89">phone</tspan></text>
+<path d="M783.4 75m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 94m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6"><tspan x="164.2" y="108">feat/phone-lock</tspan></text>
+<path d="M783.4 94m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 113m4.3 0v19m0 -9.5h4.3M43.8 113m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#6bc46d" font-weight="bold"><tspan x="61.0" y="127">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="127">doo-0002</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="127">developer,</tspan></text>
+<text fill="#6bc46d"><tspan x="258.8" y="127">fixed</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="127">Drive</tspan><tspan x="577.0" y="127">the</tspan><tspan x="611.4" y="127">lock</tspan><tspan x="654.4" y="127">motor</tspan></text>
+<path d="M783.4 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 132m4.3 0v19m0 -9.5h4.3M43.8 132m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="61.0" y="146">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="146">doo-0003</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="146">developer,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="146">working</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="146">Listen</tspan><tspan x="585.6" y="146">to</tspan><tspan x="611.4" y="146">the</tspan><tspan x="645.8" y="146">phone</tspan></text>
+<path d="M783.4 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 151m4.3 0v19m0 -9.5h4.3M43.8 151m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="165">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="165">doo-0004</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="165">reviewer,</tspan></text>
+<text fill="#768390"><tspan x="250.2" y="165">waits</tspan><tspan x="301.8" y="165">for</tspan><tspan x="336.2" y="165">doo-0003.radio</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="165">Review</tspan><tspan x="585.6" y="165">the</tspan><tspan x="620.0" y="165">code</tspan></text>
+<path d="M783.4 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 170m4.3 0v19m0 -9.5h4.3M43.8 170m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="184">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="184">doo-0005</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="184">device-tester,</tspan></text>
+<text fill="#768390"><tspan x="293.2" y="184">waits</tspan><tspan x="344.8" y="184">for</tspan><tspan x="379.2" y="184">doo-0004.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="184">Try</tspan><tspan x="559.8" y="184">it</tspan><tspan x="585.6" y="184">on</tspan><tspan x="611.4" y="184">a</tspan><tspan x="628.6" y="184">real</tspan><tspan x="671.6" y="184">door</tspan></text>
+<path d="M783.4 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 189m4.3 0v9.5h4.3M43.8 189m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="203">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="203">doo-0006</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="203">integrator,</tspan></text>
+<text fill="#768390"><tspan x="267.4" y="203">waits</tspan><tspan x="319.0" y="203">for</tspan><tspan x="353.4" y="203">doo-0005.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="203">Merge</tspan><tspan x="577.0" y="203">it</tspan></text>
+<path d="M783.4 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 208m4.3 0v5.5q0 4 4 4h0.3M26.6 208m0 9.5h8.6M35.2 208m0 9.5h8.6M43.8 208m0 9.5h8.6M52.4 208m0 9.5h8.6M61.0 208m0 9.5h8.6M69.6 208m0 9.5h8.6M78.2 208m0 9.5h8.6M86.8 208m0 9.5h8.6M95.4 208m0 9.5h8.6M104.0 208m0 9.5h8.6M112.6 208m0 9.5h8.6M121.2 208m0 9.5h8.6M129.8 208m0 9.5h8.6M138.4 208m0 9.5h8.6M147.0 208m0 9.5h8.6M155.6 208m0 9.5h8.6M164.2 208m0 9.5h8.6M172.8 208m0 9.5h8.6M181.4 208m0 9.5h8.6M190.0 208m0 9.5h8.6M198.6 208m0 9.5h8.6M207.2 208m0 9.5h8.6M215.8 208m0 9.5h8.6M224.4 208m0 9.5h8.6M233.0 208m0 9.5h8.6M241.6 208m0 9.5h8.6M250.2 208m0 9.5h8.6M258.8 208m0 9.5h8.6M267.4 208m0 9.5h8.6M276.0 208m0 9.5h8.6M284.6 208m0 9.5h8.6M293.2 208m0 9.5h8.6M301.8 208m0 9.5h8.6M310.4 208m0 9.5h8.6M319.0 208m0 9.5h8.6M327.6 208m0 9.5h8.6M336.2 208m0 9.5h8.6M344.8 208m0 9.5h8.6M353.4 208m0 9.5h8.6M362.0 208m0 9.5h8.6M370.6 208m0 9.5h8.6M379.2 208m0 9.5h8.6M387.8 208m0 9.5h8.6M396.4 208m0 9.5h8.6M405.0 208m0 9.5h8.6M413.6 208m0 9.5h8.6M422.2 208m0 9.5h8.6M430.8 208m0 9.5h8.6M439.4 208m0 9.5h8.6M448.0 208m0 9.5h8.6M456.6 208m0 9.5h8.6M465.2 208m0 9.5h8.6M473.8 208m0 9.5h8.6M482.4 208m0 9.5h8.6M491.0 208m0 9.5h8.6M499.6 208m0 9.5h8.6M508.2 208m0 9.5h8.6M516.8 208m0 9.5h8.6M525.4 208m0 9.5h8.6M534.0 208m0 9.5h8.6M542.6 208m0 9.5h8.6M551.2 208m0 9.5h8.6M559.8 208m0 9.5h8.6M568.4 208m0 9.5h8.6M577.0 208m0 9.5h8.6M585.6 208m0 9.5h8.6M594.2 208m0 9.5h8.6M602.8 208m0 9.5h8.6M611.4 208m0 9.5h8.6M620.0 208m0 9.5h8.6M628.6 208m0 9.5h8.6M637.2 208m0 9.5h8.6M645.8 208m0 9.5h8.6M654.4 208m0 9.5h8.6M663.0 208m0 9.5h8.6M671.6 208m0 9.5h8.6M680.2 208m0 9.5h8.6M688.8 208m0 9.5h8.6M697.4 208m0 9.5h8.6M706.0 208m0 9.5h8.6M714.6 208m0 9.5h8.6M723.2 208m0 9.5h8.6M731.8 208m0 9.5h8.6M740.4 208m0 9.5h8.6M749.0 208m0 9.5h8.6M757.6 208m0 9.5h8.6M766.2 208m0 9.5h8.6M774.8 208m0 9.5h8.6M783.4 208m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#768390"/>
+<text fill="#e5b93c"><tspan x="18.0" y="355">One</tspan><tspan x="52.4" y="355">gear</tspan><tspan x="95.4" y="355">turns</tspan><tspan x="147.0" y="355">the</tspan><tspan x="181.4" y="355">next.</tspan></text>
+</g>
+<g class="s3" opacity="0">
+<text fill="#56c5d6"><tspan x="18.0" y="32">$</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="32">cwk</tspan><tspan x="69.6" y="32">board</tspan><tspan x="121.2" y="32">--watch</tspan></text>
+<path d="M18.0 37m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 37m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="51">In</tspan><tspan x="69.6" y="51">work</tspan></text>
+<path d="M112.6 37m0 9.5h8.6M121.2 37m0 9.5h8.6M129.8 37m0 9.5h8.6M138.4 37m0 9.5h8.6M147.0 37m0 9.5h8.6M155.6 37m0 9.5h8.6M164.2 37m0 9.5h8.6M172.8 37m0 9.5h8.6M181.4 37m0 9.5h8.6M190.0 37m0 9.5h8.6M198.6 37m0 9.5h8.6M207.2 37m0 9.5h8.6M215.8 37m0 9.5h8.6M224.4 37m0 9.5h8.6M233.0 37m0 9.5h8.6M241.6 37m0 9.5h8.6M250.2 37m0 9.5h8.6M258.8 37m0 9.5h8.6M267.4 37m0 9.5h8.6M276.0 37m0 9.5h8.6M284.6 37m0 9.5h8.6M293.2 37m0 9.5h8.6M301.8 37m0 9.5h8.6M310.4 37m0 9.5h8.6M319.0 37m0 9.5h8.6M327.6 37m0 9.5h8.6M336.2 37m0 9.5h8.6M344.8 37m0 9.5h8.6M353.4 37m0 9.5h8.6M362.0 37m0 9.5h8.6M370.6 37m0 9.5h8.6M379.2 37m0 9.5h8.6M387.8 37m0 9.5h8.6M396.4 37m0 9.5h8.6M405.0 37m0 9.5h8.6M413.6 37m0 9.5h8.6M422.2 37m0 9.5h8.6M430.8 37m0 9.5h8.6M439.4 37m0 9.5h8.6M448.0 37m0 9.5h8.6M456.6 37m0 9.5h8.6M465.2 37m0 9.5h8.6M473.8 37m0 9.5h8.6M482.4 37m0 9.5h8.6M491.0 37m0 9.5h8.6M499.6 37m0 9.5h8.6M508.2 37m0 9.5h8.6M516.8 37m0 9.5h8.6M525.4 37m0 9.5h8.6M534.0 37m0 9.5h8.6M542.6 37m0 9.5h8.6M551.2 37m0 9.5h8.6M559.8 37m0 9.5h8.6M568.4 37m0 9.5h8.6M577.0 37m0 9.5h8.6M585.6 37m0 9.5h8.6M594.2 37m0 9.5h8.6M602.8 37m0 9.5h8.6M611.4 37m0 9.5h8.6M620.0 37m0 9.5h8.6M628.6 37m0 9.5h8.6M637.2 37m0 9.5h8.6M645.8 37m0 9.5h8.6M654.4 37m0 9.5h8.6M663.0 37m0 9.5h8.6M671.6 37m0 9.5h8.6M680.2 37m0 9.5h8.6M688.8 37m0 9.5h8.6M697.4 37m0 9.5h8.6M706.0 37m0 9.5h8.6M714.6 37m0 9.5h8.6M723.2 37m0 9.5h8.6M731.8 37m0 9.5h8.6M740.4 37m0 9.5h8.6M749.0 37m0 9.5h8.6M757.6 37m0 9.5h8.6M766.2 37m0 9.5h8.6M774.8 37m0 9.5h8.6M783.4 37m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#768390"/>
+<path d="M18.0 56m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#768390"><tspan x="35.2" y="70">task</tspan></text>
+<text fill="#768390"><tspan x="164.2" y="70">role,</tspan><tspan x="215.8" y="70">state,</tspan><tspan x="276.0" y="70">branch</tspan></text>
+<text fill="#768390"><tspan x="525.4" y="70">title</tspan></text>
+<path d="M783.4 56m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 75m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="35.2" y="89">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="52.4" y="89">doo-0001</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="89">architect,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="89">2/5</tspan><tspan x="293.2" y="89">handed</tspan><tspan x="353.4" y="89">over</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="89">Open</tspan><tspan x="568.4" y="89">the</tspan><tspan x="602.8" y="89">door</tspan><tspan x="645.8" y="89">from</tspan><tspan x="688.8" y="89">the</tspan><tspan x="723.2" y="89">phone</tspan></text>
+<path d="M783.4 75m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 94m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6"><tspan x="164.2" y="108">feat/phone-lock</tspan></text>
+<path d="M783.4 94m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 113m4.3 0v19m0 -9.5h4.3M43.8 113m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#6bc46d" font-weight="bold"><tspan x="61.0" y="127">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="127">doo-0002</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="127">developer,</tspan></text>
+<text fill="#6bc46d"><tspan x="258.8" y="127">fixed</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="127">Drive</tspan><tspan x="577.0" y="127">the</tspan><tspan x="611.4" y="127">lock</tspan><tspan x="654.4" y="127">motor</tspan></text>
+<path d="M783.4 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 132m4.3 0v19m0 -9.5h4.3M43.8 132m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#6bc46d" font-weight="bold"><tspan x="61.0" y="146">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="146">doo-0003</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="146">developer,</tspan></text>
+<text fill="#6bc46d"><tspan x="258.8" y="146">fixed</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="146">Listen</tspan><tspan x="585.6" y="146">to</tspan><tspan x="611.4" y="146">the</tspan><tspan x="645.8" y="146">phone</tspan></text>
+<path d="M783.4 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 151m4.3 0v19m0 -9.5h4.3M43.8 151m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="61.0" y="165">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="165">doo-0004</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="165">reviewer,</tspan></text>
+<text fill="#56c5d6"><tspan x="250.2" y="165">working</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="165">Review</tspan><tspan x="585.6" y="165">the</tspan><tspan x="620.0" y="165">code</tspan></text>
+<path d="M783.4 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 170m4.3 0v19m0 -9.5h4.3M43.8 170m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="184">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="184">doo-0005</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="184">device-tester,</tspan></text>
+<text fill="#768390"><tspan x="293.2" y="184">waits</tspan><tspan x="344.8" y="184">for</tspan><tspan x="379.2" y="184">doo-0004.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="184">Try</tspan><tspan x="559.8" y="184">it</tspan><tspan x="585.6" y="184">on</tspan><tspan x="611.4" y="184">a</tspan><tspan x="628.6" y="184">real</tspan><tspan x="671.6" y="184">door</tspan></text>
+<path d="M783.4 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 189m4.3 0v9.5h4.3M43.8 189m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="203">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="203">doo-0006</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="203">integrator,</tspan></text>
+<text fill="#768390"><tspan x="267.4" y="203">waits</tspan><tspan x="319.0" y="203">for</tspan><tspan x="353.4" y="203">doo-0005.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="203">Merge</tspan><tspan x="577.0" y="203">it</tspan></text>
+<path d="M783.4 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 208m4.3 0v5.5q0 4 4 4h0.3M26.6 208m0 9.5h8.6M35.2 208m0 9.5h8.6M43.8 208m0 9.5h8.6M52.4 208m0 9.5h8.6M61.0 208m0 9.5h8.6M69.6 208m0 9.5h8.6M78.2 208m0 9.5h8.6M86.8 208m0 9.5h8.6M95.4 208m0 9.5h8.6M104.0 208m0 9.5h8.6M112.6 208m0 9.5h8.6M121.2 208m0 9.5h8.6M129.8 208m0 9.5h8.6M138.4 208m0 9.5h8.6M147.0 208m0 9.5h8.6M155.6 208m0 9.5h8.6M164.2 208m0 9.5h8.6M172.8 208m0 9.5h8.6M181.4 208m0 9.5h8.6M190.0 208m0 9.5h8.6M198.6 208m0 9.5h8.6M207.2 208m0 9.5h8.6M215.8 208m0 9.5h8.6M224.4 208m0 9.5h8.6M233.0 208m0 9.5h8.6M241.6 208m0 9.5h8.6M250.2 208m0 9.5h8.6M258.8 208m0 9.5h8.6M267.4 208m0 9.5h8.6M276.0 208m0 9.5h8.6M284.6 208m0 9.5h8.6M293.2 208m0 9.5h8.6M301.8 208m0 9.5h8.6M310.4 208m0 9.5h8.6M319.0 208m0 9.5h8.6M327.6 208m0 9.5h8.6M336.2 208m0 9.5h8.6M344.8 208m0 9.5h8.6M353.4 208m0 9.5h8.6M362.0 208m0 9.5h8.6M370.6 208m0 9.5h8.6M379.2 208m0 9.5h8.6M387.8 208m0 9.5h8.6M396.4 208m0 9.5h8.6M405.0 208m0 9.5h8.6M413.6 208m0 9.5h8.6M422.2 208m0 9.5h8.6M430.8 208m0 9.5h8.6M439.4 208m0 9.5h8.6M448.0 208m0 9.5h8.6M456.6 208m0 9.5h8.6M465.2 208m0 9.5h8.6M473.8 208m0 9.5h8.6M482.4 208m0 9.5h8.6M491.0 208m0 9.5h8.6M499.6 208m0 9.5h8.6M508.2 208m0 9.5h8.6M516.8 208m0 9.5h8.6M525.4 208m0 9.5h8.6M534.0 208m0 9.5h8.6M542.6 208m0 9.5h8.6M551.2 208m0 9.5h8.6M559.8 208m0 9.5h8.6M568.4 208m0 9.5h8.6M577.0 208m0 9.5h8.6M585.6 208m0 9.5h8.6M594.2 208m0 9.5h8.6M602.8 208m0 9.5h8.6M611.4 208m0 9.5h8.6M620.0 208m0 9.5h8.6M628.6 208m0 9.5h8.6M637.2 208m0 9.5h8.6M645.8 208m0 9.5h8.6M654.4 208m0 9.5h8.6M663.0 208m0 9.5h8.6M671.6 208m0 9.5h8.6M680.2 208m0 9.5h8.6M688.8 208m0 9.5h8.6M697.4 208m0 9.5h8.6M706.0 208m0 9.5h8.6M714.6 208m0 9.5h8.6M723.2 208m0 9.5h8.6M731.8 208m0 9.5h8.6M740.4 208m0 9.5h8.6M749.0 208m0 9.5h8.6M757.6 208m0 9.5h8.6M766.2 208m0 9.5h8.6M774.8 208m0 9.5h8.6M783.4 208m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#768390"/>
+<text fill="#e5b93c"><tspan x="18.0" y="355">Somebody</tspan><tspan x="95.4" y="355">else</tspan><tspan x="138.4" y="355">reads</tspan><tspan x="190.0" y="355">the</tspan><tspan x="224.4" y="355">code.</tspan></text>
+</g>
+<g class="s4" opacity="0">
+<text fill="#56c5d6"><tspan x="18.0" y="32">$</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="32">cwk</tspan><tspan x="69.6" y="32">board</tspan><tspan x="121.2" y="32">--watch</tspan></text>
+<path d="M18.0 37m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 37m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="51">In</tspan><tspan x="69.6" y="51">work</tspan></text>
+<path d="M112.6 37m0 9.5h8.6M121.2 37m0 9.5h8.6M129.8 37m0 9.5h8.6M138.4 37m0 9.5h8.6M147.0 37m0 9.5h8.6M155.6 37m0 9.5h8.6M164.2 37m0 9.5h8.6M172.8 37m0 9.5h8.6M181.4 37m0 9.5h8.6M190.0 37m0 9.5h8.6M198.6 37m0 9.5h8.6M207.2 37m0 9.5h8.6M215.8 37m0 9.5h8.6M224.4 37m0 9.5h8.6M233.0 37m0 9.5h8.6M241.6 37m0 9.5h8.6M250.2 37m0 9.5h8.6M258.8 37m0 9.5h8.6M267.4 37m0 9.5h8.6M276.0 37m0 9.5h8.6M284.6 37m0 9.5h8.6M293.2 37m0 9.5h8.6M301.8 37m0 9.5h8.6M310.4 37m0 9.5h8.6M319.0 37m0 9.5h8.6M327.6 37m0 9.5h8.6M336.2 37m0 9.5h8.6M344.8 37m0 9.5h8.6M353.4 37m0 9.5h8.6M362.0 37m0 9.5h8.6M370.6 37m0 9.5h8.6M379.2 37m0 9.5h8.6M387.8 37m0 9.5h8.6M396.4 37m0 9.5h8.6M405.0 37m0 9.5h8.6M413.6 37m0 9.5h8.6M422.2 37m0 9.5h8.6M430.8 37m0 9.5h8.6M439.4 37m0 9.5h8.6M448.0 37m0 9.5h8.6M456.6 37m0 9.5h8.6M465.2 37m0 9.5h8.6M473.8 37m0 9.5h8.6M482.4 37m0 9.5h8.6M491.0 37m0 9.5h8.6M499.6 37m0 9.5h8.6M508.2 37m0 9.5h8.6M516.8 37m0 9.5h8.6M525.4 37m0 9.5h8.6M534.0 37m0 9.5h8.6M542.6 37m0 9.5h8.6M551.2 37m0 9.5h8.6M559.8 37m0 9.5h8.6M568.4 37m0 9.5h8.6M577.0 37m0 9.5h8.6M585.6 37m0 9.5h8.6M594.2 37m0 9.5h8.6M602.8 37m0 9.5h8.6M611.4 37m0 9.5h8.6M620.0 37m0 9.5h8.6M628.6 37m0 9.5h8.6M637.2 37m0 9.5h8.6M645.8 37m0 9.5h8.6M654.4 37m0 9.5h8.6M663.0 37m0 9.5h8.6M671.6 37m0 9.5h8.6M680.2 37m0 9.5h8.6M688.8 37m0 9.5h8.6M697.4 37m0 9.5h8.6M706.0 37m0 9.5h8.6M714.6 37m0 9.5h8.6M723.2 37m0 9.5h8.6M731.8 37m0 9.5h8.6M740.4 37m0 9.5h8.6M749.0 37m0 9.5h8.6M757.6 37m0 9.5h8.6M766.2 37m0 9.5h8.6M774.8 37m0 9.5h8.6M783.4 37m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#768390"/>
+<path d="M18.0 56m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#768390"><tspan x="35.2" y="70">task</tspan></text>
+<text fill="#768390"><tspan x="164.2" y="70">role,</tspan><tspan x="215.8" y="70">state,</tspan><tspan x="276.0" y="70">branch</tspan></text>
+<text fill="#768390"><tspan x="525.4" y="70">title</tspan></text>
+<path d="M783.4 56m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 75m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="35.2" y="89">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="52.4" y="89">doo-0001</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="89">architect,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="89">1/5</tspan><tspan x="293.2" y="89">handed</tspan><tspan x="353.4" y="89">over</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="89">Open</tspan><tspan x="568.4" y="89">the</tspan><tspan x="602.8" y="89">door</tspan><tspan x="645.8" y="89">from</tspan><tspan x="688.8" y="89">the</tspan><tspan x="723.2" y="89">phone</tspan></text>
+<path d="M783.4 75m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 94m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6"><tspan x="164.2" y="108">feat/phone-lock</tspan></text>
+<path d="M783.4 94m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 113m4.3 0v19m0 -9.5h4.3M43.8 113m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#6bc46d" font-weight="bold"><tspan x="61.0" y="127">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="127">doo-0002</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="127">developer,</tspan></text>
+<text fill="#6bc46d"><tspan x="258.8" y="127">fixed</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="127">Drive</tspan><tspan x="577.0" y="127">the</tspan><tspan x="611.4" y="127">lock</tspan><tspan x="654.4" y="127">motor</tspan></text>
+<path d="M783.4 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 132m4.3 0v19m0 -9.5h4.3M43.8 132m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="61.0" y="146">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="146">doo-0003</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="146">developer,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="146">working</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="146">Listen</tspan><tspan x="585.6" y="146">to</tspan><tspan x="611.4" y="146">the</tspan><tspan x="645.8" y="146">phone</tspan></text>
+<path d="M783.4 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 151m4.3 0v19m0 -9.5h4.3M43.8 151m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="165">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="165">doo-0004</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="165">reviewer,</tspan></text>
+<text fill="#768390"><tspan x="250.2" y="165">waits</tspan><tspan x="301.8" y="165">for</tspan><tspan x="336.2" y="165">doo-0003.radio</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="165">Review</tspan><tspan x="585.6" y="165">the</tspan><tspan x="620.0" y="165">code</tspan></text>
+<path d="M783.4 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 170m4.3 0v19m0 -9.5h4.3M43.8 170m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="184">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="184">doo-0005</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="184">device-tester,</tspan></text>
+<text fill="#768390"><tspan x="293.2" y="184">waits</tspan><tspan x="344.8" y="184">for</tspan><tspan x="379.2" y="184">doo-0004.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="184">Try</tspan><tspan x="559.8" y="184">it</tspan><tspan x="585.6" y="184">on</tspan><tspan x="611.4" y="184">a</tspan><tspan x="628.6" y="184">real</tspan><tspan x="671.6" y="184">door</tspan></text>
+<path d="M783.4 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 189m4.3 0v9.5h4.3M43.8 189m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="203">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="203">doo-0006</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="203">integrator,</tspan></text>
+<text fill="#768390"><tspan x="267.4" y="203">waits</tspan><tspan x="319.0" y="203">for</tspan><tspan x="353.4" y="203">doo-0005.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="203">Merge</tspan><tspan x="577.0" y="203">it</tspan></text>
+<path d="M783.4 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 208m4.3 0v5.5q0 4 4 4h0.3M26.6 208m0 9.5h8.6M35.2 208m0 9.5h8.6M43.8 208m0 9.5h8.6M52.4 208m0 9.5h8.6M61.0 208m0 9.5h8.6M69.6 208m0 9.5h8.6M78.2 208m0 9.5h8.6M86.8 208m0 9.5h8.6M95.4 208m0 9.5h8.6M104.0 208m0 9.5h8.6M112.6 208m0 9.5h8.6M121.2 208m0 9.5h8.6M129.8 208m0 9.5h8.6M138.4 208m0 9.5h8.6M147.0 208m0 9.5h8.6M155.6 208m0 9.5h8.6M164.2 208m0 9.5h8.6M172.8 208m0 9.5h8.6M181.4 208m0 9.5h8.6M190.0 208m0 9.5h8.6M198.6 208m0 9.5h8.6M207.2 208m0 9.5h8.6M215.8 208m0 9.5h8.6M224.4 208m0 9.5h8.6M233.0 208m0 9.5h8.6M241.6 208m0 9.5h8.6M250.2 208m0 9.5h8.6M258.8 208m0 9.5h8.6M267.4 208m0 9.5h8.6M276.0 208m0 9.5h8.6M284.6 208m0 9.5h8.6M293.2 208m0 9.5h8.6M301.8 208m0 9.5h8.6M310.4 208m0 9.5h8.6M319.0 208m0 9.5h8.6M327.6 208m0 9.5h8.6M336.2 208m0 9.5h8.6M344.8 208m0 9.5h8.6M353.4 208m0 9.5h8.6M362.0 208m0 9.5h8.6M370.6 208m0 9.5h8.6M379.2 208m0 9.5h8.6M387.8 208m0 9.5h8.6M396.4 208m0 9.5h8.6M405.0 208m0 9.5h8.6M413.6 208m0 9.5h8.6M422.2 208m0 9.5h8.6M430.8 208m0 9.5h8.6M439.4 208m0 9.5h8.6M448.0 208m0 9.5h8.6M456.6 208m0 9.5h8.6M465.2 208m0 9.5h8.6M473.8 208m0 9.5h8.6M482.4 208m0 9.5h8.6M491.0 208m0 9.5h8.6M499.6 208m0 9.5h8.6M508.2 208m0 9.5h8.6M516.8 208m0 9.5h8.6M525.4 208m0 9.5h8.6M534.0 208m0 9.5h8.6M542.6 208m0 9.5h8.6M551.2 208m0 9.5h8.6M559.8 208m0 9.5h8.6M568.4 208m0 9.5h8.6M577.0 208m0 9.5h8.6M585.6 208m0 9.5h8.6M594.2 208m0 9.5h8.6M602.8 208m0 9.5h8.6M611.4 208m0 9.5h8.6M620.0 208m0 9.5h8.6M628.6 208m0 9.5h8.6M637.2 208m0 9.5h8.6M645.8 208m0 9.5h8.6M654.4 208m0 9.5h8.6M663.0 208m0 9.5h8.6M671.6 208m0 9.5h8.6M680.2 208m0 9.5h8.6M688.8 208m0 9.5h8.6M697.4 208m0 9.5h8.6M706.0 208m0 9.5h8.6M714.6 208m0 9.5h8.6M723.2 208m0 9.5h8.6M731.8 208m0 9.5h8.6M740.4 208m0 9.5h8.6M749.0 208m0 9.5h8.6M757.6 208m0 9.5h8.6M766.2 208m0 9.5h8.6M774.8 208m0 9.5h8.6M783.4 208m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#768390"/>
+<text fill="#e5b93c"><tspan x="18.0" y="355">The</tspan><tspan x="52.4" y="355">review</tspan><tspan x="112.6" y="355">found</tspan><tspan x="164.2" y="355">a</tspan><tspan x="181.4" y="355">fault.</tspan><tspan x="241.6" y="355">The</tspan><tspan x="276.0" y="355">work</tspan><tspan x="319.0" y="355">goes</tspan><tspan x="362.0" y="355">back,</tspan><tspan x="413.6" y="355">with</tspan><tspan x="456.6" y="355">the</tspan><tspan x="491.0" y="355">reason.</tspan></text>
+</g>
+<g class="s5" opacity="0">
+<text fill="#56c5d6"><tspan x="18.0" y="32">$</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="32">cwk</tspan><tspan x="69.6" y="32">board</tspan><tspan x="121.2" y="32">--watch</tspan></text>
+<path d="M18.0 37m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 37m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="51">In</tspan><tspan x="69.6" y="51">work</tspan></text>
+<path d="M112.6 37m0 9.5h8.6M121.2 37m0 9.5h8.6M129.8 37m0 9.5h8.6M138.4 37m0 9.5h8.6M147.0 37m0 9.5h8.6M155.6 37m0 9.5h8.6M164.2 37m0 9.5h8.6M172.8 37m0 9.5h8.6M181.4 37m0 9.5h8.6M190.0 37m0 9.5h8.6M198.6 37m0 9.5h8.6M207.2 37m0 9.5h8.6M215.8 37m0 9.5h8.6M224.4 37m0 9.5h8.6M233.0 37m0 9.5h8.6M241.6 37m0 9.5h8.6M250.2 37m0 9.5h8.6M258.8 37m0 9.5h8.6M267.4 37m0 9.5h8.6M276.0 37m0 9.5h8.6M284.6 37m0 9.5h8.6M293.2 37m0 9.5h8.6M301.8 37m0 9.5h8.6M310.4 37m0 9.5h8.6M319.0 37m0 9.5h8.6M327.6 37m0 9.5h8.6M336.2 37m0 9.5h8.6M344.8 37m0 9.5h8.6M353.4 37m0 9.5h8.6M362.0 37m0 9.5h8.6M370.6 37m0 9.5h8.6M379.2 37m0 9.5h8.6M387.8 37m0 9.5h8.6M396.4 37m0 9.5h8.6M405.0 37m0 9.5h8.6M413.6 37m0 9.5h8.6M422.2 37m0 9.5h8.6M430.8 37m0 9.5h8.6M439.4 37m0 9.5h8.6M448.0 37m0 9.5h8.6M456.6 37m0 9.5h8.6M465.2 37m0 9.5h8.6M473.8 37m0 9.5h8.6M482.4 37m0 9.5h8.6M491.0 37m0 9.5h8.6M499.6 37m0 9.5h8.6M508.2 37m0 9.5h8.6M516.8 37m0 9.5h8.6M525.4 37m0 9.5h8.6M534.0 37m0 9.5h8.6M542.6 37m0 9.5h8.6M551.2 37m0 9.5h8.6M559.8 37m0 9.5h8.6M568.4 37m0 9.5h8.6M577.0 37m0 9.5h8.6M585.6 37m0 9.5h8.6M594.2 37m0 9.5h8.6M602.8 37m0 9.5h8.6M611.4 37m0 9.5h8.6M620.0 37m0 9.5h8.6M628.6 37m0 9.5h8.6M637.2 37m0 9.5h8.6M645.8 37m0 9.5h8.6M654.4 37m0 9.5h8.6M663.0 37m0 9.5h8.6M671.6 37m0 9.5h8.6M680.2 37m0 9.5h8.6M688.8 37m0 9.5h8.6M697.4 37m0 9.5h8.6M706.0 37m0 9.5h8.6M714.6 37m0 9.5h8.6M723.2 37m0 9.5h8.6M731.8 37m0 9.5h8.6M740.4 37m0 9.5h8.6M749.0 37m0 9.5h8.6M757.6 37m0 9.5h8.6M766.2 37m0 9.5h8.6M774.8 37m0 9.5h8.6M783.4 37m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#768390"/>
+<path d="M18.0 56m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#768390"><tspan x="35.2" y="70">task</tspan></text>
+<text fill="#768390"><tspan x="164.2" y="70">role,</tspan><tspan x="215.8" y="70">state,</tspan><tspan x="276.0" y="70">branch</tspan></text>
+<text fill="#768390"><tspan x="525.4" y="70">title</tspan></text>
+<path d="M783.4 56m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 75m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="35.2" y="89">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="52.4" y="89">doo-0001</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="89">architect,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="89">2/5</tspan><tspan x="293.2" y="89">handed</tspan><tspan x="353.4" y="89">over</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="89">Open</tspan><tspan x="568.4" y="89">the</tspan><tspan x="602.8" y="89">door</tspan><tspan x="645.8" y="89">from</tspan><tspan x="688.8" y="89">the</tspan><tspan x="723.2" y="89">phone</tspan></text>
+<path d="M783.4 75m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 94m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6"><tspan x="164.2" y="108">feat/phone-lock</tspan></text>
+<path d="M783.4 94m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 113m4.3 0v19m0 -9.5h4.3M43.8 113m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#6bc46d" font-weight="bold"><tspan x="61.0" y="127">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="127">doo-0002</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="127">developer,</tspan></text>
+<text fill="#6bc46d"><tspan x="258.8" y="127">fixed</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="127">Drive</tspan><tspan x="577.0" y="127">the</tspan><tspan x="611.4" y="127">lock</tspan><tspan x="654.4" y="127">motor</tspan></text>
+<path d="M783.4 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 132m4.3 0v19m0 -9.5h4.3M43.8 132m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#6bc46d" font-weight="bold"><tspan x="61.0" y="146">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="146">doo-0003</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="146">developer,</tspan></text>
+<text fill="#6bc46d"><tspan x="258.8" y="146">fixed</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="146">Listen</tspan><tspan x="585.6" y="146">to</tspan><tspan x="611.4" y="146">the</tspan><tspan x="645.8" y="146">phone</tspan></text>
+<path d="M783.4 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 151m4.3 0v19m0 -9.5h4.3M43.8 151m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="61.0" y="165">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="165">doo-0004</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="165">reviewer,</tspan></text>
+<text fill="#56c5d6"><tspan x="250.2" y="165">working</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="165">Review</tspan><tspan x="585.6" y="165">the</tspan><tspan x="620.0" y="165">code</tspan></text>
+<path d="M783.4 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 170m4.3 0v19m0 -9.5h4.3M43.8 170m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="184">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="184">doo-0005</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="184">device-tester,</tspan></text>
+<text fill="#768390"><tspan x="293.2" y="184">waits</tspan><tspan x="344.8" y="184">for</tspan><tspan x="379.2" y="184">doo-0004.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="184">Try</tspan><tspan x="559.8" y="184">it</tspan><tspan x="585.6" y="184">on</tspan><tspan x="611.4" y="184">a</tspan><tspan x="628.6" y="184">real</tspan><tspan x="671.6" y="184">door</tspan></text>
+<path d="M783.4 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 189m4.3 0v9.5h4.3M43.8 189m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="203">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="203">doo-0006</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="203">integrator,</tspan></text>
+<text fill="#768390"><tspan x="267.4" y="203">waits</tspan><tspan x="319.0" y="203">for</tspan><tspan x="353.4" y="203">doo-0005.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="525.4" y="203">Merge</tspan><tspan x="577.0" y="203">it</tspan></text>
+<path d="M783.4 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 208m4.3 0v5.5q0 4 4 4h0.3M26.6 208m0 9.5h8.6M35.2 208m0 9.5h8.6M43.8 208m0 9.5h8.6M52.4 208m0 9.5h8.6M61.0 208m0 9.5h8.6M69.6 208m0 9.5h8.6M78.2 208m0 9.5h8.6M86.8 208m0 9.5h8.6M95.4 208m0 9.5h8.6M104.0 208m0 9.5h8.6M112.6 208m0 9.5h8.6M121.2 208m0 9.5h8.6M129.8 208m0 9.5h8.6M138.4 208m0 9.5h8.6M147.0 208m0 9.5h8.6M155.6 208m0 9.5h8.6M164.2 208m0 9.5h8.6M172.8 208m0 9.5h8.6M181.4 208m0 9.5h8.6M190.0 208m0 9.5h8.6M198.6 208m0 9.5h8.6M207.2 208m0 9.5h8.6M215.8 208m0 9.5h8.6M224.4 208m0 9.5h8.6M233.0 208m0 9.5h8.6M241.6 208m0 9.5h8.6M250.2 208m0 9.5h8.6M258.8 208m0 9.5h8.6M267.4 208m0 9.5h8.6M276.0 208m0 9.5h8.6M284.6 208m0 9.5h8.6M293.2 208m0 9.5h8.6M301.8 208m0 9.5h8.6M310.4 208m0 9.5h8.6M319.0 208m0 9.5h8.6M327.6 208m0 9.5h8.6M336.2 208m0 9.5h8.6M344.8 208m0 9.5h8.6M353.4 208m0 9.5h8.6M362.0 208m0 9.5h8.6M370.6 208m0 9.5h8.6M379.2 208m0 9.5h8.6M387.8 208m0 9.5h8.6M396.4 208m0 9.5h8.6M405.0 208m0 9.5h8.6M413.6 208m0 9.5h8.6M422.2 208m0 9.5h8.6M430.8 208m0 9.5h8.6M439.4 208m0 9.5h8.6M448.0 208m0 9.5h8.6M456.6 208m0 9.5h8.6M465.2 208m0 9.5h8.6M473.8 208m0 9.5h8.6M482.4 208m0 9.5h8.6M491.0 208m0 9.5h8.6M499.6 208m0 9.5h8.6M508.2 208m0 9.5h8.6M516.8 208m0 9.5h8.6M525.4 208m0 9.5h8.6M534.0 208m0 9.5h8.6M542.6 208m0 9.5h8.6M551.2 208m0 9.5h8.6M559.8 208m0 9.5h8.6M568.4 208m0 9.5h8.6M577.0 208m0 9.5h8.6M585.6 208m0 9.5h8.6M594.2 208m0 9.5h8.6M602.8 208m0 9.5h8.6M611.4 208m0 9.5h8.6M620.0 208m0 9.5h8.6M628.6 208m0 9.5h8.6M637.2 208m0 9.5h8.6M645.8 208m0 9.5h8.6M654.4 208m0 9.5h8.6M663.0 208m0 9.5h8.6M671.6 208m0 9.5h8.6M680.2 208m0 9.5h8.6M688.8 208m0 9.5h8.6M697.4 208m0 9.5h8.6M706.0 208m0 9.5h8.6M714.6 208m0 9.5h8.6M723.2 208m0 9.5h8.6M731.8 208m0 9.5h8.6M740.4 208m0 9.5h8.6M749.0 208m0 9.5h8.6M757.6 208m0 9.5h8.6M766.2 208m0 9.5h8.6M774.8 208m0 9.5h8.6M783.4 208m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#768390"/>
+<text fill="#e5b93c"><tspan x="18.0" y="355">It</tspan><tspan x="43.8" y="355">is</tspan><tspan x="69.6" y="355">mended,</tspan><tspan x="138.4" y="355">and</tspan><tspan x="172.8" y="355">read</tspan><tspan x="215.8" y="355">again.</tspan></text>
+</g>
+<g class="s6" opacity="0">
+<text fill="#56c5d6"><tspan x="18.0" y="32">$</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="32">cwk</tspan><tspan x="69.6" y="32">board</tspan><tspan x="121.2" y="32">--watch</tspan></text>
+<path d="M18.0 37m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 37m0 9.5h8.6" fill="none" stroke="#e5b93c"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="51">Waiting</tspan><tspan x="112.6" y="51">for</tspan><tspan x="147.0" y="51">you</tspan></text>
+<path d="M181.4 37m0 9.5h8.6M190.0 37m0 9.5h8.6M198.6 37m0 9.5h8.6M207.2 37m0 9.5h8.6M215.8 37m0 9.5h8.6M224.4 37m0 9.5h8.6M233.0 37m0 9.5h8.6M241.6 37m0 9.5h8.6M250.2 37m0 9.5h8.6M258.8 37m0 9.5h8.6M267.4 37m0 9.5h8.6M276.0 37m0 9.5h8.6M284.6 37m0 9.5h8.6M293.2 37m0 9.5h8.6M301.8 37m0 9.5h8.6M310.4 37m0 9.5h8.6M319.0 37m0 9.5h8.6M327.6 37m0 9.5h8.6M336.2 37m0 9.5h8.6M344.8 37m0 9.5h8.6M353.4 37m0 9.5h8.6M362.0 37m0 9.5h8.6M370.6 37m0 9.5h8.6M379.2 37m0 9.5h8.6M387.8 37m0 9.5h8.6M396.4 37m0 9.5h8.6M405.0 37m0 9.5h8.6M413.6 37m0 9.5h8.6M422.2 37m0 9.5h8.6M430.8 37m0 9.5h8.6M439.4 37m0 9.5h8.6M448.0 37m0 9.5h8.6M456.6 37m0 9.5h8.6M465.2 37m0 9.5h8.6M473.8 37m0 9.5h8.6M482.4 37m0 9.5h8.6M491.0 37m0 9.5h8.6M499.6 37m0 9.5h8.6M508.2 37m0 9.5h8.6M516.8 37m0 9.5h8.6M525.4 37m0 9.5h8.6M534.0 37m0 9.5h8.6M542.6 37m0 9.5h8.6M551.2 37m0 9.5h8.6M559.8 37m0 9.5h8.6M568.4 37m0 9.5h8.6M577.0 37m0 9.5h8.6M585.6 37m0 9.5h8.6M594.2 37m0 9.5h8.6M602.8 37m0 9.5h8.6M611.4 37m0 9.5h8.6M620.0 37m0 9.5h8.6M628.6 37m0 9.5h8.6M637.2 37m0 9.5h8.6M645.8 37m0 9.5h8.6M654.4 37m0 9.5h8.6M663.0 37m0 9.5h8.6M671.6 37m0 9.5h8.6M680.2 37m0 9.5h8.6M688.8 37m0 9.5h8.6M697.4 37m0 9.5h8.6M706.0 37m0 9.5h8.6M714.6 37m0 9.5h8.6M723.2 37m0 9.5h8.6M731.8 37m0 9.5h8.6M740.4 37m0 9.5h8.6M749.0 37m0 9.5h8.6M757.6 37m0 9.5h8.6M766.2 37m0 9.5h8.6M774.8 37m0 9.5h8.6M783.4 37m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 56m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<text fill="#e5b93c" font-weight="bold"><tspan x="35.2" y="70">?</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="52.4" y="70">doo-0005</tspan></text>
+<text fill="#d4d8e0"><tspan x="138.4" y="70">device-tester</tspan><tspan x="267.4" y="70">Please</tspan><tspan x="327.6" y="70">stand</tspan><tspan x="379.2" y="70">at</tspan><tspan x="405.0" y="70">the</tspan><tspan x="439.4" y="70">door.</tspan><tspan x="491.0" y="70">Did</tspan><tspan x="525.4" y="70">it</tspan><tspan x="551.2" y="70">open?</tspan></text>
+<path d="M783.4 56m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 75m4.3 0v5.5q0 4 4 4h0.3M26.6 75m0 9.5h8.6M35.2 75m0 9.5h8.6M43.8 75m0 9.5h8.6M52.4 75m0 9.5h8.6M61.0 75m0 9.5h8.6M69.6 75m0 9.5h8.6M78.2 75m0 9.5h8.6M86.8 75m0 9.5h8.6M95.4 75m0 9.5h8.6M104.0 75m0 9.5h8.6M112.6 75m0 9.5h8.6M121.2 75m0 9.5h8.6M129.8 75m0 9.5h8.6M138.4 75m0 9.5h8.6M147.0 75m0 9.5h8.6M155.6 75m0 9.5h8.6M164.2 75m0 9.5h8.6M172.8 75m0 9.5h8.6M181.4 75m0 9.5h8.6M190.0 75m0 9.5h8.6M198.6 75m0 9.5h8.6M207.2 75m0 9.5h8.6M215.8 75m0 9.5h8.6M224.4 75m0 9.5h8.6M233.0 75m0 9.5h8.6M241.6 75m0 9.5h8.6M250.2 75m0 9.5h8.6M258.8 75m0 9.5h8.6M267.4 75m0 9.5h8.6M276.0 75m0 9.5h8.6M284.6 75m0 9.5h8.6M293.2 75m0 9.5h8.6M301.8 75m0 9.5h8.6M310.4 75m0 9.5h8.6M319.0 75m0 9.5h8.6M327.6 75m0 9.5h8.6M336.2 75m0 9.5h8.6M344.8 75m0 9.5h8.6M353.4 75m0 9.5h8.6M362.0 75m0 9.5h8.6M370.6 75m0 9.5h8.6M379.2 75m0 9.5h8.6M387.8 75m0 9.5h8.6M396.4 75m0 9.5h8.6M405.0 75m0 9.5h8.6M413.6 75m0 9.5h8.6M422.2 75m0 9.5h8.6M430.8 75m0 9.5h8.6M439.4 75m0 9.5h8.6M448.0 75m0 9.5h8.6M456.6 75m0 9.5h8.6M465.2 75m0 9.5h8.6M473.8 75m0 9.5h8.6M482.4 75m0 9.5h8.6M491.0 75m0 9.5h8.6M499.6 75m0 9.5h8.6M508.2 75m0 9.5h8.6M516.8 75m0 9.5h8.6M525.4 75m0 9.5h8.6M534.0 75m0 9.5h8.6M542.6 75m0 9.5h8.6M551.2 75m0 9.5h8.6M559.8 75m0 9.5h8.6M568.4 75m0 9.5h8.6M577.0 75m0 9.5h8.6M585.6 75m0 9.5h8.6M594.2 75m0 9.5h8.6M602.8 75m0 9.5h8.6M611.4 75m0 9.5h8.6M620.0 75m0 9.5h8.6M628.6 75m0 9.5h8.6M637.2 75m0 9.5h8.6M645.8 75m0 9.5h8.6M654.4 75m0 9.5h8.6M663.0 75m0 9.5h8.6" fill="none" stroke="#e5b93c"/>
+<text fill="#56c5d6"><tspan x="680.2" y="89">cwk</tspan><tspan x="714.6" y="89">answer</tspan></text>
+<path d="M774.8 75m0 9.5h8.6M783.4 75m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 94m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 94m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="108">In</tspan><tspan x="69.6" y="108">work</tspan></text>
+<path d="M112.6 94m0 9.5h8.6M121.2 94m0 9.5h8.6M129.8 94m0 9.5h8.6M138.4 94m0 9.5h8.6M147.0 94m0 9.5h8.6M155.6 94m0 9.5h8.6M164.2 94m0 9.5h8.6M172.8 94m0 9.5h8.6M181.4 94m0 9.5h8.6M190.0 94m0 9.5h8.6M198.6 94m0 9.5h8.6M207.2 94m0 9.5h8.6M215.8 94m0 9.5h8.6M224.4 94m0 9.5h8.6M233.0 94m0 9.5h8.6M241.6 94m0 9.5h8.6M250.2 94m0 9.5h8.6M258.8 94m0 9.5h8.6M267.4 94m0 9.5h8.6M276.0 94m0 9.5h8.6M284.6 94m0 9.5h8.6M293.2 94m0 9.5h8.6M301.8 94m0 9.5h8.6M310.4 94m0 9.5h8.6M319.0 94m0 9.5h8.6M327.6 94m0 9.5h8.6M336.2 94m0 9.5h8.6M344.8 94m0 9.5h8.6M353.4 94m0 9.5h8.6M362.0 94m0 9.5h8.6M370.6 94m0 9.5h8.6M379.2 94m0 9.5h8.6M387.8 94m0 9.5h8.6M396.4 94m0 9.5h8.6M405.0 94m0 9.5h8.6M413.6 94m0 9.5h8.6M422.2 94m0 9.5h8.6M430.8 94m0 9.5h8.6M439.4 94m0 9.5h8.6M448.0 94m0 9.5h8.6M456.6 94m0 9.5h8.6M465.2 94m0 9.5h8.6M473.8 94m0 9.5h8.6M482.4 94m0 9.5h8.6M491.0 94m0 9.5h8.6M499.6 94m0 9.5h8.6M508.2 94m0 9.5h8.6M516.8 94m0 9.5h8.6M525.4 94m0 9.5h8.6M534.0 94m0 9.5h8.6M542.6 94m0 9.5h8.6M551.2 94m0 9.5h8.6M559.8 94m0 9.5h8.6M568.4 94m0 9.5h8.6M577.0 94m0 9.5h8.6M585.6 94m0 9.5h8.6M594.2 94m0 9.5h8.6M602.8 94m0 9.5h8.6M611.4 94m0 9.5h8.6M620.0 94m0 9.5h8.6M628.6 94m0 9.5h8.6M637.2 94m0 9.5h8.6M645.8 94m0 9.5h8.6M654.4 94m0 9.5h8.6M663.0 94m0 9.5h8.6M671.6 94m0 9.5h8.6M680.2 94m0 9.5h8.6M688.8 94m0 9.5h8.6M697.4 94m0 9.5h8.6M706.0 94m0 9.5h8.6M714.6 94m0 9.5h8.6M723.2 94m0 9.5h8.6M731.8 94m0 9.5h8.6M740.4 94m0 9.5h8.6M749.0 94m0 9.5h8.6M757.6 94m0 9.5h8.6M766.2 94m0 9.5h8.6M774.8 94m0 9.5h8.6M783.4 94m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#768390"/>
+<path d="M18.0 113m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#768390"><tspan x="35.2" y="127">task</tspan></text>
+<text fill="#768390"><tspan x="164.2" y="127">role,</tspan><tspan x="215.8" y="127">state,</tspan><tspan x="276.0" y="127">branch</tspan></text>
+<text fill="#768390"><tspan x="499.6" y="127">title</tspan></text>
+<path d="M783.4 113m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 132m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="35.2" y="146">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="52.4" y="146">doo-0001</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="146">architect,</tspan></text>
+<text fill="#56c5d6"><tspan x="258.8" y="146">3/5</tspan><tspan x="293.2" y="146">handed</tspan><tspan x="353.4" y="146">over</tspan></text>
+<text fill="#d4d8e0"><tspan x="499.6" y="146">Open</tspan><tspan x="542.6" y="146">the</tspan><tspan x="577.0" y="146">door</tspan><tspan x="620.0" y="146">from</tspan><tspan x="663.0" y="146">the</tspan><tspan x="697.4" y="146">phone</tspan></text>
+<path d="M783.4 132m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 151m4.3 0v19" fill="none" stroke="#768390"/>
+<text fill="#56c5d6"><tspan x="164.2" y="165">feat/phone-lock</tspan></text>
+<path d="M783.4 151m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 170m4.3 0v19m0 -9.5h4.3M43.8 170m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#6bc46d" font-weight="bold"><tspan x="61.0" y="184">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="184">doo-0002</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="184">developer,</tspan></text>
+<text fill="#6bc46d"><tspan x="258.8" y="184">fixed</tspan></text>
+<text fill="#d4d8e0"><tspan x="499.6" y="184">Drive</tspan><tspan x="551.2" y="184">the</tspan><tspan x="585.6" y="184">lock</tspan><tspan x="628.6" y="184">motor</tspan></text>
+<path d="M783.4 170m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 189m4.3 0v19m0 -9.5h4.3M43.8 189m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#6bc46d" font-weight="bold"><tspan x="61.0" y="203">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="203">doo-0003</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="203">developer,</tspan></text>
+<text fill="#6bc46d"><tspan x="258.8" y="203">fixed</tspan></text>
+<text fill="#d4d8e0"><tspan x="499.6" y="203">Listen</tspan><tspan x="559.8" y="203">to</tspan><tspan x="585.6" y="203">the</tspan><tspan x="620.0" y="203">phone</tspan></text>
+<path d="M783.4 189m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 208m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 208m4.3 0v19m0 -9.5h4.3M43.8 208m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#6bc46d" font-weight="bold"><tspan x="61.0" y="222">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="222">doo-0004</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="222">reviewer,</tspan></text>
+<text fill="#6bc46d"><tspan x="250.2" y="222">fixed</tspan></text>
+<text fill="#d4d8e0"><tspan x="499.6" y="222">Review</tspan><tspan x="559.8" y="222">the</tspan><tspan x="594.2" y="222">code</tspan></text>
+<path d="M783.4 208m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 227m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 227m4.3 0v19m0 -9.5h4.3M43.8 227m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#56c5d6" font-weight="bold"><tspan x="61.0" y="241">●</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="241">doo-0005</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="241">device-tester,</tspan></text>
+<text fill="#e5b93c"><tspan x="293.2" y="241">asked</tspan><tspan x="344.8" y="241">you</tspan></text>
+<text fill="#d4d8e0"><tspan x="499.6" y="241">Try</tspan><tspan x="534.0" y="241">it</tspan><tspan x="559.8" y="241">on</tspan><tspan x="585.6" y="241">a</tspan><tspan x="602.8" y="241">real</tspan><tspan x="645.8" y="241">door</tspan></text>
+<path d="M783.4 227m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 246m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M35.2 246m4.3 0v9.5h4.3M43.8 246m0 9.5h8.6" fill="none" stroke="#768390"/>
+<text fill="#768390" font-weight="bold"><tspan x="61.0" y="260">○</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="78.2" y="260">doo-0006</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="260">integrator,</tspan></text>
+<text fill="#768390"><tspan x="267.4" y="260">waits</tspan><tspan x="319.0" y="260">for</tspan><tspan x="353.4" y="260">doo-0005.result</tspan></text>
+<text fill="#d4d8e0"><tspan x="499.6" y="260">Merge</tspan><tspan x="551.2" y="260">it</tspan></text>
+<path d="M783.4 246m4.3 0v19" fill="none" stroke="#768390"/>
+<path d="M18.0 265m4.3 0v5.5q0 4 4 4h0.3M26.6 265m0 9.5h8.6M35.2 265m0 9.5h8.6M43.8 265m0 9.5h8.6M52.4 265m0 9.5h8.6M61.0 265m0 9.5h8.6M69.6 265m0 9.5h8.6M78.2 265m0 9.5h8.6M86.8 265m0 9.5h8.6M95.4 265m0 9.5h8.6M104.0 265m0 9.5h8.6M112.6 265m0 9.5h8.6M121.2 265m0 9.5h8.6M129.8 265m0 9.5h8.6M138.4 265m0 9.5h8.6M147.0 265m0 9.5h8.6M155.6 265m0 9.5h8.6M164.2 265m0 9.5h8.6M172.8 265m0 9.5h8.6M181.4 265m0 9.5h8.6M190.0 265m0 9.5h8.6M198.6 265m0 9.5h8.6M207.2 265m0 9.5h8.6M215.8 265m0 9.5h8.6M224.4 265m0 9.5h8.6M233.0 265m0 9.5h8.6M241.6 265m0 9.5h8.6M250.2 265m0 9.5h8.6M258.8 265m0 9.5h8.6M267.4 265m0 9.5h8.6M276.0 265m0 9.5h8.6M284.6 265m0 9.5h8.6M293.2 265m0 9.5h8.6M301.8 265m0 9.5h8.6M310.4 265m0 9.5h8.6M319.0 265m0 9.5h8.6M327.6 265m0 9.5h8.6M336.2 265m0 9.5h8.6M344.8 265m0 9.5h8.6M353.4 265m0 9.5h8.6M362.0 265m0 9.5h8.6M370.6 265m0 9.5h8.6M379.2 265m0 9.5h8.6M387.8 265m0 9.5h8.6M396.4 265m0 9.5h8.6M405.0 265m0 9.5h8.6M413.6 265m0 9.5h8.6M422.2 265m0 9.5h8.6M430.8 265m0 9.5h8.6M439.4 265m0 9.5h8.6M448.0 265m0 9.5h8.6M456.6 265m0 9.5h8.6M465.2 265m0 9.5h8.6M473.8 265m0 9.5h8.6M482.4 265m0 9.5h8.6M491.0 265m0 9.5h8.6M499.6 265m0 9.5h8.6M508.2 265m0 9.5h8.6M516.8 265m0 9.5h8.6M525.4 265m0 9.5h8.6M534.0 265m0 9.5h8.6M542.6 265m0 9.5h8.6M551.2 265m0 9.5h8.6M559.8 265m0 9.5h8.6M568.4 265m0 9.5h8.6M577.0 265m0 9.5h8.6M585.6 265m0 9.5h8.6M594.2 265m0 9.5h8.6M602.8 265m0 9.5h8.6M611.4 265m0 9.5h8.6M620.0 265m0 9.5h8.6M628.6 265m0 9.5h8.6M637.2 265m0 9.5h8.6M645.8 265m0 9.5h8.6M654.4 265m0 9.5h8.6M663.0 265m0 9.5h8.6M671.6 265m0 9.5h8.6M680.2 265m0 9.5h8.6M688.8 265m0 9.5h8.6M697.4 265m0 9.5h8.6M706.0 265m0 9.5h8.6M714.6 265m0 9.5h8.6M723.2 265m0 9.5h8.6M731.8 265m0 9.5h8.6M740.4 265m0 9.5h8.6M749.0 265m0 9.5h8.6M757.6 265m0 9.5h8.6M766.2 265m0 9.5h8.6M774.8 265m0 9.5h8.6M783.4 265m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#768390"/>
+<text fill="#e5b93c"><tspan x="18.0" y="355">Agents</tspan><tspan x="78.2" y="355">have</tspan><tspan x="121.2" y="355">no</tspan><tspan x="147.0" y="355">legs.</tspan><tspan x="198.6" y="355">The</tspan><tspan x="233.0" y="355">clock</tspan><tspan x="284.6" y="355">strikes</tspan><tspan x="353.4" y="355">for</tspan><tspan x="387.8" y="355">you.</tspan></text>
+</g>
+<g class="s7" opacity="0">
+<text fill="#56c5d6"><tspan x="18.0" y="32">$</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="32">cwk</tspan><tspan x="69.6" y="32">answer</tspan></text>
+<path d="M18.0 37m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 37m0 9.5h8.6" fill="none" stroke="#e5b93c"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="51">doo-0005</tspan></text>
+<path d="M121.2 37m0 9.5h8.6M129.8 37m0 9.5h8.6M138.4 37m0 9.5h8.6M147.0 37m0 9.5h8.6M155.6 37m0 9.5h8.6M164.2 37m0 9.5h8.6M172.8 37m0 9.5h8.6M181.4 37m0 9.5h8.6M190.0 37m0 9.5h8.6M198.6 37m0 9.5h8.6M207.2 37m0 9.5h8.6M215.8 37m0 9.5h8.6M224.4 37m0 9.5h8.6M233.0 37m0 9.5h8.6M241.6 37m0 9.5h8.6M250.2 37m0 9.5h8.6M258.8 37m0 9.5h8.6M267.4 37m0 9.5h8.6M276.0 37m0 9.5h8.6M284.6 37m0 9.5h8.6M293.2 37m0 9.5h8.6M301.8 37m0 9.5h8.6M310.4 37m0 9.5h8.6M319.0 37m0 9.5h8.6M327.6 37m0 9.5h8.6M336.2 37m0 9.5h8.6M344.8 37m0 9.5h8.6M353.4 37m0 9.5h8.6M362.0 37m0 9.5h8.6M370.6 37m0 9.5h8.6M379.2 37m0 9.5h8.6M387.8 37m0 9.5h8.6M396.4 37m0 9.5h8.6M405.0 37m0 9.5h8.6M413.6 37m0 9.5h8.6M422.2 37m0 9.5h8.6M430.8 37m0 9.5h8.6M439.4 37m0 9.5h8.6M448.0 37m0 9.5h8.6M456.6 37m0 9.5h8.6M465.2 37m0 9.5h8.6M473.8 37m0 9.5h8.6M482.4 37m0 9.5h8.6M491.0 37m0 9.5h8.6M499.6 37m0 9.5h8.6M508.2 37m0 9.5h8.6M516.8 37m0 9.5h8.6M525.4 37m0 9.5h8.6M534.0 37m0 9.5h8.6M542.6 37m0 9.5h8.6M551.2 37m0 9.5h8.6M559.8 37m0 9.5h8.6M568.4 37m0 9.5h8.6M577.0 37m0 9.5h8.6M585.6 37m0 9.5h8.6M594.2 37m0 9.5h8.6M602.8 37m0 9.5h8.6M611.4 37m0 9.5h8.6M620.0 37m0 9.5h8.6M628.6 37m0 9.5h8.6M637.2 37m0 9.5h8.6M645.8 37m0 9.5h8.6M654.4 37m0 9.5h8.6M663.0 37m0 9.5h8.6M671.6 37m0 9.5h8.6M680.2 37m0 9.5h8.6M688.8 37m0 9.5h8.6M697.4 37m0 9.5h8.6M706.0 37m0 9.5h8.6M714.6 37m0 9.5h8.6M723.2 37m0 9.5h8.6M731.8 37m0 9.5h8.6M740.4 37m0 9.5h8.6M749.0 37m0 9.5h8.6M757.6 37m0 9.5h8.6M766.2 37m0 9.5h8.6M774.8 37m0 9.5h8.6M783.4 37m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 56m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="35.2" y="70">device-tester</tspan><tspan x="155.6" y="70">asks</tspan><tspan x="198.6" y="70">about</tspan><tspan x="250.2" y="70">"Try</tspan><tspan x="293.2" y="70">it</tspan><tspan x="319.0" y="70">on</tspan><tspan x="344.8" y="70">a</tspan><tspan x="362.0" y="70">real</tspan><tspan x="405.0" y="70">door"</tspan></text>
+<path d="M783.4 56m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 75m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M783.4 75m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 94m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<text fill="#d4d8e0"><tspan x="35.2" y="108">Please</tspan><tspan x="95.4" y="108">stand</tspan><tspan x="147.0" y="108">at</tspan><tspan x="172.8" y="108">the</tspan><tspan x="207.2" y="108">door.</tspan><tspan x="258.8" y="108">Did</tspan><tspan x="293.2" y="108">it</tspan><tspan x="319.0" y="108">open?</tspan></text>
+<path d="M783.4 94m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 113m4.3 0v5.5q0 4 4 4h0.3M26.6 113m0 9.5h8.6M35.2 113m0 9.5h8.6M43.8 113m0 9.5h8.6M52.4 113m0 9.5h8.6M61.0 113m0 9.5h8.6M69.6 113m0 9.5h8.6M78.2 113m0 9.5h8.6M86.8 113m0 9.5h8.6M95.4 113m0 9.5h8.6M104.0 113m0 9.5h8.6M112.6 113m0 9.5h8.6M121.2 113m0 9.5h8.6M129.8 113m0 9.5h8.6M138.4 113m0 9.5h8.6M147.0 113m0 9.5h8.6M155.6 113m0 9.5h8.6M164.2 113m0 9.5h8.6M172.8 113m0 9.5h8.6M181.4 113m0 9.5h8.6M190.0 113m0 9.5h8.6M198.6 113m0 9.5h8.6M207.2 113m0 9.5h8.6M215.8 113m0 9.5h8.6M224.4 113m0 9.5h8.6M233.0 113m0 9.5h8.6M241.6 113m0 9.5h8.6M250.2 113m0 9.5h8.6M258.8 113m0 9.5h8.6M267.4 113m0 9.5h8.6M276.0 113m0 9.5h8.6M284.6 113m0 9.5h8.6M293.2 113m0 9.5h8.6M301.8 113m0 9.5h8.6M310.4 113m0 9.5h8.6M319.0 113m0 9.5h8.6M327.6 113m0 9.5h8.6M336.2 113m0 9.5h8.6M344.8 113m0 9.5h8.6M353.4 113m0 9.5h8.6M362.0 113m0 9.5h8.6M370.6 113m0 9.5h8.6M379.2 113m0 9.5h8.6M387.8 113m0 9.5h8.6M396.4 113m0 9.5h8.6M405.0 113m0 9.5h8.6M413.6 113m0 9.5h8.6M422.2 113m0 9.5h8.6M430.8 113m0 9.5h8.6M439.4 113m0 9.5h8.6M448.0 113m0 9.5h8.6M456.6 113m0 9.5h8.6M465.2 113m0 9.5h8.6M473.8 113m0 9.5h8.6M482.4 113m0 9.5h8.6M491.0 113m0 9.5h8.6M499.6 113m0 9.5h8.6M508.2 113m0 9.5h8.6M516.8 113m0 9.5h8.6M525.4 113m0 9.5h8.6M534.0 113m0 9.5h8.6M542.6 113m0 9.5h8.6M551.2 113m0 9.5h8.6M559.8 113m0 9.5h8.6M568.4 113m0 9.5h8.6M577.0 113m0 9.5h8.6M585.6 113m0 9.5h8.6M594.2 113m0 9.5h8.6M602.8 113m0 9.5h8.6M611.4 113m0 9.5h8.6M620.0 113m0 9.5h8.6M628.6 113m0 9.5h8.6M637.2 113m0 9.5h8.6M645.8 113m0 9.5h8.6M654.4 113m0 9.5h8.6M663.0 113m0 9.5h8.6M671.6 113m0 9.5h8.6M680.2 113m0 9.5h8.6M688.8 113m0 9.5h8.6M697.4 113m0 9.5h8.6M706.0 113m0 9.5h8.6M714.6 113m0 9.5h8.6M723.2 113m0 9.5h8.6M731.8 113m0 9.5h8.6M740.4 113m0 9.5h8.6M749.0 113m0 9.5h8.6M757.6 113m0 9.5h8.6M766.2 113m0 9.5h8.6M774.8 113m0 9.5h8.6M783.4 113m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#e5b93c"/>
+<text fill="#d4d8e0"><tspan x="18.0" y="165">[a]</tspan><tspan x="52.4" y="165">answer</tspan><tspan x="112.6" y="165">in</tspan><tspan x="138.4" y="165">your</tspan><tspan x="181.4" y="165">editor</tspan><tspan x="250.2" y="165">[Enter]</tspan><tspan x="319.0" y="165">skip</tspan><tspan x="370.6" y="165">[q]</tspan><tspan x="405.0" y="165">stop:</tspan><tspan x="456.6" y="165">a</tspan></text>
+<text fill="#6bc46d"><tspan x="18.0" y="184">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="35.2" y="184">doo-0005</tspan></text>
+<text fill="#56c5d6"><tspan x="121.2" y="184">new</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="184">Try</tspan><tspan x="198.6" y="184">it</tspan><tspan x="224.4" y="184">on</tspan><tspan x="250.2" y="184">a</tspan><tspan x="267.4" y="184">real</tspan><tspan x="310.4" y="184">door</tspan></text>
+<text fill="#768390"><tspan x="18.0" y="203">·</tspan><tspan x="35.2" y="203">question</tspan><tspan x="112.6" y="203">answered</tspan></text>
+<text fill="#768390"><tspan x="18.0" y="222">·</tspan><tspan x="35.2" y="222">stage:</tspan><tspan x="95.4" y="222">in-progress</tspan><tspan x="198.6" y="222">→</tspan><tspan x="215.8" y="222">new</tspan></text>
+<text fill="#e5b93c"><tspan x="18.0" y="355">You</tspan><tspan x="52.4" y="355">answer,</tspan><tspan x="121.2" y="355">and</tspan><tspan x="155.6" y="355">it</tspan><tspan x="181.4" y="355">goes</tspan><tspan x="224.4" y="355">on.</tspan></text>
+</g>
+<g class="s8" opacity="0">
+<text fill="#56c5d6"><tspan x="18.0" y="32">$</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="32">cwk</tspan><tspan x="69.6" y="32">answer</tspan></text>
+<path d="M18.0 37m4.3 19v-5.5q0 -4 4 -4h0.3M26.6 37m0 9.5h8.6" fill="none" stroke="#e5b93c"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="43.8" y="51">doo-0006</tspan></text>
+<path d="M121.2 37m0 9.5h8.6M129.8 37m0 9.5h8.6M138.4 37m0 9.5h8.6M147.0 37m0 9.5h8.6M155.6 37m0 9.5h8.6M164.2 37m0 9.5h8.6M172.8 37m0 9.5h8.6M181.4 37m0 9.5h8.6M190.0 37m0 9.5h8.6M198.6 37m0 9.5h8.6M207.2 37m0 9.5h8.6M215.8 37m0 9.5h8.6M224.4 37m0 9.5h8.6M233.0 37m0 9.5h8.6M241.6 37m0 9.5h8.6M250.2 37m0 9.5h8.6M258.8 37m0 9.5h8.6M267.4 37m0 9.5h8.6M276.0 37m0 9.5h8.6M284.6 37m0 9.5h8.6M293.2 37m0 9.5h8.6M301.8 37m0 9.5h8.6M310.4 37m0 9.5h8.6M319.0 37m0 9.5h8.6M327.6 37m0 9.5h8.6M336.2 37m0 9.5h8.6M344.8 37m0 9.5h8.6M353.4 37m0 9.5h8.6M362.0 37m0 9.5h8.6M370.6 37m0 9.5h8.6M379.2 37m0 9.5h8.6M387.8 37m0 9.5h8.6M396.4 37m0 9.5h8.6M405.0 37m0 9.5h8.6M413.6 37m0 9.5h8.6M422.2 37m0 9.5h8.6M430.8 37m0 9.5h8.6M439.4 37m0 9.5h8.6M448.0 37m0 9.5h8.6M456.6 37m0 9.5h8.6M465.2 37m0 9.5h8.6M473.8 37m0 9.5h8.6M482.4 37m0 9.5h8.6M491.0 37m0 9.5h8.6M499.6 37m0 9.5h8.6M508.2 37m0 9.5h8.6M516.8 37m0 9.5h8.6M525.4 37m0 9.5h8.6M534.0 37m0 9.5h8.6M542.6 37m0 9.5h8.6M551.2 37m0 9.5h8.6M559.8 37m0 9.5h8.6M568.4 37m0 9.5h8.6M577.0 37m0 9.5h8.6M585.6 37m0 9.5h8.6M594.2 37m0 9.5h8.6M602.8 37m0 9.5h8.6M611.4 37m0 9.5h8.6M620.0 37m0 9.5h8.6M628.6 37m0 9.5h8.6M637.2 37m0 9.5h8.6M645.8 37m0 9.5h8.6M654.4 37m0 9.5h8.6M663.0 37m0 9.5h8.6M671.6 37m0 9.5h8.6M680.2 37m0 9.5h8.6M688.8 37m0 9.5h8.6M697.4 37m0 9.5h8.6M706.0 37m0 9.5h8.6M714.6 37m0 9.5h8.6M723.2 37m0 9.5h8.6M731.8 37m0 9.5h8.6M740.4 37m0 9.5h8.6M749.0 37m0 9.5h8.6M757.6 37m0 9.5h8.6M766.2 37m0 9.5h8.6M774.8 37m0 9.5h8.6M783.4 37m0 9.5h0.3q4 0 4 4v5.5" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 56m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<text fill="#ffffff" font-weight="bold"><tspan x="35.2" y="70">integrator</tspan><tspan x="129.8" y="70">asks</tspan><tspan x="172.8" y="70">about</tspan><tspan x="224.4" y="70">"Merge</tspan><tspan x="284.6" y="70">it"</tspan></text>
+<path d="M783.4 56m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 75m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M783.4 75m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 94m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<text fill="#d4d8e0"><tspan x="35.2" y="108">All</tspan><tspan x="69.6" y="108">checks</tspan><tspan x="129.8" y="108">passed.</tspan><tspan x="198.6" y="108">Merge</tspan><tspan x="250.2" y="108">the</tspan><tspan x="284.6" y="108">lock</tspan><tspan x="327.6" y="108">into</tspan><tspan x="370.6" y="108">main?</tspan></text>
+<path d="M783.4 94m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 113m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M783.4 113m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 132m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<text fill="#56c5d6"><tspan x="35.2" y="146">To</tspan><tspan x="61.0" y="146">be</tspan><tspan x="86.8" y="146">merged:</tspan><tspan x="155.6" y="146">feat/phone-lock</tspan><tspan x="293.2" y="146">at</tspan><tspan x="319.0" y="146">4f1c2a9</tspan><tspan x="387.8" y="146">into</tspan><tspan x="430.8" y="146">main</tspan></text>
+<path d="M783.4 132m4.3 0v19" fill="none" stroke="#e5b93c"/>
+<path d="M18.0 151m4.3 0v5.5q0 4 4 4h0.3M26.6 151m0 9.5h8.6M35.2 151m0 9.5h8.6M43.8 151m0 9.5h8.6M52.4 151m0 9.5h8.6M61.0 151m0 9.5h8.6M69.6 151m0 9.5h8.6M78.2 151m0 9.5h8.6M86.8 151m0 9.5h8.6M95.4 151m0 9.5h8.6M104.0 151m0 9.5h8.6M112.6 151m0 9.5h8.6M121.2 151m0 9.5h8.6M129.8 151m0 9.5h8.6M138.4 151m0 9.5h8.6M147.0 151m0 9.5h8.6M155.6 151m0 9.5h8.6M164.2 151m0 9.5h8.6M172.8 151m0 9.5h8.6M181.4 151m0 9.5h8.6M190.0 151m0 9.5h8.6M198.6 151m0 9.5h8.6M207.2 151m0 9.5h8.6M215.8 151m0 9.5h8.6M224.4 151m0 9.5h8.6M233.0 151m0 9.5h8.6M241.6 151m0 9.5h8.6M250.2 151m0 9.5h8.6M258.8 151m0 9.5h8.6M267.4 151m0 9.5h8.6M276.0 151m0 9.5h8.6M284.6 151m0 9.5h8.6M293.2 151m0 9.5h8.6M301.8 151m0 9.5h8.6M310.4 151m0 9.5h8.6M319.0 151m0 9.5h8.6M327.6 151m0 9.5h8.6M336.2 151m0 9.5h8.6M344.8 151m0 9.5h8.6M353.4 151m0 9.5h8.6M362.0 151m0 9.5h8.6M370.6 151m0 9.5h8.6M379.2 151m0 9.5h8.6M387.8 151m0 9.5h8.6M396.4 151m0 9.5h8.6M405.0 151m0 9.5h8.6M413.6 151m0 9.5h8.6M422.2 151m0 9.5h8.6M430.8 151m0 9.5h8.6M439.4 151m0 9.5h8.6M448.0 151m0 9.5h8.6M456.6 151m0 9.5h8.6M465.2 151m0 9.5h8.6M473.8 151m0 9.5h8.6M482.4 151m0 9.5h8.6M491.0 151m0 9.5h8.6M499.6 151m0 9.5h8.6M508.2 151m0 9.5h8.6M516.8 151m0 9.5h8.6M525.4 151m0 9.5h8.6M534.0 151m0 9.5h8.6M542.6 151m0 9.5h8.6M551.2 151m0 9.5h8.6M559.8 151m0 9.5h8.6M568.4 151m0 9.5h8.6M577.0 151m0 9.5h8.6M585.6 151m0 9.5h8.6M594.2 151m0 9.5h8.6M602.8 151m0 9.5h8.6M611.4 151m0 9.5h8.6M620.0 151m0 9.5h8.6M628.6 151m0 9.5h8.6M637.2 151m0 9.5h8.6M645.8 151m0 9.5h8.6M654.4 151m0 9.5h8.6M663.0 151m0 9.5h8.6M671.6 151m0 9.5h8.6M680.2 151m0 9.5h8.6M688.8 151m0 9.5h8.6M697.4 151m0 9.5h8.6M706.0 151m0 9.5h8.6M714.6 151m0 9.5h8.6M723.2 151m0 9.5h8.6M731.8 151m0 9.5h8.6M740.4 151m0 9.5h8.6M749.0 151m0 9.5h8.6M757.6 151m0 9.5h8.6M766.2 151m0 9.5h8.6M774.8 151m0 9.5h8.6M783.4 151m4.3 0v5.5q0 4 -4 4h-0.3" fill="none" stroke="#e5b93c"/>
+<text fill="#d4d8e0"><tspan x="18.0" y="203">[a]</tspan><tspan x="52.4" y="203">yes,</tspan><tspan x="95.4" y="203">merge</tspan><tspan x="147.0" y="203">it</tspan><tspan x="181.4" y="203">[b]</tspan><tspan x="215.8" y="203">no,</tspan><tspan x="250.2" y="203">with</tspan><tspan x="293.2" y="203">a</tspan><tspan x="310.4" y="203">reason</tspan><tspan x="370.6" y="203">in</tspan><tspan x="396.4" y="203">your</tspan><tspan x="439.4" y="203">editor</tspan><tspan x="508.2" y="203">[d]</tspan><tspan x="542.6" y="203">see</tspan><tspan x="577.0" y="203">the</tspan><tspan x="611.4" y="203">changes</tspan><tspan x="688.8" y="203">[Enter]</tspan><tspan x="757.6" y="203">skip</tspan></text>
+<text fill="#d4d8e0"><tspan x="35.2" y="222">[q]</tspan><tspan x="69.6" y="222">stop:</tspan><tspan x="121.2" y="222">a</tspan></text>
+<text fill="#6bc46d"><tspan x="18.0" y="241">✓</tspan></text>
+<text fill="#ffffff" font-weight="bold"><tspan x="35.2" y="241">doo-0006</tspan></text>
+<text fill="#56c5d6"><tspan x="121.2" y="241">new</tspan></text>
+<text fill="#d4d8e0"><tspan x="164.2" y="241">Merge</tspan><tspan x="215.8" y="241">it</tspan></text>
+<text fill="#768390"><tspan x="18.0" y="260">·</tspan><tspan x="35.2" y="260">question</tspan><tspan x="112.6" y="260">answered</tspan></text>
+<text fill="#768390"><tspan x="18.0" y="279">·</tspan><tspan x="35.2" y="279">stage:</tspan><tspan x="95.4" y="279">in-progress</tspan><tspan x="198.6" y="279">→</tspan><tspan x="215.8" y="279">new</tspan></text>
+<text fill="#e5b93c"><tspan x="18.0" y="355">The</tspan><tspan x="52.4" y="355">last</tspan><tspan x="95.4" y="355">word</tspan><tspan x="138.4" y="355">is</tspan><tspan x="164.2" y="355">yours.</tspan></text>
+</g>
+</svg>

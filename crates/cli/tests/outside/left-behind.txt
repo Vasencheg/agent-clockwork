@@ -1,0 +1,103 @@
+# Accepted work that is not merged stays in sight, and one damaged file does not hide the board.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Open the door" --role developer --branch feat/door --gives driver:file
+  ✓ doo-0001  new  Open the door
+$ cwk task new "Paint the door" --role developer --branch feat/paint
+  ✓ doo-0002  new  Paint the door
+$ cwk task start --id doo-0001
+  ✓ doo-0001  in-progress  Open the door
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.
+$ export CWK_ROLE=developer CWK_TASK_ID=doo-0001 CWK_BOARD=$PWD/.agent-clockwork; cd .agent-clockwork/trees/door_cwk
+> echo "open" > open.c && cwk ipc task checkpoint --message "Open it" --files open.c
+> cwk ipc task hand-off --report "It opens." --delivers driver=open.c --how code --source open.c
+> cwk ipc task hand-off --report "It opens." --delivers driver=open.c --how code --source open.c
+  ok: doo-0001 is in-progress: Open the door
+  - commit 0bf6818: Open it
+  ok: doo-0001 is fixed: Open the door
+  - delivered: doo-0001.driver
+  - stage: in-progress → fixed
+  refused: doo-0001 was handed over already. To change it, it has to be sent back first.
+  [1]
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ✓ doo-0001  developer  Open the door                                                             │
+  ╰───────────────────────────────────────────────────────────────────────────────────── cwk answer ─╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch      title                                                  │
+  │ ○ doo-0002  developer  ready  feat/paint  Paint the door                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · 1 finished: cwk board --finished
+  ⎇ the folder of the agents is on feat/door
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task accept --id doo-0001 --report "Good."
+  ✓ doo-0001  closed  Open the door
+  · stage: fixed → closed
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch      title                                                  │
+  │ ○ doo-0002  developer  ready  feat/paint  Paint the door                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · 1 finished: cwk board --finished
+  ⎇ the folder of the agents is on no branch
+  ! accepted, but not merged: feat/door. Merge such a branch, or delete it if it is not needed
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk ipc board
+  motor: not running, so no task starts by itself. The person starts it
+  folder of the agents: on no branch
+  accepted, but not merged: feat/door. Merge such a branch, or delete it if it is not needed
+  .
+  in work:
+  - doo-0002 developer, ready, branch feat/paint: Paint the door
+  .
+  finished and not shown: 1
+$ git merge -q --no-ff -m "Open the door" feat/door && cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch      title                                                  │
+  │ ○ doo-0002  developer  ready  feat/paint  Paint the door                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · 1 finished: cwk board --finished
+  ⎇ the folder of the agents is on no branch
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task abandon --id doo-0002 --reason "Not wanted."
+  ✓ doo-0002  abandoned  Paint the door
+  · stage: new → abandoned
+$ cwk task abandon --id doo-0002 --reason "Not wanted."
+  ✗ doo-0002 was abandoned already.
+  [1]
+$ cwk task new "Close the door" --role developer --branch feat/close
+  ✓ doo-0003  new  Close the door
+$ echo "damaged" > .agent-clockwork/tasks/doo-0002.md && cwk board
+  ✗ tasks/doo-0002.md cannot be read: a file like this starts with a header fence
+  ! What waits for you could not be read. Finished work is in cwk board --finished
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch      title                                                  │
+  │ ○ doo-0003  developer  ready  feat/close  Close the door                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · 1 finished: cwk board --finished
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+  [1]
+$ cwk ipc board
+  warning: tasks/doo-0002.md cannot be read: a file like this starts with a header fence
+  motor: not running, so no task starts by itself. The person starts it
+  .
+  what waits, and for whom: could not be read
+  .
+  in work:
+  - doo-0003 developer, ready, branch feat/close: Close the door
+  .
+  finished and not shown: 1
+  [1]
+$ cwk task start --id doo-0003
+  ✗ tasks/doo-0002.md cannot be read: a file like this starts with a header fence
+  [1]

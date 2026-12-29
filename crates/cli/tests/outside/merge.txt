@@ -1,0 +1,171 @@
+# Work is merged after the person agrees, and its branch is told to be free then.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Release the lock" --role architect --branch feat/lock
+  ✓ doo-0001  new  Release the lock
+$ cwk task new "Drive the motor" --role developer --parent doo-0001 --gives driver:file
+  ✓ doo-0002  new  Drive the motor
+$ cwk task new "Release it" --role developer --parent doo-0001 --needs doo-0002.driver
+  ✓ doo-0003  new  Release it
+$ cwk task new "Open the door" --role developer --branch feat/door --needs doo-0002.driver
+  ✓ doo-0004  new  Open the door
+$ cwk task new "Merge the lock" --role integrator --parent doo-0001
+  ✓ doo-0005  new  Merge the lock
+$ cwk motor once --slots 1
+  ✓ doo-0002  developer  Drive the motor
+  · developer has no agent in settings, so it uses the default: claude.
+$ export CWK_ROLE=developer CWK_TASK_ID=doo-0002 CWK_BOARD=$PWD/.agent-clockwork; cd .agent-clockwork/trees/door_cwk
+> echo "drive" > motor.c && cwk ipc task checkpoint --message "Drive it" --files motor.c
+> cwk ipc task hand-off --report "It turns." --delivers driver=motor.c --how code --source motor.c
+  ok: doo-0002 is in-progress: Drive the motor
+  - commit 8e9289c: Drive it
+  ok: doo-0002 is fixed: Drive the motor
+  - delivered: doo-0002.driver
+  - stage: in-progress → fixed
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role        state            branch     title                                     │
+  │ ● doo-0001     architect   1/3 handed over  feat/lock  Release the lock                          │
+  │ ├─ ✓ doo-0002  developer   fixed                       Drive the motor                           │
+  │ ├─ ○ doo-0003  developer   ready                       Release it                                │
+  │ └─ ○ doo-0005  integrator  ready                       Merge the lock                            │
+  │ ○ doo-0004     developer   ready            feat/door  Open the door                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · doo-0004 waits for feat/lock in main
+  ⎇ the folder of the agents is on feat/lock
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task show --id doo-0003
+  ╭─ doo-0003 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Release it                                                                                       │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       ready                                                                                │
+  │ under       doo-0001                                                                             │
+  │ folder      /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk                                │
+  │ needs       doo-0002.driver                                                                      │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk task accept --id doo-0002 --report "Good."
+  ✓ doo-0002  closed  Drive the motor
+  · stage: fixed → closed
+$ cwk task diff --id doo-0004
+  · feat/door is not in git, and no commit of doo-0004 is in main. Its work has not begun, was merged
+  as another commit, or was given up.
+$ cwk task start --id doo-0004
+  ✗ doo-0004 is not started: it needs doo-0002.driver, which is in feat/lock and not in main. It can
+  start after feat/lock is merged into main, or deleted if that was done as one commit.
+  [1]
+$ cwk task start --id doo-0005
+  ✓ doo-0005  in-progress  Merge the lock
+  · stage: new → in-progress
+  · integrator has no agent in settings, so it uses the default: claude.
+
+# What is changed in the folder while it is on no branch is not part of the merge.
+
+$ cd .agent-clockwork/trees/door_cwk && git switch -q --detach main && echo "note" >> door.c
+$ cwk ipc --as integrator task ask --id doo-0005 --merge --text "Merge the lock?"
+  ok: doo-0005 is in-progress: Merge the lock
+  - question asked
+$ cd .agent-clockwork/trees/door_cwk && git checkout -q door.c && git switch -q feat/lock
+$ cwk task show --id doo-0005
+  ╭─ doo-0005 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Merge the lock                                                                                   │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        integrator                                                                           │
+  │ created by  the person (ann)                                                                     │
+  │ stage       in-progress                                                                          │
+  │ state       waiting for your answer                                                              │
+  │ under       doo-0001                                                                             │
+  │ folder      /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk                                │
+  │ asked       the person:                                                                          │
+  │             Merge the lock?                                                                      │
+  │                                                                                                  │
+  │             Not finished on this branch: doo-0003 Release it                                     │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · process does not track the agents it starts, so the state of doo-0005 is unknown. Choose another
+  host under [host] in settings.
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ? doo-0005  integrator  Merge the lock?                                                          │
+  ╰───────────────────────────────────────────────────────────────────────────────────── cwk answer ─╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role        state            branch     title                                     │
+  │ ● doo-0001     architect   1/3 handed over  feat/lock  Release the lock                          │
+  │ ├─ ✓ doo-0002  developer   closed                      Drive the motor                           │
+  │ ├─ ○ doo-0003  developer   ready                       Release it                                │
+  │ └─ ● doo-0005  integrator  asked you                   Merge the lock                            │
+  │ ○ doo-0004     developer   ready            feat/door  Open the door                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · doo-0004 waits for feat/lock in main
+  ⎇ the folder of the agents is on feat/lock
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task answer --id doo-0005 --yes
+  ✓ doo-0005  new  Merge the lock
+  · question answered
+  · stage: in-progress → new
+$ cd .agent-clockwork/trees/door_cwk && echo '{"tool_name": "Bash", "tool_input": {"command": "git switch main && git merge feat/lock"}}' | cwk --board ../../../.agent-clockwork --as integrator hook before-command --agent claude
+$ cwk task diff --id doo-0001
+  · changes on feat/lock
+  diff --git a/motor.c b/motor.c
+  new file mode 100644
+  index 0000000..80036f9
+  --- /dev/null
+  +++ b/motor.c
+  @@ -0,0 +1 @@
+  +drive
+$ git switch -q main && git merge -q --no-ff -m "Merge the lock" feat/lock && git log --format=%s --graph
+  *   Merge the lock
+  |\
+  | * Drive it
+  |/
+  * Begin
+$ cwk task diff --id doo-0001
+  · the work is in main already. See its commits with `git show 8e9289c`.
+$ cwk task start --id doo-0004
+  ✓ doo-0004  in-progress  Open the door
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task           role        state            branch     title                                     │
+  │ ● doo-0001     architect   1/3 handed over  feat/lock  Release the lock                          │
+  │ ├─ ✓ doo-0002  developer   closed                      Drive the motor                           │
+  │ ├─ ○ doo-0003  developer   ready                       Release it                                │
+  │ └─ ○ doo-0005  integrator  ready                       Merge the lock                            │
+  │ ● doo-0004     developer   in-progress      feat/door  Open the door                             │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/door
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task show --id doo-0004
+  ╭─ doo-0004 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Open the door                                                                                    │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       in-progress                                                                          │
+  │ state       ready                                                                                │
+  │ branch      feat/door                                                                            │
+  │ folder      /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk                                │
+  │ needs       doo-0002.driver                                                                      │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · process does not track the agents it starts, so the state of doo-0004 is unknown. Choose another
+  host under [host] in settings.
+$ cwk ipc --as integrator task checkpoint --id doo-0005 --message "Nothing"
+  refused: nothing was committed: doo-0005 is work for branch feat/lock, and /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk is on feat/door. Stop the task and say so.
+  [1]
+$ cwk ipc --as integrator task ask --id doo-0005 --merge --text "Merge it again?"
+  refused: all that feat/lock has is in main already, so nothing to merge.
+  [1]

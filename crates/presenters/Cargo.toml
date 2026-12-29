@@ -1,0 +1,16 @@
+[package]
+name = "cwk-presenters"
+description = "How the answers look in a terminal."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cwk-domain = { path = "../domain" }
+chrono = { version = "0.4", default-features = false, features = ["alloc"] }
+unicode-width = "0.2"

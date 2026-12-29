@@ -1,0 +1,144 @@
+# An idea is filed, and becomes a task or is turned down.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Open the door" --role developer --branch feat/door
+  ✓ doo-0001  new  Open the door
+$ cwk proposal list
+  ╭─ Proposals ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ nothing                                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk proposal new "Add a bell" --why "Nobody hears a knock."
+  ✓ prop-0001  filed  Add a bell
+  · proposal filed
+$ cwk ipc --as developer proposal new "Oil the hinge" --why "It squeaks." --about doo-0001
+  ok: prop-0002: open: Oil the hinge
+  - proposal filed
+$ cwk proposal new "Add a cat flap"
+  ✓ prop-0003  filed  Add a cat flap
+  · proposal filed
+$ cwk proposal list
+  ╭─ Proposals ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ proposal   by         state  title                                                               │
+  │ prop-0001  ann        open   Add a bell                                                          │
+  │ prop-0002  developer  open   Oil the hinge                                                       │
+  │ prop-0003  ann        open   Add a cat flap                                                      │
+  ╰───────────────────────────────────────────────────────────────────── cwk proposal show --id ... ─╯
+$ cwk proposal show --id prop-0002
+  ╭─ prop-0002 ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ Oil the hinge                                                                                    │
+  │                                                                                                  │
+  │ state  open                                                                                      │
+  │ by     developer                                                                                 │
+  │ task   doo-0001                                                                                  │
+  │                                                                                                  │
+  │ It squeaks.                                                                                      │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! prop-0001             a proposal was filed: Add a bell                                         │
+  │                         read `cwk proposal show --id prop-0001`, then `cwk proposal take` or     │
+  │                         `cwk proposal reject`                                                    │
+  │ ! doo-0001   developer  doo-0001 led to a proposal: Oil the hinge                                │
+  │                         read `cwk proposal show --id prop-0002`, then `cwk proposal take` or     │
+  │                         `cwk proposal reject`                                                    │
+  │ ! prop-0003             a proposal was filed: Add a cat flap                                     │
+  │                         read `cwk proposal show --id prop-0003`, then `cwk proposal take` or     │
+  │                         `cwk proposal reject`                                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch     title                                                   │
+  │ ○ doo-0001  developer  ready  feat/door  Open the door                                           │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Proposed, and not decided ──────────────────────────────────────────────────────────────────────╮
+  │ • prop-0001 Add a bell (ann)                                                                     │
+  │ • prop-0002 Oil the hinge (developer, from doo-0001)                                             │
+  │ • prop-0003 Add a cat flap (ann)                                                                 │
+  ╰───────────────────────────────────────────────────────────────────── cwk proposal show --id ... ─╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk proposal take --id prop-0001 --role developer --branch feat/bell
+  ✓ doo-0002  new  Add a bell
+  ✓ prop-0001  taken up  Add a bell
+  · proposal resolved
+$ cwk proposal reject --id prop-0003 --reason "No cat."
+  ✓ prop-0003  turned down  Add a cat flap
+  · proposal resolved
+$ cwk proposal reject --id prop-0003 --reason "Still no cat."
+  ✗ proposal prop-0003 is already resolved
+  [1]
+$ cwk proposal show --id prop-0009
+  ✗ There is no proposal prop-0009 on this board. To see the proposals: `cwk proposal list`.
+  [1]
+$ cwk ipc --as developer proposal reject --id prop-0002 --reason "Mine."
+  refused: developer does not plan, and only a planning role may do this. Report what is missing to the role that plans.
+  [1]
+$ cwk proposal list
+  ╭─ Proposals ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ proposal   by         state                 title                                                │
+  │ prop-0002  developer  open                  Oil the hinge                                        │
+  │ prop-0001  ann        became doo-0002       Add a bell                                           │
+  │ prop-0003  ann        turned down: No cat.  Add a cat flap                                       │
+  ╰───────────────────────────────────────────────────────────────────── cwk proposal show --id ... ─╯
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! doo-0001  developer  doo-0001 led to a proposal: Oil the hinge                                 │
+  │                        read `cwk proposal show --id prop-0002`, then `cwk proposal take` or `cwk │
+  │                        proposal reject`                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state  branch     title                                                   │
+  │ ○ doo-0001  developer  ready  feat/door  Open the door                                           │
+  │ ○ doo-0002  developer  ready  feat/bell  Add a bell                                              │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Proposed, and not decided ──────────────────────────────────────────────────────────────────────╮
+  │ • prop-0002 Oil the hinge (developer, from doo-0001)                                             │
+  ╰───────────────────────────────────────────────────────────────────── cwk proposal show --id ... ─╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cat .agent-clockwork/proposals/*
+  ---
+  {
+    "id": "prop-0001",
+    "title": "Add a bell",
+    "by": "ann",
+    "resolution": {
+      "state": "accepted",
+      "became": "doo-0002"
+    }
+  }
+  ---
+  .
+  Nobody hears a knock.
+  ---
+  {
+    "id": "prop-0002",
+    "title": "Oil the hinge",
+    "by": "developer",
+    "about": "doo-0001",
+    "resolution": {
+      "state": "open"
+    }
+  }
+  ---
+  .
+  It squeaks.
+  ---
+  {
+    "id": "prop-0003",
+    "title": "Add a cat flap",
+    "by": "ann",
+    "resolution": {
+      "state": "rejected",
+      "because": "No cat."
+    }
+  }
+  ---
+  .
+  .

@@ -1,0 +1,110 @@
+# There is one bench, and work waits for it.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk resource declare --id bench --description "A door on a stand."
+  ✓ bench  1 declared
+  · resource declared
+$ cwk resource declare --id licence --capacity 2
+  ✓ licence  2 declared
+  · resource declared
+$ cwk resource list
+  ╭─ Resources ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ bench  1 free of capacity 1                                                                      │
+  │   A door on a stand.                                                                             │
+  │ licence  2 free of capacity 2                                                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk task new "Open the door" --role developer --branch feat/door --takes bench
+  ✓ doo-0001  new  Open the door
+$ cwk task new "Close the door" --role developer --branch feat/close --takes bench
+  ✓ doo-0002  new  Close the door
+$ cwk task new "Lock the door" --role developer --branch feat/lock --takes key
+  ✗ key is not declared on this board. To declare it: `cwk resource declare --id key`.
+  [1]
+$ cwk motor next --slots 3
+  ╭─ Starts now ─────────────────────────────────────────────────────────────────────────────────────╮
+  │ task      role       title                                                                       │
+  │ doo-0001  developer  Open the door                                                               │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ Next in line ───────────────────────────────────────────────────────────────────────────────────╮
+  │ 1. doo-0002  normal                                                                              │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk resource hold --id bench --note "Measuring."
+  ✓ bench  held by you  Measuring.
+  · when you are done: cwk resource release --id bench
+$ cwk resource hold --id bench
+  ✗ you hold bench already. To free it: `cwk resource release --id bench`.
+  [1]
+$ cwk resource hold --id key
+  ✗ key is not declared, on this board or in ~/.config/agent-clockwork/settings.toml. To declare it:
+  `cwk resource declare --id key`.
+  [1]
+$ cwk motor next --slots 3
+  ! doo-0001 waits for bench, held by the person (Measuring.)
+  ! doo-0002 waits for bench, held by the person (Measuring.)
+$ cwk task start --id doo-0001
+  ✗ doo-0001 needs bench, and none is free. It is held by the person (Measuring.).
+  [1]
+$ cwk resource list
+  ╭─ Resources ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ bench  0 free of capacity 1                                                                      │
+  │   held by the person (Measuring.)                                                                │
+  │   A door on a stand.                                                                             │
+  │ licence  2 free of capacity 2                                                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk resource undeclare --id bench
+  ✗ bench is named by doo-0001, doo-0002, and a task keeps its resources after it is finished. A
+  resource that a task names stays declared.
+  [1]
+$ cwk resource release --id bench
+  ✓ bench  released
+$ cwk resource release --id bench
+  ✗ you do not hold bench, so there is nothing to release.
+  [1]
+$ cwk task start --id doo-0001
+  ✓ doo-0001  in-progress  Open the door
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.
+$ cwk resource list
+  ╭─ Resources ──────────────────────────────────────────────────────────────────────────────────────╮
+  │ bench  0 free of capacity 1                                                                      │
+  │   held by doo-0001                                                                               │
+  │   A door on a stand.                                                                             │
+  │ licence  2 free of capacity 2                                                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk task show --id doo-0002
+  ╭─ doo-0002 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Close the door                                                                                   │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       ready                                                                                │
+  │ branch      feat/close                                                                           │
+  │ takes       bench                                                                                │
+  │             - bench: A door on a stand.                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ cwk ipc resource list
+  - bench: 0 of 1 free, held by doo-0001
+    A door on a stand.
+  - licence: 2 of 2 free
+$ cwk resource undeclare --id licence
+  · licence is not declared any more
+$ cwk resource declare --id bench --capacity 0
+  ✗ bench cannot have a capacity of 0. To remove it, undeclare it.
+  [1]
+$ cat .agent-clockwork/resources/*
+  {
+    "id": "bench",
+    "capacity": 1,
+    "description": "A door on a stand."
+  }

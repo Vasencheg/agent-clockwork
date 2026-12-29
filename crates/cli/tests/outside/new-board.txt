@@ -1,0 +1,248 @@
+# A board needs a repository with a commit. Then it is made once, and set up again freely.
+
+$ cwk board
+  ✗ no board at .agent-clockwork. Start one with `cwk init`.
+  [1]
+$ cwk init
+  ✗ /tmp/of-the-test/door is not on a branch of git with a commit, and work starts from there. In a
+  new project type `git init`, then commit.
+  [1]
+$ git init -q -b main . && cwk init
+  ✗ /tmp/of-the-test/door is not on a branch of git with a commit, and work starts from there. In a
+  new project type `git init`, then commit.
+  [1]
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  warning: re-init: ignored --initial-branch=main
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ find .agent-clockwork | sort
+  .agent-clockwork
+  .agent-clockwork/.git
+  .agent-clockwork/.gitignore
+  .agent-clockwork/documents
+  .agent-clockwork/proposals
+  .agent-clockwork/resources
+  .agent-clockwork/roles
+  .agent-clockwork/settings.toml
+  .agent-clockwork/tasks
+$ cat .agent-clockwork/settings.toml .agent-clockwork/.gitignore
+  # Work starts from this branch.
+  [git]
+  base = "main"
+  .
+  # The names of new tasks begin so.
+  [tasks]
+  prefix = "doo"
+  # Agent Clockwork: this belongs to the machine and is not kept in git.
+  /settings.toml
+  /room.json
+  /held.json
+  /not-in-git.json
+  /trees
+  /motor
+  /told
+  *.writing
+$ git status --short
+$ cwk board
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ nothing                                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk ipc board
+  motor: not running, so no task starts by itself. The person starts it
+  .
+  in work:
+  nothing
+$ cwk motor status
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk settings example
+  # Every setting there is.
+  #
+  # Settings are read from two files, and neither has to exist:
+  #   ~/.config/agent-clockwork/settings.toml    for all projects on this machine
+  #   .agent-clockwork/settings.toml             for one project; it wins where both say something
+  #
+  # A setting without `#` in front stands here with its default. `#name = ...` has no
+  # fixed default and shows an example. Copy only what you want to change.
+  .
+  # The agent for every role without a section of its own.
+  [default]
+  agent = "claude"            # claude, agy. opencode is experimental: it takes no effort,
+                              # and does not ask before a push or a merge
+  #model = "haiku"            # as the agent calls it; without it the agent chooses
+  #effort = "low"             # low, medium, high, xhigh, max; not every agent takes it
+  .
+  # The agent for one role. What is not said here comes from [default].
+  #[roles.architect]
+  #agent = "claude"
+  #model = "opus"
+  #effort = "high"
+  .
+  # Where agents run.
+  [host]
+  use = "herdr-core"          # in terminals of hc, which you can open
+  .
+  # How the agents share the files of the project.
+  [isolation]
+  use = "shared"              # shared: agents have one folder, one task at a time
+                              # worktree: each branch has a folder of its own
+  .
+  # The folders of the agents. The project folder is left to you: agents see what you
+  # committed, and you see their work on its branch.
+  # With shared there is one, door_cwk for the project door. It stays, and so do the builds
+  # in it.
+  # With worktree a folder is named after its branch: feat-door for feat/door. It is removed
+  # after all work on the branch is accepted, or after it is handed over, if another branch
+  # needs the room. All that git ignores there goes too: builds, other repositories. What is
+  # not committed keeps the folder. The branch stays.
+  [worktree]
+  place = ".agent-clockwork/trees"        # "..": beside the project
+  #prefix = "door_cwk"        # the name with shared; with worktree and a place outside of
+                              # the project names begin so: door_cwk-feat-door.
+                              # If it is not set: the name of the project and _cwk
+  max_folders = 2             # with worktree: how many there may be at once
+  trust = false               # true: agy does not ask whether to trust such a folder, if
+                              # you trust the project itself
+  .
+  # The loop that starts tasks.
+  [motor]
+  every = 5                   # seconds between two rounds
+  .
+  # What tells you that something waits for you. The message is added at the end.
+  [notify]
+  # Such a notice stays until you close it. The text is added as the last word: a script of
+  # your own can send it to a phone. []: tell nobody.
+  command = ["notify-send", "--app-name=Agent Clockwork", "--urgency=critical", "Agent Clockwork"]
+  .
+  # The next two are read from ~/.config/agent-clockwork/settings.toml only: all projects share them.
+  .
+  # How many tasks are worked on at once, in all projects together. Paused tasks, planners
+  # and the room are not counted, and `cwk task start` by hand goes beyond it.
+  # Add the first of these two while no agent works: work that runs already is not counted
+  # until the motor of its project writes it down.
+  #[machine]
+  #slots = 3                  # without it there is no limit
+  .
+  # What there is only a few of: a bench, a licence, a heavy build. A task names it with
+  # --takes and waits until it is free, whichever project has it.
+  #[resources.esp32-bench]
+  #capacity = 1               # how many tasks may have it at once
+  # What it is and how to reach it, for the agent whose task takes it.
+  #description = "ESP32-S3, console on /dev/serial/by-id/..., 115200 baud"
+  .
+  # The next two are read from .agent-clockwork/settings.toml only, and `cwk init` writes them.
+  .
+  #[git]
+  #base = "main"              # the branch that work starts from
+  #delete_empty_branches = false   # true: after the work is accepted, delete its branch if
+                              # the engine made it and it has no commits of its own
+  .
+  # What the names of new tasks begin with: acm-1a2b.
+  #[tasks]
+  #prefix = "acm"
+$ cwk settings show
+  ╭─ Settings ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ setting                    value                                                    set by       │
+  │ default.agent              claude                                                   default      │
+  │ default.model              not set                                                  default      │
+  │ default.effort             not set                                                  default      │
+  │ host.use                   process                                                  this machine │
+  │ isolation.use              shared                                                   default      │
+  │ worktree.place             /tmp/of-the-test/door/.agent-clockwork/trees             default      │
+  │ worktree.prefix            door_cwk                                                 default      │
+  │ worktree.max_folders       2                                                        default      │
+  │ worktree.trust             false                                                    default      │
+  │ motor.every                5                                                        default      │
+  │ notify.command             notify-send --app-name=Agent Clockwork                   default      │
+  │                            --urgency=critical Agent Clockwork                                    │
+  │ machine.slots              not set                                                  default      │
+  │ git.base                   main                                                     this project │
+  │ git.delete_empty_branches  false                                                    default      │
+  │ tasks.prefix               doo                                                      this project │
+  ╰─────────────────────────────────────────────────────────────────────────── cwk settings example ─╯
+  · this project: .agent-clockwork/settings.toml
+  · this machine: /tmp/of-the-test/home/.config/agent-clockwork/settings.toml
+$ printf '[motor]\nevery = 0\n' > .agent-clockwork/settings.toml; cwk settings show
+  ✗ `motor.every` in settings has to be a whole number of seconds, at least 1, and not 0.
+  [1]
+$ printf '[git]\nbase = "main"\n[motor]\nevery = 9\n[roles.architect]\nmodel = "opus"\n[notify]\ncommand = []\n' > .agent-clockwork/settings.toml; cwk settings show
+  ╭─ Settings ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ setting                    value                                         set by                  │
+  │ default.agent              claude                                        default                 │
+  │ default.model              not set                                       default                 │
+  │ default.effort             not set                                       default                 │
+  │ roles.architect.model      opus                                          this project            │
+  │ host.use                   process                                       this machine            │
+  │ isolation.use              shared                                        default                 │
+  │ worktree.place             /tmp/of-the-test/door/.agent-clockwork/trees  default                 │
+  │ worktree.prefix            door_cwk                                      default                 │
+  │ worktree.max_folders       2                                             default                 │
+  │ worktree.trust             false                                         default                 │
+  │ motor.every                9                                             this project            │
+  │ notify.command             none                                          this project            │
+  │ machine.slots              not set                                       default                 │
+  │ git.base                   main                                          this project            │
+  │ git.delete_empty_branches  false                                         default                 │
+  │ tasks.prefix               peb                                           default                 │
+  ╰─────────────────────────────────────────────────────────────────────────── cwk settings example ─╯
+  · this project: .agent-clockwork/settings.toml
+  · this machine: /tmp/of-the-test/home/.config/agent-clockwork/settings.toml
+$ cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk agent list
+  ╭─ Agents ─────────────────────────────────────────────────────────────────────────────────────────╮
+  │ role           agent   model  effort  set by                                                     │
+  │ architect      claude  opus           settings                                                   │
+  │ developer      claude                 default                                                    │
+  │ device-tester  claude                 default                                                    │
+  │ integrator     claude                 default                                                    │
+  │ reviewer       claude                 default                                                    │
+  │ role-crafter   claude                 default                                                    │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · no role uses: agy, opencode
+  They run in process.
+$ cwk room
+  ✗ process has no terminal, and the room needs one. Choose another under [host] in settings:
+  herdr-core.
+  [1]
+$ cwk room --id doo-0001
+  ✗ There is no task doo-0001 on this board. To see the tasks: `cwk board`.
+  [1]
+$ cwk motor start
+  ● the motor is running since <time>, slots: 1, a round every 9 s
+  · log: .agent-clockwork/motor/log
+$ cwk motor start
+  ✗ a motor is already running on this board. To see since when: `cwk motor status`.
+  [1]
+$ cwk motor stop
+  ✓ the motor stopped. Running agents continue.
+$ cwk motor status
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk --board nowhere board
+  ✗ no board at nowhere. Start one with `cwk init`.
+  [1]

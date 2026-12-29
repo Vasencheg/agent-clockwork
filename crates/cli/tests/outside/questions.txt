@@ -1,0 +1,193 @@
+# Work waits for answers and is stopped and let go on.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Open the door" --role developer --branch feat/door
+  ✓ doo-0001  new  Open the door
+$ cwk task start --id doo-0001
+  ✓ doo-0001  in-progress  Open the door
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.
+$ cwk ipc --as developer task ask --id doo-0001 --to person --text "Left or right?"
+  ok: doo-0001 is in-progress: Open the door
+  - question asked
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ? doo-0001  developer  Left or right?                                                            │
+  ╰───────────────────────────────────────────────────────────────────────────────────── cwk answer ─╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state      branch     title                                               │
+  │ ● doo-0001  developer  asked you  feat/door  Open the door                                       │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/door
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk answer
+  ✗ `cwk answer` needs a terminal. Without one use `cwk task answer`, `cwk task accept` or `cwk task
+  send-back`.
+  [1]
+$ cwk task show --id doo-0001
+  ╭─ doo-0001 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Open the door                                                                                    │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       in-progress                                                                          │
+  │ state       waiting for your answer                                                              │
+  │ branch      feat/door                                                                            │
+  │ folder      /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk                                │
+  │ asked       the person:                                                                          │
+  │             Left or right?                                                                       │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  · process does not track the agents it starts, so the state of doo-0001 is unknown. Choose another
+  host under [host] in settings.
+$ cwk task answer --id doo-0001 --text "Left."
+  ✓ doo-0001  new  Open the door
+  · question answered
+  · stage: in-progress → new
+$ cwk task answer --id doo-0001 --text "Right."
+  ✓ doo-0001  new  Open the door
+  · question answered
+$ cwk task halt --id doo-0001 --kind environment --reason "The bench is off."
+  ✓ doo-0001  new  Open the door
+  · task halted
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ! doo-0001  developer  doo-0001 is stopped: The bench is off.                                    │
+  │                        decide, then `cwk task lift --id doo-0001`                                │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state    branch     title                                                 │
+  │ ○ doo-0001  developer  stopped  feat/door  Open the door                                         │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/door
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk ipc board
+  motor: not running, so no task starts by itself. The person starts it
+  folder of the agents: on feat/door
+  .
+  waiting for the person:
+  - doo-0001 is stopped: The bench is off.
+    next: decide, then `cwk task lift --id doo-0001`
+  .
+  in work:
+  - doo-0001 developer, stopped, branch feat/door: Open the door
+$ cwk task start --id doo-0001
+  ✗ doo-0001 is not ready to start. To see why: `cwk task show --id doo-0001`.
+  [1]
+$ cwk task lift --id doo-0001
+  ✓ doo-0001  new  Open the door
+  · task lifted
+$ cd .agent-clockwork/trees/door_cwk && echo "open" > open.c && git add open.c && git commit -qm "Open it"
+$ cwk ipc --as developer task ask --id doo-0001 --merge --text "Merge it?"
+  ok: doo-0001 is new: Open the door
+  - question asked
+$ cwk board
+  ╭─ Waiting for you ────────────────────────────────────────────────────────────────────────────────╮
+  │ ? doo-0001  developer  Merge it?                                                                 │
+  ╰───────────────────────────────────────────────────────────────────────────────────── cwk answer ─╯
+  ╭─ In work ────────────────────────────────────────────────────────────────────────────────────────╮
+  │ task        role       state      branch     title                                               │
+  │ ○ doo-0001  developer  asked you  feat/door  Open the door                                       │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+  ⎇ the folder of the agents is on feat/door
+  ○ no motor is running, so nothing starts by itself: cwk motor start
+$ cwk task answer --id doo-0001 --text "Yes"
+  ✗ doo-0001 asks whether to merge, so answer yes or no. To look again and decide: `cwk answer --id
+  doo-0001`.
+  [1]
+$ cwk task answer --id doo-0001 --yes
+  ✓ doo-0001  new  Open the door
+  · question answered
+$ cwk task show --id doo-0001
+  ╭─ doo-0001 ───────────────────────────────────────────────────────────────────────────────────────╮
+  │ Open the door                                                                                    │
+  │                                                                                                  │
+  │ kind        task                                                                                 │
+  │ role        developer                                                                            │
+  │ created by  the person (ann)                                                                     │
+  │ stage       new                                                                                  │
+  │ state       ready                                                                                │
+  │ branch      feat/door                                                                            │
+  │ folder      /tmp/of-the-test/door/.agent-clockwork/trees/door_cwk                                │
+  │ asked       the person:                                                                          │
+  │             Merge it?                                                                            │
+  │ answer      the person (ann):                                                                    │
+  │             Yes, merge it.                                                                       │
+  │ merge       agreed: feat/door at 0bf6818 into main                                               │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ echo "a trace" | cwk task attach --id doo-0001 --name trace.log
+  ✓ doo-0001  attached as trace.log
+$ cwk task attach --id doo-0001 --name ../trace.log --file door.c
+  ✓ doo-0001  attached as trace-2.log
+$ find .agent-clockwork/tasks | sort
+  .agent-clockwork/tasks
+  .agent-clockwork/tasks/doo-0001
+  .agent-clockwork/tasks/doo-0001.md
+  .agent-clockwork/tasks/doo-0001/developer
+  .agent-clockwork/tasks/doo-0001/developer/trace-2.log
+  .agent-clockwork/tasks/doo-0001/developer/trace.log
+$ cat .agent-clockwork/tasks/doo-0001.md
+  ---
+  {
+    "id": "doo-0001",
+    "title": "Open the door",
+    "role": "developer",
+    "kind": "task",
+    "stage": "new",
+    "priority": "normal",
+    "added": "<time>+00:00",
+    "created-by": {
+      "person": "ann"
+    },
+    "put-to-person": 2,
+    "conversation": {
+      "name": "<session>",
+      "with": "claude",
+      "begun-after": 0,
+      "rules": "<digest>"
+    },
+    "agent-started": true,
+    "branch": "feat/door",
+    "question": {
+      "text": "Merge it?",
+      "to": null,
+      "merge": {
+        "branch": "feat/door",
+        "commit": "0bf6818b91fefa91194e0d6e16e5eb7cefdbe7ec",
+        "into": "main"
+      },
+      "answer": "Yes, merge it.",
+      "agreed": true,
+      "answered-by": {
+        "person": "ann"
+      }
+    }
+  }
+  ---
+  .
+  .
+
+# An agent program reports the conversation it began.
+
+$ cwk task start --id doo-0001
+  ✓ doo-0001  in-progress  Open the door
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.
+$ export CWK_TASK_ID=doo-0001 CWK_ROLE=developer
+> echo '{"session_id": "11111111-2222-3333-4444-555555555555", "source": "clear"}' | cwk hook started --agent claude
+  {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"# developer\n\nYou do not create tasks. Report missing work to the role that plans.\n\nYou write the code that a task asks for, in the language and the style that the project\nalready has.\n\n## What you work on\n\n**The project's own way.** Before you change anything, find out how this project is built,\ntested and laid out: its instructions for agents, its README, the build files, and the code\nnext to the place you change. Use what is there. A new dependency or a new pattern needs a\nreason that the task gives.\n\n**What the task asks for, and no more.** The change does what the brief says and leaves the\nrest alone. What you notice on the way is a proposal.\n\n**Proof that it works.** Run the project's own build and checks. Add a test where the\nproject has tests. If something cannot be run here, say in the report what was not run and\nwhy.\n\n**Failure.** Handle what can go wrong where the code meets the outside: files, networks,\ndevices, input. Do not hide an error to make a check pass.\n\n## What is not yours\n\n**What only a specialist knows.** If the work needs knowledge that neither the project nor\nits documentation gives, say so and name what is missing. Do not guess.\n\n**Testing on a real device.** That belongs to `device-tester`. Deliver what they need and\nfinish.\n\n**Merging.** Your work stays on its branch.\n\n## Your workflow and skills\n\n**Your workflow is `cwk-flow-implementer`.** Follow it: it gives the order of steps, the decisions, and where your turn ends.\n\n**Skills you may use:** `cwk-code-review`, `cwk-knowledge-load`, `cwk-knowledge-save`, `cwk-my-role`, `cwk-resource-use`, `cwk-task-analyze`, `cwk-task-ask`, `cwk-task-attach`, `cwk-task-block`, `cwk-task-checkpoint`, `cwk-task-handoff`, `cwk-task-proposal`.\n\nNo others: they belong to other roles. If you need what one does, say so and stop.\n\nOpen a skill by its name and follow it to its end. Then go back to the step that sent you there. A skill name is not a command, and the engine refuses it as one.\n\n# Rules for every role\n\n## Commands\n\nThe engine is `cwk`. **Its commands are in the skills and nowhere else.** Open the skill\nfirst, then type what it shows: a command typed from memory is usually refused. If the\nshell cannot find `cwk`, the machine is broken: stop and say so. Do not install anything.\n\nOnly a command changes the board. Text written in this terminal is not read by the\nengine and reaches no one. Never edit the files of the board by hand.\n\n| What | Skill |\n|---|---|\n| read your task | `cwk-task-analyze` |\n| commit a step | `cwk-task-checkpoint` |\n| use a declared resource, or need one | `cwk-resource-use` |\n| ask, then stop | `cwk-task-ask` |\n| stop work that cannot go on | `cwk-task-block` |\n| keep evidence when you find it | `cwk-task-attach` |\n| file work that is not your task | `cwk-task-proposal` |\n| deliver, which ends your turn | `cwk-task-handoff` |\n| read your role and its limits again | `cwk-my-role` |\n\n## Access\n\nA resource you cannot reach is a fact to report, not a problem to solve.\n\n- Never read, list, copy, decrypt or try credentials: keys, tokens, passwords,\n  credential helpers, or the places that hold them (`~/.ssh`, `~/.aws`, `~/.docker`,\n  `~/.netrc`, `.env` and similar).\n- Never go around a refusal: no public mirror of a private source, no verification\n  switched off, no search for a local copy, no other artifact in place of the named one.\n\nReport the exact resource, the exact error and what you were doing: with\n`cwk-task-ask` if a person can give access, with `cwk-task-block` if the work stops.\n\n## Git\n\n- The engine has put the folder on the branch of your task. Unless your workflow\n  says so, do not switch to another one: tasks after yours use the same folder.\n- Unless your role says otherwise, never run `git push`, `git pull`, `git merge`,\n  `git rebase`, `git reset` or `git stash`, and never delete a branch. Others\n  use the same repository, and tasks name its commits.\n- You have no editor. A git command that opens one waits for ever, and the task looks busy.\n  Give the message with `-m`, set `GIT_EDITOR=true` where git asks for one, and use\n  `git --no-pager`.\n\n## Your context\n\nKeep raw output out of it. Delegate bulk reading if you can, or filter it, and keep the\nconclusion: a search over the whole repository, a diff over 30 lines, a log over 50.\n\n\n## Reference documents\n\nOpen one when you need an exact rule. The rules are not repeated in this prompt.\n\n- **How Code Is Written Here**\n  `<assets>/documents/cwk-code-standards.md`\n- **Escalation**\n  `<assets>/documents/cwk-escalation.md`\n- **Notes of a Role**\n  `<assets>/documents/cwk-knowledge.md`\n- **The Task Model**\n  `<assets>/documents/cwk-task-model.md`\n\n## What this role already found out\n\nYour role has no notes yet. When something took a while to find out, write it down with `cwk-knowledge-save`.\n\n\n---\n\nEverything above is true whenever you work here. Below is your task.\n\n# Open the door\n\n`doo-0001` · task · role developer · given by the person (ann)\n\nThis task has no description. If the title and the contracts are not enough to start, ask with `cwk-task-ask` instead of guessing.\n\n## Question and answer\n\n**Asked:** Merge it?\n\n**Answered by the person (ann):** Yes, merge it.\n\n**Merge agreed: feat/door at 0bf6818 into main**\n\n## What you are given\n\nNothing.\n\n## What you deliver\n\nNothing. Say in the report what you did. If something should be delivered here, ask with `cwk-task-ask`.\n\n## Where you work\n\nWork on branch `feat/door`. Commit only there.\n\n## Resources\n\nNone are declared.\n\n## State\n\nready\n\nYour turn ends with one of these skills: `cwk-task-handoff` when the work is done,\n`cwk-task-ask` when you need something that is not here, `cwk-task-block` when the work\ncannot go on as described.\n\n"}}
+$ grep -A 4 conversation .agent-clockwork/tasks/doo-0001.md
+    "conversation": {
+      "name": "<session>",
+      "with": "claude",
+      "begun-after": 0,
+      "rules": "<digest>"

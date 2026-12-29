@@ -1,0 +1,62 @@
+# The agent program asks before each command. No answer lets it run.
+
+$ git init -q -b main . && echo "int main(void);" > door.c && git add door.c && git commit -qm "Begin" && cwk init
+  ✓ board at .agent-clockwork
+  · work starts from branch main
+  · new tasks are named doo-…
+  · the board is kept in git, on its own branch agent-clockwork
+  · it is on this machine only: cwk init --remote ADDRESS
+  · 6 roles come with the engine: cwk role list
+  · your own roles go into .agent-clockwork/roles
+  · the files of the engine are in ~/.local/share/agent-clockwork/<version>
+  · next: cwk room, to plan the work
+$ cwk task new "Open the door" --role developer --branch feat/door
+  ✓ doo-0001  new  Open the door
+$ cwk task start --id doo-0001
+  ✓ doo-0001  in-progress  Open the door
+  · stage: new → in-progress
+  · developer has no agent in settings, so it uses the default: claude.
+$ cd .agent-clockwork/trees/door_cwk && echo "open" > open.c && git add open.c && git commit -qm "Open it"
+$ ask() { echo "== $1"; printf '{"tool_name": "Bash", "tool_input": {"command": "%s"}}' "$1" | cwk --as $2 hook before-command --agent claude; echo; }
+> export CWK_TASK_ID=doo-0001
+> for line in "make test" "git status" "git commit -m x" "git push" "git reset --hard" "git stash" "git merge main" "git switch main && git merge feat/door" "git branch -D feat/door" "cd x; sudo git push"; do ask "$line" developer; done
+> ask "git switch main && git merge feat/door" integrator
+  == make test
+  .
+  == git status
+  .
+  == git commit -m x
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"developer may not run `git commit`. Record a checkpoint: it commits the step for the task."}}
+  == git push
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"developer may not run `git push`. If the task needs it, ask, or stop the task and say why."}}
+  == git reset --hard
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"developer may not run `git reset`. The checkout and its commits are shared. If something is in the way, stop the task and say what."}}
+  == git stash
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"developer may not run `git stash`. The checkout and its commits are shared. If something is in the way, stop the task and say what."}}
+  == git merge main
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"developer may not run `git merge`. If the task needs it, ask, or stop the task and say why."}}
+  == git switch main && git merge feat/door
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"developer may not run `git merge`. If the task needs it, ask, or stop the task and say why."}}
+  == git branch -D feat/door
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"developer may not run `git branch -D`. The checkout and its commits are shared. If something is in the way, stop the task and say what."}}
+  == cd x; sudo git push
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"developer may not run `git push`. If the task needs it, ask, or stop the task and say why."}}
+  == git switch main && git merge feat/door
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"nothing is merged into main before the person agrees. Ask for the merge with `cwk-task-ask`."}}
+$ cwk task halt --id doo-0001 --reason "Wait."
+  ✓ doo-0001  in-progress  Open the door
+  · task halted
+$ ask() { echo "== $1"; printf '{"tool_name": "Bash", "tool_input": {"command": "%s"}}' "$1" | cwk --as $2 hook before-command --agent claude; echo; }
+> export CWK_TASK_ID=doo-0001
+> for line in "make test" "git status" "git diff | head" "git clean -fd" "> door.c"; do ask "$line" developer; done
+  == make test
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"doo-0001 is stopped: Wait. Commit the files you changed with `cwk-task-checkpoint` and name them, then end your turn. You are told when the task goes on."}}
+  == git status
+  .
+  == git diff | head
+  .
+  == git clean -fd
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"doo-0001 is stopped: Wait. Commit the files you changed with `cwk-task-checkpoint` and name them, then end your turn. You are told when the task goes on."}}
+  == > door.c
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"doo-0001 is stopped: Wait. Commit the files you changed with `cwk-task-checkpoint` and name them, then end your turn. You are told when the task goes on."}}
+$ echo "not json" | cwk --as developer hook before-command --agent claude
