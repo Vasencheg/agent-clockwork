@@ -175,7 +175,7 @@ impl Notifier<'_> {
             return Ok(false);
         };
         let status = self.host.status_of(&room.id.to_string(), self.root);
-        if !(status.is_idle() || status.is_gone()) {
+        if !status.is_at_rest() {
             return Ok(false);
         }
         let text = self.prompt(batch, self.live.proposals_for_room.clone())?;

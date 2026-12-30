@@ -76,6 +76,12 @@ impl AgentStatus {
         matches!(self, AgentStatus::Exited { .. } | AgentStatus::NotStarted)
     }
 
+    /// Return whether it is known that no turn goes on: the agent waits for a message, or
+    /// none runs.
+    pub fn is_at_rest(&self) -> bool {
+        self.is_idle() || self.is_gone()
+    }
+
     /// Return whether there is no agent that could be told something.
     pub fn is_absent(&self) -> bool {
         self.is_gone() || matches!(self, AgentStatus::Untracked { .. })
