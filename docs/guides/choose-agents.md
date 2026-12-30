@@ -31,17 +31,3 @@ cwk agent list
 ```
 
 A change takes effect the next time an agent starts. A conversation cannot move to a different program, so the new agent starts from what is on the board.
-
-## Start without a subscription
-
-OpenCode offers some models for free, for a limited time and up to a daily limit. [Install it](https://opencode.ai/docs), run `opencode models` to see which it has now, and name one in `.agent-clockwork/settings.toml`:
-
-```toml
-[default]
-agent = "opencode"
-model = "opencode/nemotron-3.5-super-vl-free"
-```
-
-- When the limit of the day is reached, the agent stops and `cwk` calls you. Name another model, or go on the next day.
-- Free is often paid for with data. Some of these models keep what you send and learn from it, and some are for trials only. Read [what each one does](https://opencode.ai/docs/zen/) before you give it code that is not public.
-- Try it with a small goal first. A free model may do well on a single task and still be a poor architect.

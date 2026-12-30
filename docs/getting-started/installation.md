@@ -6,7 +6,7 @@
 
 - **Linux** on an `x86_64` or `aarch64` processor. macOS and Windows have not been tested.
 - **git.** Your project must be a git repository.
-- **An agent program**, installed and signed in. The default is `claude` ([Claude Code](https://code.claude.com/docs/en/setup)). `opencode` ([OpenCode](https://opencode.ai/docs)) and `agy` ([Antigravity CLI](https://antigravity.google/docs/cli)) work too. With `opencode` you can [start without a subscription](../guides/choose-agents.md#start-without-a-subscription). [Agent programs](../reference/agent-programs.md) explains how they differ.
+- **An agent program**, installed and signed in. The default is `claude` ([Claude Code](https://code.claude.com/docs/en/setup)). `opencode` ([OpenCode](https://opencode.ai/docs)) and `agy` ([Antigravity CLI](https://antigravity.google/docs/cli)) work too. OpenCode also has [free models](https://opencode.ai/docs/zen/). [Agent programs](../reference/agent-programs.md) explains how they differ.
 - **`hc`** from [herdr-core](https://herdr.dev/core/). It gives each agent a terminal that you can open.
 - **`notify-send`**, if you want desktop notifications. You can use [another program](../guides/notifications.md) instead.
 

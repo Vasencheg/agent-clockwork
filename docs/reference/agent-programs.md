@@ -33,7 +33,7 @@ To use it, [install Claude Code](https://code.claude.com/docs/en/setup) and sign
 
 Its command is `opencode`.
 
-To use it, [install OpenCode](https://opencode.ai/docs) version 2.7 or later and connect it to a model provider, or use one of its [free models](../guides/choose-agents.md#start-without-a-subscription). It is published under the [MIT licence](https://github.com/anomalyco/opencode/blob/dev/LICENSE).
+To use it, [install OpenCode](https://opencode.ai/docs) version 2.7 or later and connect it to a model provider, or use one of its [free models](https://opencode.ai/docs/zen/). It is published under the [MIT licence](https://github.com/anomalyco/opencode/blob/dev/LICENSE).
 
 `cwk` starts it like this:
 

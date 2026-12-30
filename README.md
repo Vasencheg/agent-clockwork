@@ -129,7 +129,7 @@ If you do not like it, [take it out again](docs/guides/remove.md#remove-it-from-
 | Program | Developer | Support |
 | :--- | :--- | :--- |
 | [Claude Code](https://code.claude.com/docs/en/setup), `claude` | Anthropic | Full. This is the default |
-| [OpenCode](https://opencode.ai/docs), `opencode` | Open source | Full, from version 2.7. Also has [free models](docs/guides/choose-agents.md#start-without-a-subscription) |
+| [OpenCode](https://opencode.ai/docs), `opencode` | Open source | Full, from version 2.7. Also has [free models](https://opencode.ai/docs/zen/) |
 | [Antigravity CLI](https://antigravity.google/docs/cli), `agy` | Google | Full |
 
 For what each of them supports and needs, see [Agent programs](docs/reference/agent-programs.md).
