@@ -158,7 +158,7 @@ dependencies = [
 
 [[package]]
 name = "cwk-adapters"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "cwk-domain",
@@ -171,7 +171,7 @@ dependencies = [
 
 [[package]]
 name = "cwk-application"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cwk-adapters",
  "cwk-domain",
@@ -180,7 +180,7 @@ dependencies = [
 
 [[package]]
 name = "cwk-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "ctrlc",
@@ -196,14 +196,14 @@ dependencies = [
 
 [[package]]
 name = "cwk-domain"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sha2",
 ]
 
 [[package]]
 name = "cwk-operations"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cwk-domain",
  "serde_json",
@@ -211,7 +211,7 @@ dependencies = [
 
 [[package]]
 name = "cwk-presenters"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "cwk-domain",
