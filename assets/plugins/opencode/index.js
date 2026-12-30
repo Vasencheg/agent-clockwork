@@ -11,8 +11,10 @@ const TIMEOUT = 10_000
 // How long the models of a provider may take to load.
 const LOADING_TIME = 30_000
 
-// OpenCode may load the plugin again, and the prompt is sent once.
-const SENT = Symbol.for("agent-clockwork.sent")
+// Names the conversation that got its prompt, which is sent once. OpenCode may load the
+// plugin again, and an OpenCode that the agent starts has the same settings: it inherits
+// this too.
+const SENT = "CWK_PROMPT_SENT"
 
 /** Ask `cwk` about a moment, and return what it prints. */
 function ask(moment, payload) {
@@ -30,7 +32,10 @@ function ask(moment, payload) {
     program.stderr.setEncoding("utf8")
     program.stdout.on("data", (text) => (printed += text))
     program.stderr.on("data", (text) => (complaint += text))
-    program.on("error", reject)
+    program.on("error", (error) => {
+      clearTimeout(timer)
+      reject(error)
+    })
     program.on("close", (code) => {
       clearTimeout(timer)
       if (code === 0) resolve(printed.trim())
@@ -105,8 +110,8 @@ export default {
 
     // Not awaited: a session takes no prompt until its plugins are set up.
     const { resumed } = ctx.options ?? {}
-    if (resumed && !globalThis[SENT]) {
-      globalThis[SENT] = true
+    if (resumed && process.env[SENT] !== resumed.sessionID) {
+      process.env[SENT] = resumed.sessionID
       goOn(ctx, resumed).catch((error) => console.error(`agent-clockwork: ${error.message}`))
     }
   },
@@ -121,7 +126,7 @@ async function goOn(ctx, { sessionID, text }) {
   }
   const end = Date.now() + LOADING_TIME
   // One that never loads is reported by OpenCode in the window, as the answer.
-  while (wanted && Date.now() < end && !(await isLoaded())) {
+  while (wanted && Date.now() < end && !(await isLoaded().catch(() => false))) {
     await new Promise((resolve) => setTimeout(resolve, 200))
   }
   await ctx.session.prompt({ sessionID, text })

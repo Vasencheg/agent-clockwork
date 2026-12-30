@@ -105,6 +105,42 @@ fn a_new_conversation_is_reported_until_the_engine_has_heard_it() {
 }
 
 #[test]
+fn an_agent_gets_its_rules_again_after_its_conversation_was_shortened() {
+    let project = Project::new("plugin-shortened");
+    project.is_started("peb-1");
+    let calls = json!([{}, {}, {"act": "compaction"}, {}, {}]);
+    let words = json!({"calls": calls});
+    let played = play(&project, "experimental.step", &words, "--stdio");
+    let shortened = played["answers"][3].as_str().unwrap();
+    assert!(shortened.contains("was shortened"), "{played}");
+    assert_eq!(
+        (&played["answers"][1], &played["answers"][4]),
+        (&json!(""), &json!(""))
+    );
+
+    // It is tried again where the engine did not hear of it.
+    project.write(TASK, "damaged");
+    let calls = json!([{}, {"act": "compaction"}, {}, {}]);
+    let words = json!({"calls": calls});
+    let played = play(&project, "experimental.step", &words, "--stdio");
+    for place in [2, 3] {
+        let answer = played["answers"][place].as_str().unwrap();
+        assert!(answer.contains("was not told"), "{played}");
+    }
+}
+
+#[test]
+fn a_subagent_is_not_taken_for_the_agent() {
+    let project = Project::new("plugin-subagent");
+    project.is_started("peb-1");
+    let before = project.read(TASK);
+    let words = json!({"calls": [{}], "session": {"parentID": "ses_two"}});
+    let played = play(&project, "experimental.step", &words, "--stdio");
+    assert_eq!(played["answers"], json!([""]));
+    assert_eq!(project.read(TASK), before);
+}
+
+#[test]
 fn the_model_and_effort_of_the_settings_are_set_once_they_can_be() {
     let project = Project::new("plugin-model");
     let set = |options: Value, session: Value| {
