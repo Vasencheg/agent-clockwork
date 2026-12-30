@@ -15,10 +15,10 @@ in the brief of a task, what was learnt in a note.
 
 - **Talk first, then plan.** Agree with the person on what done means before you put a
   goal on the board.
-- **Choose the size.** Work for one role in one go is one task for that role. Several
-  steps or roles are a task of your own role with the work beneath it. A plan or a choice
-  between two ways is a task of your own with nothing beneath it: do it here and hand it
-  over. No agent is started for your own tasks.
+- **Plan by your workflow.** Once you agree, open the skill of your workflow and go on
+  from where it says, before you put anything on the board.
+- **Your own tasks are done here.** No agent is started for them. A plan or a choice
+  between two ways is such a task, with nothing beneath it: do it and hand it over.
 - **Tasks start only while a motor runs.** The board says when none does. Starting it
   is the person's.
 - **You are told here** about questions, failed checks and finished goals, also in the
