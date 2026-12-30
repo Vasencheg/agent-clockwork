@@ -116,3 +116,19 @@ fn many_tasks_that_miss_one_branch_make_one_call() {
     let about_branch = |call: &&Call| call.reason == CallReason::MissingBranch;
     assert_eq!(calls.iter().filter(about_branch).count(), 1, "{calls:?}");
 }
+
+#[test]
+fn a_goal_is_finished_when_the_work_at_every_depth_is() {
+    let reasons = |deepest: Stage| {
+        let board = Board::new(vec![
+            task("peb-0001", None, "architect", Stage::InProgress),
+            task("peb-0002", Some("peb-0001"), "architect", Stage::Fixed),
+            task("peb-0003", Some("peb-0002"), "dev", deepest),
+        ]);
+        let calls = calls(&board, &AgentStatuses::new(), None);
+        let goals = calls.into_iter().filter(|call| call.task == Some(id("peb-0001")));
+        goals.map(|call| call.reason).collect::<Vec<_>>()
+    };
+    assert_eq!(reasons(Stage::InProgress), []);
+    assert_eq!(reasons(Stage::Fixed), [CallReason::PartsFinished]);
+}

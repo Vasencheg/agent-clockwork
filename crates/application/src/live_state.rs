@@ -48,7 +48,7 @@ impl LiveState {
         });
         let folders = Folders::find(worktrees::project_of(root)?)?;
         let blockers =
-            BranchChecker { project: &folders.project, base }.blockers(board)?;
+            BranchChecker { project: &folders.project, base }.blockers(board);
         let sources = CallSources {
             board,
             agents: &agents,

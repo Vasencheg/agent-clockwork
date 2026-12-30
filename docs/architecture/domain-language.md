@@ -250,7 +250,7 @@ An event says what has happened. It is written to the journal after the change w
 | Agents | `AgentStarted`, `AgentCarriedOn`, `AgentLeftRunning`, `AgentNotTold`, `RoomEntered` |
 | The motor | `MotorStarted`, `MotorStopped`, `CallTold` |
 | Branches and folders | `BranchNamed`, `BranchDeleted`, `NewFilesTaken`, `FolderRemoved`, `FolderNotRemoved` |
-| The rest | `NoteWritten`, `RoleInstalled`, `ResourceDeclared`, `ResourceUndeclared` |
+| The rest | `NoteWritten`, `RoleInstalled`, `ResourceDeclared`, `ResourceUndeclared`, `FollowUpFailed` |
 
 `AgentStarted` also says with which version of the engine and of each skill the agent began. A skill can change while a board is worked on, and this is the only place that tells.
 

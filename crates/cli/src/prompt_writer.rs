@@ -65,8 +65,13 @@ impl MessageWriter for PromptWriter<'_> {
         proposal_view::as_prompt_text(proposals)
     }
 
-    fn motor_fault(&self, fault: MotorFault, failure: &Failure) -> String {
-        calls::as_motor_fault(fault, failure)
+    fn motor_fault(
+        &self,
+        fault: MotorFault,
+        failure: &Failure,
+        log: Option<&Path>,
+    ) -> String {
+        calls::as_motor_fault(fault, failure, log)
     }
 }
 

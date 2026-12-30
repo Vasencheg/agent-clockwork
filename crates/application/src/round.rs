@@ -116,6 +116,18 @@ impl RoundReport {
     }
 }
 
+/// Return what was not done after these changes were saved.
+fn failed_follow_ups(outcomes: &TaskOutcomes) -> Vec<Failure> {
+    let changes = outcomes.iter().filter_map(|(_, outcome)| outcome.as_ref().ok());
+    let failure = |event: &Event| match event {
+        Event::FollowUpFailed { because, remedy } => {
+            Some(Failure { because: because.clone(), remedy: remedy.clone() })
+        }
+        _ => None,
+    };
+    changes.flat_map(|change| &change.events).filter_map(failure).collect()
+}
+
 /// Runs rounds on one board for the person or agent that started the motor.
 pub struct Round<'a> {
     pub root: &'a Path,
@@ -135,6 +147,7 @@ impl Round<'_> {
         };
         let freed = self.requeue_lost(&settings, &report.still_running);
         report.freed = report.result_of(freed);
+        report.failed_steps.extend(failed_follow_ups(&report.freed));
         let board = store::board(root)?;
         let updates =
             AgentUpdates { root, settings: &settings, board: &board, caller: None };

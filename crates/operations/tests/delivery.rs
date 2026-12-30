@@ -177,6 +177,9 @@ fn work_with_an_open_question_is_not_handed_over() {
     task.question = Some(question.clone());
     let refusal = hand_off(vec![task.clone()], "peb-1", &given(&[])).unwrap_err();
     assert!(refusal.because.contains("a question that is not answered"), "{refusal}");
+    let abandoned = Task { stage: Stage::Abandoned, ..task.clone() };
+    let refusal = hand_off(vec![abandoned], "peb-1", &given(&[])).unwrap_err();
+    assert!(!refusal.because.contains("answer"), "{refusal}");
     question.answer = Some(answer);
     task.question = Some(question);
     assert!(hand_off(vec![task], "peb-1", &given(&[])).is_ok());

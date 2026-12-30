@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use cwk_adapters::host::Host;
-use cwk_adapters::{delivery_log, notice, prompts, room_file, settings};
+use cwk_adapters::{delivery_log, motor, notice, prompts, room_file, settings};
 use cwk_domain::board::Board;
 use cwk_domain::call::{Call, Recipient};
 use cwk_domain::event::Event;
@@ -32,8 +32,14 @@ pub trait MessageWriter: InstructionWriter {
     fn message(&self, call: &Call) -> String;
     /// Return what a planner is told about proposals to decide on.
     fn undecided(&self, proposals: &[Proposal]) -> String;
-    /// Return the notice about a fault of the motor.
-    fn motor_fault(&self, fault: MotorFault, failure: &Failure) -> String;
+    /// Return the notice about a fault of the motor. `log` is where it writes, if that
+    /// is not a terminal.
+    fn motor_fault(
+        &self,
+        fault: MotorFault,
+        failure: &Failure,
+        log: Option<&Path>,
+    ) -> String;
 }
 
 /// Tells the calls of one board as it is now.
@@ -248,7 +254,8 @@ pub fn report_fault(
 ) -> Result<()> {
     let command = settings::notice_command(root);
     let command = command.unwrap_or_else(|_| settings::default_notice_command());
-    notice::send(&command, &writer.motor_fault(fault, failure))
+    let log = motor::log_of_this_motor(root);
+    notice::send(&command, &writer.motor_fault(fault, failure, log.as_deref()))
 }
 
 /// Return the open proposals that none of the calls is about.

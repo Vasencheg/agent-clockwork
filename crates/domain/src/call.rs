@@ -329,7 +329,10 @@ impl CallSources<'_> {
                 && !child.has_open_failure()
                 && !(child.stage == Stage::Fixed && self.board.is_out_of_date(child))
         };
-        if beneath.is_empty() || !beneath.iter().all(is_settled) {
+        if beneath.is_empty()
+            || !beneath.iter().all(is_settled)
+            || self.board.has_unfinished_beneath(&task.id)
+        {
             return None;
         }
         let recipient = self.planner_from(Some(task), None);
@@ -451,6 +454,11 @@ impl CallSources<'_> {
                 let planner = self.planner_above(task, None);
                 let call = Call::new(task, planner, CallReason::UnmergedBranch);
                 Some(call.with_detail(&blocker.as_failure().because))
+            }
+            BranchBlocker::Unknown { because } => {
+                let task = self.board.get(id)?;
+                let call = Call::new(task, Recipient::Person, CallReason::StartFailed);
+                Some(call.with_detail(because))
             }
             BranchBlocker::Renamed { goal, .. } => {
                 let goal = self.board.get(goal)?;

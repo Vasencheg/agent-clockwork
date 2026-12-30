@@ -17,7 +17,7 @@ fn notices_in(rounds: &[(&[&str], bool)]) -> Vec<Vec<String>> {
             agents.iter().map(as_failure).collect();
         let fault = is_failed.then(|| (MotorFault::FailedStep, Failure::new("step")));
         let sent = RefCell::new(Vec::new());
-        let unsent = notices.after_round(fault, &still_running, |_, failure| {
+        let unsent = notices.after_round(fault, Some(&still_running), |_, failure| {
             sent.borrow_mut().push(failure.because.clone());
             Ok(())
         });
@@ -56,8 +56,39 @@ fn a_notice_that_was_not_sent_is_sent_later() {
     let still_running = BTreeMap::from([("peb-1".to_string(), Failure::new("left"))]);
     let mut unsent_after = |is_heard: bool| {
         let send = |_, _: &Failure| if is_heard { Ok(()) } else { fail("no desktop") };
-        notices.after_round(None, &still_running, send).len()
+        notices.after_round(None, Some(&still_running), send).len()
     };
     let unsent = [false, false, false, true, false].map(&mut unsent_after);
     assert_eq!(unsent, [0, 1, 1, 0, 0]);
+}
+
+#[test]
+fn it_is_told_when_nothing_starts_after_a_smaller_fault() {
+    let mut notices = FaultNotices::default();
+    let sent = RefCell::new(Vec::new());
+    let (part, whole) = (MotorFault::FailedStep, MotorFault::NoRound);
+    for fault in [part, part, whole, whole, part, whole] {
+        let send = |fault, _: &Failure| {
+            sent.borrow_mut().push(fault);
+            Ok(())
+        };
+        notices.after_round(Some((fault, Failure::new("x"))), None, send);
+    }
+    assert_eq!(sent.into_inner(), [part, whole]);
+}
+
+#[test]
+fn a_round_that_did_not_look_says_nothing_about_agents() {
+    let mut notices = FaultNotices::default();
+    let still_running = BTreeMap::from([("peb-1".to_string(), Failure::new("left"))]);
+    let sent = RefCell::new(0);
+    let looked = Some(&still_running);
+    let told_after = [looked, None, looked, None, looked].map(|still_running| {
+        notices.after_round(None, still_running, |_, _| {
+            *sent.borrow_mut() += 1;
+            Ok(())
+        });
+        *sent.borrow()
+    });
+    assert_eq!(told_after, [0, 0, 1, 1, 1]);
 }

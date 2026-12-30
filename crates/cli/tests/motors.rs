@@ -5,6 +5,7 @@
 mod project;
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::process::{Command, Stdio};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
@@ -379,4 +380,75 @@ fn a_task_whose_role_cannot_work_leaves_its_slot_to_the_next_one() {
     assert!(!project.read("started").contains("peb-3"));
     let next = printed(&project, &["motor", "next"]);
     assert!(next.contains("peb-3 does not start"), "{next}");
+}
+
+#[test]
+fn a_round_says_what_was_not_done_after_a_lost_agent() {
+    let project = project("motor-journal");
+    project.is_started("peb-1");
+    project.write("full", "");
+    let journal = project.door.join(".agent-clockwork/journal.jsonl");
+    fs::set_permissions(&journal, fs::Permissions::from_mode(0o444)).unwrap();
+    let output = project.run(&["motor", "once"]);
+    let printed = String::from_utf8([output.stdout, output.stderr].concat()).unwrap();
+    assert!(printed.contains("back to new"), "{printed}");
+    assert!(printed.contains("journal.jsonl"), "{printed}");
+}
+
+/// Git that has a fault where it is asked about the branch of the first task.
+const GIT_WITHOUT_FIRST_BRANCH: &str = r#"#!/bin/sh
+case "$*" in
+"rev-parse --verify"*feat/one*) echo "the disk is broken" >&2; exit 128;;
+esac
+PATH=${PATH#*:}
+exec git "$@"
+"#;
+
+#[test]
+fn a_damaged_branch_holds_only_its_own_task() {
+    let project = project("motor-branch");
+    project.write("bin/git", GIT_WITHOUT_FIRST_BRANCH);
+    let program = project.top.join("bin/git");
+    fs::set_permissions(program, fs::Permissions::from_mode(0o755)).unwrap();
+    let output = project.run(&["motor", "once"]);
+    let printed = String::from_utf8([output.stdout, output.stderr].concat()).unwrap();
+    assert!(project.read(TASK).contains(r#""stage": "new""#), "{printed}");
+    let second = project.read("door/.agent-clockwork/tasks/peb-2.md");
+    assert!(second.contains("in-progress"), "{printed}");
+    let board = project.run(&["board"]);
+    let shown = String::from_utf8(board.stdout).unwrap();
+    assert!(shown.contains("Waiting for you"), "{shown}");
+    assert!(shown.contains("the disk is broken"), "{shown}");
+}
+
+#[test]
+fn a_wrong_time_between_rounds_is_told_as_what_it_is() {
+    let project = project("motor-every");
+    run_motor(&project, || {
+        wait_for(&project, "started", "peb-1");
+        project.change("machine/settings.toml", "every = 1", "every = 0");
+        wait_for(&project, "notices", "a part of each round of the motor fails");
+    });
+    let notices = project.read("notices");
+    assert!(notices.contains("See: the terminal of the motor"), "{notices}");
+}
+
+#[test]
+fn the_room_gets_no_agent_in_a_role_that_does_not_plan_any_more() {
+    let project = project("motor-demoted");
+    printed(&project, &["room", "--role", "architect"]);
+    fs::remove_file(project.top.join("started")).unwrap();
+    fs::create_dir_all(project.door.join(".agent-clockwork/roles")).unwrap();
+    let fields = r#""name": "architect", "flow": "cwk-flow-implementer""#;
+    let role = format!("---\n{{{fields}}}\n---\nNo planner.\n");
+    project.write("door/.agent-clockwork/roles/architect.md", &role);
+    for name in ["peb-1", "peb-2"] {
+        let file = format!("door/.agent-clockwork/tasks/{name}.md");
+        project.change(&file, "reviewer", "architect");
+    }
+    run_motor(&project, || {
+        wait_for(&project, "notices", "waits to be planned");
+    });
+    let started = project.read("started");
+    assert!(!started.contains("CWK_ROOM=room-"), "{started}");
 }

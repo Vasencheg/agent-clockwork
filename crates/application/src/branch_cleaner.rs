@@ -37,8 +37,10 @@ impl BranchCleaner<'_> {
         let mut events = self.remove_folders(&folders)?;
         self.write_down(&events)?;
         // After the folders are written down: a fault here must not hide them.
-        let deleted = self.delete_empty_branches(&folders)?;
+        let mut deleted = Vec::new();
+        let outcome = self.delete_empty_branches(&folders, &mut deleted);
         self.write_down(&deleted)?;
+        outcome?;
         events.extend(deleted);
         Ok(events)
     }
@@ -114,9 +116,14 @@ impl BranchCleaner<'_> {
         folders.remove(&worktree.name)
     }
 
-    fn delete_empty_branches(&self, folders: &Folders) -> Result<Vec<Event>> {
+    /// Delete the branches without work, and add each to `deleted` once it is gone.
+    fn delete_empty_branches(
+        &self,
+        folders: &Folders,
+        deleted: &mut Vec<Event>,
+    ) -> Result<()> {
         if !self.settings.deletes_empty_branches()? {
-            return Ok(Vec::new());
+            return Ok(());
         }
         let base = self.settings.base()?;
         let project = &folders.project;
@@ -125,15 +132,14 @@ impl BranchCleaner<'_> {
                 && self.tasks_on(branch).all(|task| task.steps.is_empty())
                 && self.board.is_branch_finished(branch)
         };
-        let mut events = Vec::new();
         for branch in project.engine_branches()?.into_iter().filter(is_empty) {
             if project.contains(base, &branch)?
                 && project.delete_branch(&branch).is_ok()
             {
-                events.push(Event::BranchDeleted { branch });
+                deleted.push(Event::BranchDeleted { branch });
             }
         }
-        Ok(events)
+        Ok(())
     }
 
     fn tasks_on(&self, branch: &BranchName) -> impl Iterator<Item = &Task> {

@@ -20,11 +20,15 @@ pub struct BranchChecker<'a> {
 }
 
 impl BranchChecker<'_> {
-    /// Return what keeps each such task from starting.
-    pub fn blockers(&self, board: &Board) -> Result<BTreeMap<TaskId, BranchBlocker>> {
+    /// Return what keeps each such task from starting. A fault of git holds only the task
+    /// that it was asked about.
+    pub fn blockers(&self, board: &Board) -> BTreeMap<TaskId, BranchBlocker> {
         let mut blockers = BTreeMap::new();
         for task in board.tasks() {
-            if let Some(blocker) = self.blocker_of(task, board)? {
+            let blocker = self.blocker_of(task, board).unwrap_or_else(|failure| {
+                Some(BranchBlocker::Unknown { because: failure.because })
+            });
+            if let Some(blocker) = blocker {
                 blockers.insert(task.id.clone(), blocker);
             }
         }
@@ -35,7 +39,7 @@ impl BranchChecker<'_> {
                     branch != self.base && board.can_branch_go_on(branch, &waiting);
             }
         }
-        Ok(blockers)
+        blockers
     }
 
     /// Return what keeps `task` from starting, or `None` if no branch does. If git

@@ -168,6 +168,11 @@ pub fn log(root: &Path) -> PathBuf {
     root.join(FOLDER).join(LOG_FILE)
 }
 
+/// Return where this motor writes what it does, or `None` if it runs in a terminal.
+pub fn log_of_this_motor(root: &Path) -> Option<PathBuf> {
+    env::var_os(START_NAME).map(|_| log(root))
+}
+
 /// Write down why the motor did not begin, for the program that waits for it. A motor in
 /// the foreground has none.
 pub fn record_failed_start(root: &Path, failure: &Failure) {

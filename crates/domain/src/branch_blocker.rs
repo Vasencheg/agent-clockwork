@@ -1,7 +1,7 @@
 //! What keeps a task that is ready from starting because of a branch.
 //!
 //! The task has no branch, or it needs files from one that is not merged, or a branch
-//! has another name in git than on the board.
+//! has another name in git than on the board, or git cannot say.
 //! Whether git has the work is asked in the `application` crate.
 
 use std::collections::BTreeSet;
@@ -34,13 +34,17 @@ pub enum BranchBlocker {
         /// Whether that can still be changed: not after the work was handed over.
         can_be_named: bool,
     },
+    /// Git could not say how the branch stands.
+    Unknown { because: String },
 }
 
 impl BranchBlocker {
     /// Return whether nothing on the board leads out of it.
     pub fn needs_decision(&self) -> bool {
         match self {
-            BranchBlocker::Missing { .. } | BranchBlocker::Renamed { .. } => true,
+            BranchBlocker::Missing { .. }
+            | BranchBlocker::Renamed { .. }
+            | BranchBlocker::Unknown { .. } => true,
             BranchBlocker::Unmerged { is_under_way, .. } => !is_under_way,
         }
     }
@@ -60,6 +64,7 @@ impl BranchBlocker {
                      done as one commit."
                 ))
             }
+            BranchBlocker::Unknown { because } => Failure::new(because),
             BranchBlocker::Renamed { old, new, goal, can_be_named } => {
                 let because = format!(
                     "{old} is called {new} in git now, and the board has the old name."
@@ -81,6 +86,9 @@ impl BranchBlocker {
             }
             BranchBlocker::Unmerged { branch, into, .. } => {
                 format!("waits for {branch} in {into}")
+            }
+            BranchBlocker::Unknown { because } => {
+                format!("waits, because git failed: {because}")
             }
             BranchBlocker::Renamed { old, new, .. } => {
                 format!("waits: {old} is called {new} in git")

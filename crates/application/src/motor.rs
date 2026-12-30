@@ -59,33 +59,31 @@ impl Motor<'_> {
         })?;
         let mut previous = PreviousCalls::default();
         let mut notices = FaultNotices::default();
-        let mut still_running = BTreeMap::new();
         loop {
-            let mut fault = match self.run_round(slots, &mut previous) {
-                Ok(done) => {
+            let done = self.run_round(slots, &mut previous);
+            let next_interval = settings::interval(self.root);
+            let (fault, still_running) = match done {
+                Ok(mut done) => {
+                    match next_interval {
+                        Ok(seconds) => interval = seconds,
+                        Err(failure) => done.failed_steps.push(failure),
+                    }
                     let failed_step = done.failed_steps.first().cloned();
-                    still_running.clone_from(&done.still_running);
+                    let still_running = done.still_running.clone();
                     report(Ok(done));
-                    failed_step.map(|failure| (MotorFault::FailedStep, failure))
+                    let fault =
+                        failed_step.map(|failure| (MotorFault::FailedStep, failure));
+                    (fault, Some(still_running))
                 }
                 Err(failure) => {
                     report(Err(failure.clone()));
-                    Some((MotorFault::NoRound, failure))
+                    (Some((MotorFault::NoRound, failure)), None)
                 }
             };
-            match settings::interval(self.root) {
-                Ok(seconds) => interval = seconds,
-                Err(failure) if fault.is_none() => {
-                    report(Err(failure.clone()));
-                    fault = Some((MotorFault::NoRound, failure));
-                }
-                // The round did not succeed for that reason either.
-                Err(_) => {}
-            }
             let send = |fault, failure: &Failure| {
                 notifier::report_fault(self.root, self.writer, fault, failure)
             };
-            for failure in notices.after_round(fault, &still_running, send) {
+            for failure in notices.after_round(fault, still_running.as_ref(), send) {
                 report(Err(failure));
             }
             if !lock.wait(Duration::from_secs(interval), is_interrupted) {

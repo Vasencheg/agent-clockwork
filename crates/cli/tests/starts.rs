@@ -33,6 +33,41 @@ PATH=${PATH#*:}
 exec git "$@"
 "#;
 
+/// Git that cannot say whether a commit is in a branch.
+const GIT_WITHOUT_ANCESTORS: &str = r#"#!/bin/sh
+[ "$1 $2" = "merge-base --is-ancestor" ] && { echo "the disk is broken" >&2; exit 128; }
+PATH=${PATH#*:}
+exec git "$@"
+"#;
+
+#[test]
+fn work_that_git_cannot_find_does_not_count_as_merged() {
+    let project = Project::new("git-ancestors");
+    project.git(&["branch", "feat/one"]);
+    let head = fs::read_to_string(project.door.join(".git/refs/heads/main")).unwrap();
+    let head = head.trim();
+    let made = format!(
+        r#"
+  "steps": [{{"said": "x", "commit": "{head}"}}],
+  "provides": [{{"name": "code", "type": "file",
+    "delivered": {{"value": "a.c", "by": "code", "source": "x", "commit": "{head}"}}}}],"#
+    );
+    project.add_task("peb-3", "feat/one", &made);
+    project.change(
+        "door/.agent-clockwork/tasks/peb-3.md",
+        r#""stage": "new""#,
+        r#""stage": "fixed""#,
+    );
+    let needs = r#"
+  "requires": [{"task": "peb-3", "name": "code"}],"#;
+    project.add_task("peb-4", "feat/four", needs);
+    project.write("bin/git", GIT_WITHOUT_ANCESTORS);
+    let program = project.top.join("bin/git");
+    fs::set_permissions(program, fs::Permissions::from_mode(0o755)).unwrap();
+    let refusal = project.refusal("peb-4");
+    assert!(refusal.contains("the disk is broken"), "{refusal}");
+}
+
 #[test]
 fn a_fault_of_git_does_not_count_as_a_merged_branch() {
     let project = Project::new("git-fault");

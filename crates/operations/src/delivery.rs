@@ -52,7 +52,7 @@ pub fn hand_off(
         ));
     }
     task.check_may_run_commands()?;
-    if task.pending_question().is_some() {
+    if !task.stage.is_terminal() && task.pending_question().is_some() {
         return fail(format!(
             "{id} has a question that is not answered. Hand it over after the answer."
         ));
