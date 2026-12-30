@@ -148,6 +148,7 @@ It grew out of work on embedded devices, where several agents share one bench, s
 It ticks, and the cogs still get filed.
 
 - So far it has only been run on Linux.
+- It does not make a model smarter. How good the result is depends on the [models you choose](docs/guides/choose-agents.md#results).
 - One builder is included, the `developer`, which works in any language. Specialists for ESP32 and Yocto are in [a separate repository](https://github.com/Vasencheg/agent-clockwork-roles), and `cwk role install` adds them to your project. For anything else, `role-crafter` writes the role with you.
 
 ## Licence

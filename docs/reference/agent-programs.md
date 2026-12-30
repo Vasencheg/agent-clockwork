@@ -13,6 +13,9 @@
 | Checks each shell command with `cwk` | ✓ | ✓ | ✓ |
 | Learns about a stop while working | ✓ | ✓ | ✓ |
 | Supports `effort` | ✓ | ✓ | ✓ |
+| Tried with version | 2.1.358 | 2.7.0 | 1.6.6 |
+
+The terminals were those of `hc` 0.1.23. Other versions may work as well. We have not tried them.
 
 When a program **checks each shell command**, `cwk` can block git commands that the role does not allow, merges you have not approved, and work on a task that was stopped. The check reads only the command line. It prevents mistakes, but a program can get around it, so it does not protect your machine from an agent. For that, see [Run agents in a container](../guides/agents-in-a-container.md).
 

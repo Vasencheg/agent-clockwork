@@ -6,7 +6,7 @@ A tag publishes a release. GitHub does the rest: [`release.yml`](../../.github/w
 
 ## Publish
 
-1. Have a reader who did not write the pages check them against the code.
+1. Have a reader who did not write the pages check them against the code. Try each agent program, and put the versions you tried into [Agent programs](../reference/agent-programs.md).
 2. Set `version` in [`Cargo.toml`](../../Cargo.toml), run `cargo check` so that `Cargo.lock` follows, and commit both on a branch.
 3. Open a pull request, and merge it when its checks have passed. GitHub takes no direct push to `main`.
 4. On the updated `main`, tag the merge with the same version and a `v` in front, and push the tag:

@@ -31,3 +31,9 @@ cwk agent list
 ```
 
 A change takes effect the next time an agent starts. A conversation cannot move to a different program, so the new agent starts from what is on the board.
+
+## Results
+
+A clockwork does not make its cogs any better. `cwk` passes the work on, has it checked, and calls you when a decision is yours. How good the plan, the code and the review are depends on the models you choose. The same goal can turn out differently with each of them, and from one run to the next.
+
+A weak model may split a goal badly, miss a fault in a review or forget to hand its work over. `cwk` notices some of this: work that was not handed over, or a check that did not pass. It cannot tell whether work that passed is good. If a role disappoints you often, give it a stronger model.
