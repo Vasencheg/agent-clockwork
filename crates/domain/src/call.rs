@@ -411,7 +411,7 @@ impl CallSources<'_> {
         };
         if self.board.is_out_of_date(task) {
             // Its goal is called when all beneath it is finished.
-            if parent.is_some_and(|goal| self.board.has_unfinished_children(&goal.id)) {
+            if parent.is_some_and(|goal| self.board.has_unfinished_beneath(&goal.id)) {
                 return None;
             }
             return call(planner, CallReason::OutOfDate);

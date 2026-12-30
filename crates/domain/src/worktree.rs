@@ -58,7 +58,7 @@ impl Board {
                 && !task.stage.is_terminal()
                 && (task.stage != Stage::New || task.has_had_agent())
                 // A goal waits for the work beneath it, and that may need the folder.
-                && !self.has_unfinished_children(&task.id)
+                && !self.has_unfinished_beneath(&task.id)
         };
         self.tasks().filter(is_on_it).map(|task| task.id.clone()).collect()
     }

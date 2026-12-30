@@ -89,11 +89,13 @@ fn the_origin_of_a_value_is_not_guessed() {
     assert!(
         refusal_of(without_how).starts_with("it is not said how the values were made")
     );
-    let without_source = Handover { source: String::new(), ..given(&["n=1"]) };
-    assert!(
-        refusal_of(without_source)
-            .starts_with("it is not said where the values came from")
-    );
+    for source in ["", " \n"].map(str::to_string) {
+        let without_source = Handover { source, ..given(&["n=1"]) };
+        assert!(
+            refusal_of(without_source)
+                .starts_with("it is not said where the values came from")
+        );
+    }
     assert!(refusal_of(given(&["m=1"])).starts_with("peb-1 did not promise m."));
 }
 

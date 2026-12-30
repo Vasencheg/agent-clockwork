@@ -57,6 +57,47 @@ fn no_role_accepts_its_own_work() {
 }
 
 #[test]
+fn no_role_accepts_its_own_work_with_the_goal_above_it() {
+    let accept = |stage| {
+        let mut tasks = goal_with_check("pass");
+        tasks[0].role = task("peb-9", "dev", Stage::New).role;
+        tasks[1].role = task("peb-9", "architect", Stage::New).role;
+        tasks[1].stage = stage;
+        let act =
+            |situation: &Situation| review::accept(&id("peb-1"), "Good", "", situation);
+        on(tasks, &agent("architect"), act)
+    };
+    let refusal = accept(Stage::Fixed).unwrap_err();
+    assert!(refusal.because.starts_with("peb-2 beneath peb-1 is architect's own work"));
+    // Another planner accepted it before.
+    assert!(accept(Stage::Closed).is_ok());
+}
+
+#[test]
+fn a_reason_for_a_failed_check_is_no_report() {
+    let act =
+        |situation: &Situation| review::accept(&id("peb-1"), " ", "Known", situation);
+    let refusal = on(goal_with_check("fail"), &person(), act).unwrap_err();
+    assert!(refusal.because.contains("needs a report"), "{refusal}");
+}
+
+#[test]
+fn a_goal_waits_for_work_that_came_back_two_levels_beneath() {
+    let mut tasks = goal_with_check("pass");
+    let mut returned = task("peb-3", "dev", Stage::New);
+    returned.parent = Some(id("peb-2"));
+    tasks.push(returned);
+    let accept =
+        |situation: &Situation| review::accept(&id("peb-1"), "Good", "", situation);
+    let refusal = on(tasks.clone(), &person(), accept).unwrap_err();
+    assert!(refusal.because.contains("peb-3"), "{refusal}");
+    let abandon =
+        |situation: &Situation| planning::abandon(&id("peb-1"), "No", situation);
+    let refusal = on(tasks, &person(), abandon).unwrap_err();
+    assert!(refusal.because.contains("peb-3"), "{refusal}");
+}
+
+#[test]
 fn work_that_comes_back_delivers_nothing() {
     let act =
         |situation: &Situation| review::send_back(&id("peb-2"), "Not so", situation);

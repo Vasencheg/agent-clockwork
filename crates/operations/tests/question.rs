@@ -77,6 +77,31 @@ fn a_question_about_a_merge_needs_a_decision() {
 }
 
 #[test]
+fn an_answer_of_spaces_is_none() {
+    let answer = |merge: Option<MergeRequest>, agreed| {
+        let act = |situation: &Situation| {
+            question::answer(&id("peb-2"), " \n", agreed, situation)
+        };
+        on(vec![asking(merge)], &person(), act)
+    };
+    let refusal = answer(None, None).unwrap_err();
+    assert_eq!(refusal.because, "the answer on peb-2 is empty.");
+    let agreed = answer(Some(request()), Some(true)).unwrap().tasks.remove(0);
+    assert_eq!(agreed.question.unwrap().answer.unwrap().text, "Yes, merge it.");
+}
+
+#[test]
+fn nothing_is_asked_on_finished_work() {
+    for stage in [Stage::Fixed, Stage::Closed, Stage::Abandoned] {
+        let ask = |situation: &Situation| {
+            question::ask(&id("peb-1"), "Which?", None, None, None, situation)
+        };
+        let refusal = on(vec![task("peb-1", "dev", stage)], &person(), ask);
+        assert!(refusal.unwrap_err().because.contains("no one would answer"));
+    }
+}
+
+#[test]
 fn an_answered_task_is_started_again() {
     let act =
         |situation: &Situation| question::answer(&id("peb-2"), "Blue", None, situation);

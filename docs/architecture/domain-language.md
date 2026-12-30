@@ -202,12 +202,13 @@ One thing is stored that could be computed: a `Claim`. Another project cannot se
 **In a task**
 
 - `fixed` comes only after `in-progress`, and `closed` only after `fixed`.
-- No role accepts its own work.
+- No role accepts its own work, also not with a goal above it.
 - What is `fixed` has delivered all that it promised, and has a report.
 - A delivered value says where it came from.
 - Work that is sent back delivers nothing any more, and a yes to its merge does not count any more. All of it changes in one write.
 - Nothing is handed over while a changed file is not committed.
 - The person is asked at most twice on one task. After that a planner is asked, and where there is none the question is refused.
+- A question is asked only on work that is not finished.
 - A stop does not change the stage. A question does not either. When the stop is lifted or the question answered, a task in progress goes back to `new`, and a goal stays as it is.
 - A name of a contract is there once in a task.
 - What a task asks for changes only before an agent has begun it.
@@ -215,10 +216,11 @@ One thing is stored that could be computed: a `Claim`. Another project cannot se
 **Between tasks**
 
 - A goal begins with the first task that is begun beneath it.
-- A goal is not handed over while work beneath it is unfinished or out of date, or a proposal there is open. If a check there failed, it needs a reason.
+- A goal is not handed over while work beneath it, at any depth, is unfinished or out of date, or a proposal there is open. If a check there failed, it needs a reason.
 - Nothing is accepted that is out of date, or built on work that is not accepted.
 - No task has the main branch as its own.
 - What a goal promises is delivered by the work beneath it.
+- Work that was given up delivers nothing, also if it had been handed over.
 - Accepting a goal accepts each finished task beneath it, one by one and by the same rules.
 - A failed check stops what needs it, until a planner or the person accepts it with a reason.
 - After three returns, or three lost agents, the next one stops the task for the person.

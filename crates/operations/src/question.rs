@@ -76,11 +76,11 @@ pub fn answer(
     if let Some(question) = &task.question {
         check_may_answer(situation.actor, &question.audience, id)?;
     }
-    let text = match (text, agreed) {
+    let text = match (text.trim(), agreed) {
         ("", Some(true)) => "Yes, merge it.",
         ("", Some(false)) => "No, do not merge it.",
         ("", None) => return fail(format!("the answer on {id} is empty.")),
-        (text, _) => text,
+        _ => text,
     };
     ready_for_pickup(task.answered(text, situation.actor, agreed)?, situation.board)
 }

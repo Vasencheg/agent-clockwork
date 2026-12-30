@@ -110,7 +110,7 @@ pub fn hand_off(
 
 /// Refuse while work beneath the task is unfinished, or out of date.
 fn check_beneath(id: &TaskId, board: &Board) -> Result<()> {
-    let unfinished = board.unfinished_children(id);
+    let unfinished = board.unfinished_beneath(id);
     if !unfinished.is_empty() {
         return fail(format!(
             "{id} has unfinished tasks beneath it: {}. Hand it over after they are \
@@ -172,7 +172,7 @@ fn with_deliveries(
             Failure::new(format!("{because} It was looked for in {branches}."))
         })?;
         let value = value.trim().to_string();
-        let delivery = Delivery { value, provenance: provenance.clone() };
+        let delivery = Delivery { value, provenance: provenance.clone() }.checked()?;
         change.task = change.task.with_delivery(name, delivery);
         let contract = ContractRef { task: task.id.clone(), name: name.clone() };
         change.events.push(Event::ContractDelivered { contract });
@@ -188,7 +188,7 @@ fn provenance_of(task: &Task, handover: &Handover) -> Result<Provenance> {
         return Err(Failure::new(because).with(Remedy::NameProvenance));
     };
     let source = handover.source.clone();
-    if source.is_empty() {
+    if source.trim().is_empty() {
         let because = "it is not said where the values came from: the program, the \
                        person, the datasheet or the bench.";
         return Err(Failure::new(because).with(Remedy::NameProvenance));

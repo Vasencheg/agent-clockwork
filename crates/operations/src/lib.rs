@@ -70,7 +70,8 @@ fn ready_for_pickup(change: TaskChange, board: &Board) -> Result<Change> {
 }
 
 /// Return the report with the checks that failed. They need a reason in `despite`, and
-/// without them there is nothing to give a reason for.
+/// without them there is nothing to give a reason for. The reason is no report: where
+/// that is missing, it stays missing.
 fn report_with_failures(
     id: &TaskId,
     failed: &[TaskId],
@@ -91,6 +92,7 @@ fn report_with_failures(
             );
             Err(Failure::new(because).with(Remedy::GiveReason))
         }
+        (false, false) if report.trim().is_empty() => Ok(String::new()),
         (false, false) => {
             Ok(format!("{report}\n\nDespite {failed} not passing: {despite}"))
         }

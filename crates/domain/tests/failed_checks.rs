@@ -46,6 +46,12 @@ fn a_failed_check_that_was_abandoned_never_passes() {
     assert_eq!(readiness_after("fail", Stage::Abandoned), stranded);
 }
 
+#[test]
+fn work_that_was_given_up_after_its_handover_delivers_nothing() {
+    let stranded = Readiness::Stranded(vec![needed()]);
+    assert_eq!(readiness_after("pass", Stage::Abandoned), stranded);
+}
+
 /// Return whether a planner is told of a failed review beneath a goal at that stage,
 /// while other work needs `name` of it.
 fn is_failure_awaited(goal: Stage, name: &str) -> (bool, Readiness) {
