@@ -33,3 +33,7 @@ rustup target add x86_64-unknown-linux-musl
 ## Checks
 
 [`checks.yml`](../../.github/workflows/checks.yml) runs for every push to `main` and every pull request: what [`AGENTS.md`](../../AGENTS.md) asks for before a commit, and a build with the oldest Rust that `Cargo.toml` promises. The version of Rust is pinned in both workflows. Raise it in both.
+
+## The landing page
+
+[`site/`](../../site/index.html) is the page at [vasencheg.github.io/agent-clockwork](https://vasencheg.github.io/agent-clockwork/). [`page.yml`](../../.github/workflows/page.yml) publishes it whenever it or a picture in [`docs/images/`](../images/) changes on `main`, without waiting for a release. So it tells only of what is released.

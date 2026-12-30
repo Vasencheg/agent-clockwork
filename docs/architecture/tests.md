@@ -70,6 +70,7 @@ These files are in `crates/cli/tests/`. Each fails when it finds one of the foll
 - a type or function in [What calls what](what-calls-what.md) that is not in the code;
 - a link that leads nowhere or works only on GitHub, and a page that is in no list;
 - a page that does not begin with the way back to the contents;
+- a command, file or link on the landing page that does not exist, and install commands there that differ from the README;
 - a paragraph broken by hand, output with a frame typed as text, or a command in a table.
 
 `plain_names.rs` reads the refused words from the domain language, and the modules from the map. A new module needs a line in the map.

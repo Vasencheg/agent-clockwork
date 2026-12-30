@@ -24,7 +24,7 @@ Agents work unattended, so nobody is there to approve each step. That is why `cw
 Download the [latest release](https://github.com/Vasencheg/agent-clockwork/releases/latest), unpack it and copy the program to a folder on your `PATH`:
 
 ```sh
-curl -L https://github.com/Vasencheg/agent-clockwork/releases/latest/download/cwk-$(uname -m)-linux.tar.gz | tar -xz
+curl -fsSL https://github.com/Vasencheg/agent-clockwork/releases/latest/download/cwk-$(uname -m)-linux.tar.gz | tar -xz
 install -D -m 755 cwk-$(uname -m)-linux/cwk ~/.local/bin/cwk
 cwk --version
 ```
