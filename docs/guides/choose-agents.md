@@ -19,9 +19,9 @@ effort = "high"
 agent = "claude"
 ```
 
-- `agent` is `claude` or `agy`. For other options and their limits, see [Agent programs](../reference/agent-programs.md).
-- `model` is passed on exactly as written. `cwk` does not check it.
-- `effort` is `low`, `medium`, `high`, `xhigh` or `max`.
+- `agent` is `claude`, `agy` or `opencode`. For how they differ, see [Agent programs](../reference/agent-programs.md).
+- `model` is passed on exactly as written. `cwk` does not check that it exists. For `opencode` it has the form `provider/model`.
+- `effort` is `low`, `medium`, `high`, `xhigh` or `max`. `opencode` takes it only together with a `model`.
 - Each setting that a role leaves out is taken from `[default]`. So if `[default]` has a `model` and a role uses a different `agent`, give that role its own `model`: one vendor's model names mean nothing to another.
 
 To see the result, and whether any program is missing:

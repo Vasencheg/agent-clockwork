@@ -329,13 +329,23 @@ fn opencode_gets_its_model_and_the_hooks_with_the_start() {
     let content = content.lines().next().unwrap();
     let content: Value = serde_json::from_str(content).unwrap();
     assert_eq!(content["model"], "router/qwen/small");
+    assert_eq!(content["automations"], false);
     let plugin = &content["plugins"][0];
     let options = json!({"providerID": "router", "id": "qwen/small", "variant": "low"});
-    assert_eq!(plugin["options"], options);
+    assert_eq!(plugin["options"], json!({"model": options}));
     let folder = PathBuf::from(plugin["package"].as_str().unwrap());
     assert!(folder.join("index.js").is_file());
     let skills = PathBuf::from(content["skills"][0].as_str().unwrap());
     assert!(skills.join("cwk-task-ask/SKILL.md").is_file());
+    assert!(project.started_with("--prompt").is_some());
+
+    // The plugin sends the prompt of a conversation that goes on.
+    project.change(FIRST, "in-progress", "new");
+    project.is_started("peb-1");
+    assert_eq!(project.started_with("--session"), Some(session.clone()));
+    assert_eq!(project.started_with("--prompt"), None);
+    let started = project.read("started");
+    assert!(started.contains(&format!(r#""sessionID":"{session}""#)), "{started}");
 }
 
 #[test]

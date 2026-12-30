@@ -144,7 +144,12 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
         (variables::BOARD, board.display().to_string()),
         (variables::MACHINE, machine.display().to_string()),
     ];
-    environment.extend(providers::settings_variable(setup, &assets));
+    environment.extend(providers::settings_variable(
+        setup,
+        &assets,
+        order.message,
+        order.session,
+    ));
     host.start(&Launch {
         command: [vec![program], words].concat(),
         agent,

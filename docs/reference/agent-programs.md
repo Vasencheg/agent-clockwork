@@ -44,19 +44,20 @@ To use it, [install Antigravity CLI](https://antigravity.google/docs/cli) and si
 
 Its command is `opencode`.
 
-To use it, [install OpenCode](https://opencode.ai/docs) version 2 or later and connect it to a model provider. It is published under the [MIT licence](https://github.com/anomalyco/opencode/blob/dev/LICENSE).
+To use it, [install OpenCode](https://opencode.ai/docs) version 2.7 or later and connect it to a model provider. It is published under the [MIT licence](https://github.com/anomalyco/opencode/blob/dev/LICENSE).
 
 `cwk` starts it like this:
 
 - `--auto` turns off its permission prompts.
 - `--standalone` gives it a server of its own. The one that OpenCode shares between windows would not know which task the agent is on.
-- `OPENCODE_CONFIG_CONTENT` gives it the skills of `cwk`, a plugin that asks `cwk` before each shell command, and the model. They are added to your own settings of OpenCode.
+- `OPENCODE_CONFIG_CONTENT` gives it the skills of `cwk`, a plugin that asks `cwk` before each shell command, and the model. They are added to your settings files of OpenCode. A value that you have given this variable yourself is replaced.
 
 What is different from the other two:
 
 - Write its `model` as `provider/model`, as in `openrouter/qwen/qwen4-35b-a3b`. `opencode models` lists them.
 - `effort` is a variant of a model there, so it needs `model` beside it. Which efforts a model has depends on the model.
-- Nothing is written into your project for it. An OpenCode that you start yourself is not checked.
+- An agent cannot use the automations of OpenCode. They run shell commands later, without a check.
+- Nothing is written into your project for it. An OpenCode that you start yourself, or that an agent starts, is not checked.
 
 ### Accounts, costs and your code
 

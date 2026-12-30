@@ -6,7 +6,7 @@ use std::path::Path;
 
 use cwk_domain::conversation::{Provider, Session};
 use cwk_domain::failure::Result;
-use cwk_domain::setup::{Effort, Setup};
+use cwk_domain::setup::Setup;
 use serde_json::{Value, json};
 
 use crate::{environment, random};
@@ -104,7 +104,9 @@ pub fn start_words(
         Provider::Opencode => {
             // It takes a name that it does not know for a new conversation.
             add("--session", named(session));
-            add("--prompt", Some(prompt.to_string()));
+            // The plugin sends it where the conversation is an earlier one. The window
+            // tries that once, and gives up if the models are not loaded by then.
+            add("--prompt", resumed.is_none().then(|| prompt.to_string()));
             // The server that it shares with other windows has their environment, and
             // not the one of this agent.
             words.push("--standalone".to_string());
@@ -114,10 +116,13 @@ pub fn start_words(
 }
 
 /// Return the variable with the settings of the engine for a program that has no options
-/// for them: its skills, its plugin with the hooks, and the model.
+/// for them: its skills, its plugin with the hooks, the model, and the prompt for a
+/// conversation that goes on.
 pub fn settings_variable(
     setup: &Setup,
     assets: &Path,
+    prompt: &str,
+    session: Option<&Session>,
 ) -> Option<(&'static str, String)> {
     match setup.provider {
         Provider::Claude | Provider::Agy => None,
@@ -127,17 +132,25 @@ pub fn settings_variable(
             let mut settings = json!({
                 "skills": [assets.join("skills")],
                 "plugins": [{ "package": assets.join("plugins/opencode") }],
+                // They run shell commands later, and no plugin is asked then.
+                "automations": false,
             });
+            let mut options = json!({});
             if let Some(model) = &setup.model {
                 let model = model.to_string();
                 let (provider, id) = model.split_once('/').unwrap_or_default();
-                settings["plugins"][0]["options"] = json!({
-                    "providerID": provider,
-                    "id": id,
-                    "variant": setup.effort.map(Effort::as_text),
-                });
+                let mut wanted = json!({ "providerID": provider, "id": id });
+                if let Some(effort) = setup.effort {
+                    wanted["variant"] = json!(effort.as_text());
+                }
+                options["model"] = wanted;
                 settings["model"] = json!(model);
             }
+            if let Some(session) = session.filter(|session| session.is_resumed) {
+                options["resumed"] =
+                    json!({ "sessionID": session.name, "text": prompt });
+            }
+            settings["plugins"][0]["options"] = options;
             Some(("OPENCODE_CONFIG_CONTENT", settings.to_string()))
         }
     }

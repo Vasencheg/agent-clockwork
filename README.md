@@ -130,7 +130,7 @@ If you do not like it, [take it out again](docs/guides/remove.md#remove-it-from-
 | :--- | :--- | :--- |
 | [Claude Code](https://code.claude.com/docs/en/setup), `claude` | Anthropic | Full. This is the default |
 | [Antigravity CLI](https://antigravity.google/docs/cli), `agy` | Google | Full |
-| [OpenCode](https://opencode.ai/docs), `opencode` | Open source | Full, from version 2 |
+| [OpenCode](https://opencode.ai/docs), `opencode` | Open source | Full, from version 2.7 |
 
 For what each of them supports and needs, see [Agent programs](docs/reference/agent-programs.md).
 
