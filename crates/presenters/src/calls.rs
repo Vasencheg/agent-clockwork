@@ -253,7 +253,8 @@ fn skill_for(reason: CallReason) -> &'static str {
              already, ask the person to rename it back"
         }
         CallReason::UnmergedBranch => {
-            "make a task of it for the role that merges, with `cwk-task-create`"
+            "make a task of it on that same branch, for the role that merges, with \
+             `cwk-task-create`"
         }
         CallReason::Stranded => {
             "change the plan: what it needs will never be delivered"

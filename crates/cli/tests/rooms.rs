@@ -47,6 +47,8 @@ fn a_room_is_made_with_the_planner_in_it() {
             .read("door/.agent-clockwork/journal.jsonl")
             .contains("the person came in")
     );
+    // The person sits in front of it, so it may ask in its window.
+    assert_eq!(project.started_with("--disallowed-tools"), None);
 }
 
 #[test]

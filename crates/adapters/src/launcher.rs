@@ -124,6 +124,7 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
         &assets,
         order.message,
         order.session,
+        order.is_in_room,
         has_terminal,
         trusted,
     );
@@ -147,6 +148,7 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
         &assets,
         order.message,
         order.session,
+        order.is_in_room,
     ));
     host.start(&Launch {
         command: [vec![program], words].concat(),

@@ -19,6 +19,8 @@ $ cwk task start --id doo-0001
 $ cat ~/started
   agent: claude
     given: --dangerously-skip-permissions
+    given: --disallowed-tools
+    given: AskUserQuestion
     given: --plugin-dir
     given: /tmp/of-the-test/home/.local/share/agent-clockwork/<version>
     given: --session-id

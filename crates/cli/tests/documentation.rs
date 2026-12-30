@@ -15,10 +15,11 @@ use regex::Regex;
 use project::Project;
 
 /// Options of other programs that the pages tell of, and the one that every command has.
-const OTHER_OPTIONS: [&str; 8] = [
+const OTHER_OPTIONS: [&str; 9] = [
     "--help",
     "--dangerously-skip-permissions",
     "--auto",
+    "--disallowed-tools",
     "--plugin-dir",
     "--add-dir",
     "--force",

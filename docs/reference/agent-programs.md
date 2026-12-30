@@ -29,6 +29,7 @@ To use it, [install Claude Code](https://code.claude.com/docs/en/setup) and sign
 `cwk` starts it like this:
 
 - `--dangerously-skip-permissions` turns off its permission prompts, because nobody is there to answer them.
+- `--disallowed-tools` takes away its own question dialog, except in the room. An agent on a task asks on the board, where you are told about it.
 - `--plugin-dir` gives it the skills of `cwk`. They arrive as a plugin, so in Claude Code their names begin with `cwk:`, as in `cwk:cwk-task-ask`.
 
 ### OpenCode (open source)
@@ -41,7 +42,7 @@ To use it, [install OpenCode](https://opencode.ai/docs) version 2.7 or later and
 
 - `--auto` turns off its permission prompts.
 - `--standalone` gives it a server of its own. The one that OpenCode shares between windows would not know which task the agent is on.
-- `OPENCODE_CONFIG_CONTENT` gives it the skills of `cwk`, a plugin that asks `cwk` before each shell command, and the model. They are added to your settings files of OpenCode. A value that you have given this variable yourself is replaced.
+- `OPENCODE_CONFIG_CONTENT` gives it the skills of `cwk`, a plugin that asks `cwk` before each shell command, and the model. Except in the room, they also take away its own question dialog: an agent on a task asks on the board. They are added to your settings files of OpenCode. A value that you have given this variable yourself is replaced.
 
 What is different from the others:
 

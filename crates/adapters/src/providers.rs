@@ -48,12 +48,13 @@ pub fn new_session_name(provider: Provider) -> Result<Option<String>> {
 /// Return the words that the program is started with. No one is there to allow each of
 /// its steps, so it is told not to ask. `trusted` is a folder that it need not ask
 /// about either. `assets` is the folder with the files of the engine, where its skills
-/// are.
+/// are. Only in the room a person sits in front of it, whom it may ask there.
 pub fn start_words(
     setup: &Setup,
     assets: &Path,
     prompt: &str,
     session: Option<&Session>,
+    is_in_room: bool,
     has_terminal: bool,
     trusted: Option<&Path>,
 ) -> Vec<String> {
@@ -73,6 +74,9 @@ pub fn start_words(
     let named = |session: Option<&Session>| session.map(|session| session.name.clone());
     match setup.provider {
         Provider::Claude => {
+            // More than one tool may follow, so the prompt must not.
+            let questions = (!is_in_room).then(|| "AskUserQuestion".to_string());
+            add("--disallowed-tools", questions);
             // It would ask the person about a folder of `--add-dir`, and wait.
             add("--plugin-dir", Some(assets.display().to_string()));
             add("--resume", named(resumed));
@@ -115,6 +119,7 @@ pub fn settings_variable(
     assets: &Path,
     prompt: &str,
     session: Option<&Session>,
+    is_in_room: bool,
 ) -> Option<(&'static str, String)> {
     match setup.provider {
         Provider::Claude | Provider::Agy => None,
@@ -127,6 +132,13 @@ pub fn settings_variable(
                 // They run shell commands later, and no plugin is asked then.
                 "automations": false,
             });
+            if !is_in_room {
+                // The person does not see a question in its window, and a yes given there is
+                // not recorded as the answer about a merge. The agent asks on the task.
+                settings["permissions"] = json!([
+                    { "action": "question", "resource": "*", "effect": "deny" }
+                ]);
+            }
             let mut options = json!({});
             if let Some(model) = &setup.model {
                 let model = model.to_string();

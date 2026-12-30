@@ -367,6 +367,9 @@ fn an_agent_has_the_skills_of_the_engine_and_the_project_holds_no_copies() {
     project.is_started("peb-1");
     let folder = PathBuf::from(project.started_with("--plugin-dir").unwrap());
     assert!(folder.is_absolute());
+    // A question goes to the board, and not into a terminal that nobody looks at.
+    let denied = project.started_with("--disallowed-tools");
+    assert_eq!(denied.as_deref(), Some("AskUserQuestion"));
     assert!(folder.join(".claude-plugin/plugin.json").is_file());
     for shared in ["skills", ".agents/skills"] {
         assert!(folder.join(shared).join("cwk-task-ask/SKILL.md").is_file());
@@ -404,6 +407,9 @@ fn opencode_gets_its_model_and_the_hooks_with_the_start() {
     let content: Value = serde_json::from_str(content).unwrap();
     assert_eq!(content["model"], "router/qwen/small");
     assert_eq!(content["automations"], false);
+    let no_questions =
+        json!([{"action": "question", "resource": "*", "effect": "deny"}]);
+    assert_eq!(content["permissions"], no_questions);
     let plugin = &content["plugins"][0];
     let options =
         json!({"model": {"providerID": "router", "id": "qwen/small"}, "effort": "low"});
