@@ -50,7 +50,9 @@ Some things come straight to you: a question for you, a finished goal or single 
 
 The motor calls only if the problem is still there one round later, so whatever resolves itself bothers nobody.
 
-You are notified of each thing once, by a [desktop notification](../guides/notifications.md). It also stays on the board under *Waiting for you* until it is settled. If the motor itself fails two rounds in a row, it tells you that too.
+You are notified of each thing once, by a [desktop notification](../guides/notifications.md). It also stays on the board under *Waiting for you* until it is settled.
+
+You are notified of faults of the motor too, once they last two rounds: no round can be run, a part of each round fails, or an agent could not be ended and works on without its terminal. These are not on the board, but in the log.
 
 ## Log and settings
 

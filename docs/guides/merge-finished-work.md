@@ -31,7 +31,7 @@ Ask the architect to plan such a task, or do it by hand:
 
    ```sh
    cwk task new "Merge the lock" --role integrator --parent doo-0001 \
-       --needs doo-0003.review
+       --needs doo-0003.result
    cwk task new "Merge the door" --role integrator --branch feat/door
    ```
 

@@ -11,10 +11,10 @@ cwk room
 - `cwk room`: Open the room, or return to the same conversation.
 - `Ctrl+\`: Leave. The architect stays and keeps working.
 - `cwk room --fresh`: Start a new conversation. If the architect is busy, wait until it has finished, or stop it in its terminal first.
-- `cwk room --role ROLE`: Choose the role, if several can plan. Only when you open the room for the first time.
+- `cwk room --role ROLE`: Choose the role, if several can plan. You need it only when you open the room for the first time, or when its role can no longer plan.
 - `cwk room --id ID`: Watch the agent that is working on a task.
 
-A board has one room, and it keeps the role it was first opened with, for as long as that role exists. The room takes up no slot. It opens in your project folder, so the architect sees what you see. All other agents work [outside your project folder](branches-and-folders.md).
+A board has one room, and it keeps the role it was first opened with, for as long as that role exists and plans. After that, choose another one, and a new conversation begins. The room takes up no slot. It opens in your project folder, so the architect sees what you see. All other agents work [outside your project folder](branches-and-folders.md).
 
 ## What reaches the architect
 

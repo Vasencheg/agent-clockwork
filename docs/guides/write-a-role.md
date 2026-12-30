@@ -71,7 +71,7 @@ These names are reserved for the skills and documents of `cwk`. That is how it t
 
 A role is also not usable if it names no `flow`, or a `prompt` that does not exist. If one of your own documents has a name that begins with `cwk-`, no role is usable until you rename it.
 
-The motor makes the same check when it starts, for every role with unfinished tasks and for the role in the room. If one is not usable, the motor does not start and says which. The check is repeated before each agent starts, so if a role breaks while the motor is running, only its own tasks wait, and you are told why.
+The motor makes the same check when it starts, for every role with tasks that are not accepted yet and for the role in the room. If one is not usable, the motor does not start and says which. The check is repeated before each agent starts, so if a role breaks while the motor is running, only its own tasks wait, and you are told why.
 
 **Your own document** is a Markdown file in `.agent-clockwork/documents/`. Name it in the role without the `.md`, for example `"door-wiring"`. The agent is shown its first heading and its path.
 

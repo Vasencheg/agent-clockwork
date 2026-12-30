@@ -145,7 +145,7 @@ Agent Clockwork is an independent project. It is not affiliated with, or endorse
 
 It grew out of work on embedded devices, where several agents share one bench, somebody has to stand next to the board, and builds take a long time. That is why it queues for hardware, waits for people and checks finished work twice. It does not care which programming language you use.
 
-Version 0.1.0. It ticks, and the cogs still get filed.
+It ticks, and the cogs still get filed.
 
 - So far it has only been run on Linux.
 - One builder is included, the `developer`, which works in any language. Specialists for ESP32 and Yocto are in [a separate repository](https://github.com/Vasencheg/agent-clockwork-roles), and `cwk role install` adds them to your project. For anything else, `role-crafter` writes the role with you.
