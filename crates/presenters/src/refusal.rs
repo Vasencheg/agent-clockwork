@@ -5,6 +5,12 @@
 
 use cwk_domain::failure::{Failure, Remedy};
 
+/// Said to an agent after a line that is not one of its commands. The list of the
+/// commands does not say when each is used, and an agent that is sent there does not
+/// open the skill.
+pub const WHERE_COMMANDS_ARE: &str =
+    "Your commands are in the skills: open the one for what you want to do.";
+
 /// Return the refusal with the command to type.
 pub fn for_person(failure: &Failure) -> String {
     match &failure.remedy {

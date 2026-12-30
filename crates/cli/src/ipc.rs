@@ -20,7 +20,7 @@ use cwk_domain::failure::{Failure, Result, fail};
 use cwk_domain::names::{ProposalId, RoleName, TaskId, TopicName};
 use cwk_presenters::help::CommandHelp;
 use cwk_presenters::ipc::{self, BoardParts};
-use cwk_presenters::refusal;
+use cwk_presenters::refusal::{self, WHERE_COMMANDS_ARE};
 
 use crate::arguments::{self, Arguments};
 use crate::prompt_writer::PromptWriter;
@@ -28,11 +28,6 @@ use crate::typed::{self, Typed};
 use crate::{MISTYPED, READ_ONLY, acting, commands, help, version_line};
 
 const PROGRAM: &str = "cwk ipc";
-
-/// Said after a line that no agent can run. The list of the commands does not say when
-/// each is used, and an agent that is sent there does not open the skill.
-const WHERE_COMMANDS_ARE: &str =
-    "Your commands are in the skills: open the one for what you want to do.";
 
 /// Commands of every agent, in the order in which the help lists them.
 const OF_AGENTS: [&str; 16] = [

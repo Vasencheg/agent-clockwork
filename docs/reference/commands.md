@@ -129,4 +129,4 @@ in work:
 - doo-0001 developer, ready, branch feat/door: Open the door
 ```
 
-`cwk ipc` on its own lists the commands for the agent's role. A few of the planner's that only read, such as `cwk ipc board`, answer every role. Those left to a person, such as `cwk init` or `cwk motor start`, are refused there. You can use `cwk ipc` in your own scripts, but its format may change.
+`cwk ipc` on its own lists the commands for the agent's role. A few of the planner's that only read, such as `cwk ipc board`, answer every role. Those left to a person, such as `cwk init` or `cwk motor start`, are refused there. An agent that types a command without `ipc` gets the answer for a person, but what is refused then names its skills. You can use `cwk ipc` in your own scripts, but its format may change.

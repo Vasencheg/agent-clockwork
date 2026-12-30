@@ -353,6 +353,18 @@ fn an_agent_is_not_given_a_command_of_the_person() {
 }
 
 #[test]
+fn what_is_refused_in_the_terminal_of_an_agent_names_no_command_of_the_person() {
+    let project = project("motor-agent-terminal");
+    let line = ["task", "show", "--id", "peb-99"];
+    assert!(refusal(&project, &line).contains("`cwk board`"));
+    let mut command = project.command(env!("CARGO_BIN_EXE_cwk"));
+    let output = command.args(line).env("CWK_ROLE", "developer").output().unwrap();
+    let of_agent = String::from_utf8(output.stderr).unwrap();
+    assert!(of_agent.contains("Check the ID."), "{of_agent}");
+    assert!(!of_agent.contains("`cwk "), "{of_agent}");
+}
+
+#[test]
 fn a_task_whose_role_cannot_work_leaves_its_slot_to_the_next_one() {
     let project = project("motor-role-fault");
     let waiting = project.read(TASK);

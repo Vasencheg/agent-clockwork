@@ -91,3 +91,20 @@ fn an_agent_that_guesses_a_command_is_sent_to_the_skills() {
          skills: open the one for what you want to do."
     );
 }
+
+#[test]
+fn an_agent_that_types_a_command_of_the_person_is_sent_to_the_skills_too() {
+    let answer_to = |role: &str, line: &[&str]| {
+        let cwk = env!("CARGO_BIN_EXE_cwk");
+        let mut command = isolated(cwk, &env::temp_dir());
+        command.args(line).env("COLUMNS", "200").env("CWK_ROLE", role);
+        String::from_utf8(command.output().unwrap().stderr).unwrap()
+    };
+    let guessed = ["task", "checkpoint"];
+    let to_agent = answer_to("developer", &guessed);
+    assert!(to_agent.contains("Your commands are in the skills"), "{to_agent}");
+    assert!(!to_agent.contains("--help"), "{to_agent}");
+    let to_person = answer_to("", &guessed);
+    assert!(to_person.contains("--help"), "{to_person}");
+    assert!(!to_person.contains("skills"), "{to_person}");
+}
