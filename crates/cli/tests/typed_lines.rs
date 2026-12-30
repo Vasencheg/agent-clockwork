@@ -81,3 +81,13 @@ fn the_room_and_the_terminal_of_a_task_are_not_opened_together() {
     let answer = refusal(&["room", "--id", "peb-1", "--fresh"]);
     assert_eq!(answer, "✗ --id and --fresh cannot be given together.");
 }
+
+#[test]
+fn an_agent_that_guesses_a_command_is_sent_to_the_skills() {
+    let answer = refusal(&["ipc", "task", "create"]);
+    assert_eq!(
+        answer,
+        "refused: there is no command `cwk ipc task create`. Your commands are in the \
+         skills: open the one for what you want to do."
+    );
+}

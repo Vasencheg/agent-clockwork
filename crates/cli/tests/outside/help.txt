@@ -636,7 +636,7 @@ $ cwk task priority --id x --to hgih
   · cwk task priority --to TO [options]    all of it: cwk task priority --help
   [2]
 $ cwk ipc init
-  refused: `cwk init` is for a person. `cwk ipc` lists what you may run.
+  refused: `cwk init` is for a person. Your commands are in the skills: open the one for what you want to do.
   [1]
 $ cwk motor start --slots 0
   ✗ --slots has to be a whole number, at least 1, and not '0'.

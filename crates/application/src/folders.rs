@@ -23,7 +23,16 @@ pub struct Folders {
 impl Folders {
     /// Ask git which folders there are.
     pub fn find(project: Checkout) -> Result<Folders> {
-        let agent_folders = worktrees::folders_of(&project)?;
+        let mut agent_folders = worktrees::folders_of(&project)?;
+        for folder in &mut agent_folders {
+            // The branch may have been renamed in git.
+            if let Some(recorded) = &folder.branch
+                && !project.has_branch(recorded)?
+                && let Some(current) = folder.checkout.current_branch()
+            {
+                folder.branch = Some(current);
+            }
+        }
         Ok(Folders { project, agent_folders })
     }
 
@@ -35,19 +44,8 @@ impl Folders {
 
     /// Return the folders that are for one branch, each with that branch.
     fn of_branches(&self) -> Vec<(&AgentFolder, BranchName)> {
-        let mut folders = Vec::new();
-        for folder in &self.agent_folders {
-            if let Some(recorded) = &folder.branch {
-                // The branch may have been renamed in git.
-                let branch = if self.project.has_branch(recorded) {
-                    recorded.clone()
-                } else {
-                    folder.checkout.current_branch().unwrap_or(recorded.clone())
-                };
-                folders.push((folder, branch));
-            }
-        }
-        folders
+        let folders = self.agent_folders.iter();
+        folders.filter_map(|folder| Some((folder, folder.branch.clone()?))).collect()
     }
 
     /// Return the folder that is on the branch of `task`, so that the work can be seen.

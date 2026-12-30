@@ -198,27 +198,38 @@ impl Checkout {
         Ok(changes)
     }
 
-    /// Return whether there is a branch of that name.
-    pub fn has_branch(&self, branch: &BranchName) -> bool {
-        self.commit_of(branch).is_some()
+    /// Return whether there is a branch of that name. A fault of git is no answer.
+    pub fn has_branch(&self, branch: &BranchName) -> Result<bool> {
+        Ok(self.commit_of(branch)?.is_some())
     }
 
     /// Return the last commit of a branch, or `None` if there is no such branch.
-    pub fn commit_of(&self, branch: &BranchName) -> Option<String> {
-        let name = format!("refs/heads/{branch}^{{commit}}");
+    pub fn commit_of(&self, branch: &BranchName) -> Result<Option<String>> {
+        self.commit_at(&format!("refs/heads/{branch}"))
+    }
+
+    /// Return the commit that a name stands for, or `None` if there is none.
+    fn commit_at(&self, name: &str) -> Result<Option<String>> {
+        let name = format!("{name}^{{commit}}");
         let commit =
-            output(&self.folder, &["rev-parse", "--verify", "--quiet", &name]).ok()?;
-        Some(commit.trim().to_string())
+            answer(&self.folder, &["rev-parse", "--verify", "--quiet", &name])?;
+        Ok(commit.map(|commit| commit.trim().to_string()))
     }
 
     /// Return whether the commit is one of the branch.
-    pub fn has_commit(&self, branch: &BranchName, commit: &str) -> bool {
-        let name = format!("refs/heads/{branch}");
-        is_yes(&self.folder, &["merge-base", "--is-ancestor", commit, &name])
+    pub fn has_commit(&self, branch: &BranchName, commit: &str) -> Result<bool> {
+        // Git calls it a fault if one of the two is not there.
+        let (Some(commit), Some(last)) =
+            (self.commit_at(commit)?, self.commit_of(branch)?)
+        else {
+            return Ok(false);
+        };
+        let asked = ["merge-base", "--is-ancestor", &commit, &last];
+        Ok(answer(&self.folder, &asked)?.is_some())
     }
 
     /// Return whether `branch` has all commits of `other`.
-    pub fn contains(&self, branch: &BranchName, other: &BranchName) -> bool {
+    pub fn contains(&self, branch: &BranchName, other: &BranchName) -> Result<bool> {
         self.has_commit(branch, &format!("refs/heads/{other}"))
     }
 
@@ -232,7 +243,7 @@ impl Checkout {
     }
 
     /// Return what a branch that is gone is called now, if it was renamed in git.
-    pub fn new_name_of(&self, old: &BranchName) -> Option<BranchName> {
+    pub fn new_name_of(&self, old: &BranchName) -> Result<Option<BranchName>> {
         let renames = [
             "reflog",
             "show",
@@ -241,13 +252,13 @@ impl Checkout {
             "--format=%gD%x00%gs",
         ];
         let wanted = format!("Branch: renamed refs/heads/{old} to ");
-        let renames = output(&self.folder, &renames).ok()?;
-        renames.lines().find_map(|rename| {
+        let renames = output(&self.folder, &renames)?;
+        Ok(renames.lines().find_map(|rename| {
             let (entry, text) = rename.split_once('\0')?;
             let (branch, _) = entry.rsplit_once("@{")?;
             let branch = branch.strip_prefix("refs/heads/").unwrap_or(branch);
             text.starts_with(&wanted).then(|| BranchName::new(branch).ok())?
-        })
+        }))
     }
 
     /// Return what a path of this project is on a branch, or `None` where it has none.

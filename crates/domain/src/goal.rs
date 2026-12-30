@@ -46,18 +46,17 @@ impl Board {
         self.children(id).is_empty()
     }
 
-    /// Return whether a task directly beneath this one is not finished.
-    pub fn has_unfinished_children(&self, id: &TaskId) -> bool {
-        !self.unfinished_children(id).is_empty()
+    /// Return whether a task beneath this one, at any depth, is not finished.
+    pub fn has_unfinished_beneath(&self, id: &TaskId) -> bool {
+        !self.unfinished_beneath(id).is_empty()
     }
 
-    /// Return the tasks directly beneath this one that are not finished.
-    pub fn unfinished_children(&self, id: &TaskId) -> Vec<&TaskId> {
-        let children = self.children(id).into_iter();
-        children
-            .filter(|child| !child.stage.is_terminal())
-            .map(|child| &child.id)
-            .collect()
+    /// Return the tasks beneath this one, at any depth, that are not finished. One can
+    /// come back beneath a goal that was handed over.
+    pub fn unfinished_beneath(&self, id: &TaskId) -> Vec<&TaskId> {
+        let mut beneath = self.descendants(id);
+        beneath.retain(|task| !task.stage.is_terminal());
+        beneath.into_iter().map(|task| &task.id).collect()
     }
 
     /// Return the tasks above, the nearest first.

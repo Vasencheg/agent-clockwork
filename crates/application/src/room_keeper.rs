@@ -150,6 +150,7 @@ impl RoomKeeper<'_> {
         message: &str,
         because: &str,
     ) -> Result<()> {
+        room_operation::check_role(room, &roles::read(self.root)?)?;
         Library { root: self.root }.check_role_named(&room.role)?;
         let agent = room.id.to_string();
         orphaned_agents::end(self.root, host, &agent)?;

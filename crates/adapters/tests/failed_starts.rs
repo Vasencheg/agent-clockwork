@@ -19,7 +19,6 @@ fn every_remedy_comes_back_as_it_was_written() {
         Remedy::ListTasks,
         Remedy::ShowTask(task.clone()),
         Remedy::LiftTask(task.clone()),
-        Remedy::TellAgent(task.clone()),
         Remedy::OpenRoom,
         Remedy::ChooseRoomRole,
         Remedy::ReadAgain(task.clone()),

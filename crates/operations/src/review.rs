@@ -152,11 +152,23 @@ fn check_acceptable(task: &Task, situation: &Situation) -> Result<()> {
             task.role
         ));
     }
+    // The finished tasks beneath it are accepted with it.
+    let is_own = |member: &&Task| {
+        member.stage == Stage::Fixed
+            && matches!(actor, Actor::Agent(role) if *role == member.role)
+    };
+    if let Some(own) = board.descendants(id).into_iter().find(is_own) {
+        return fail(format!(
+            "{} beneath {id} is {}'s own work, and no one accepts their own work. \
+             Another planner or a person has to do it.",
+            own.id, own.role
+        ));
+    }
     if task.stage != Stage::Fixed {
         task.stage.check_move(Stage::Closed, "accepted", "")?;
         return fail(format!("{id} is already {}.", task.stage.as_text()));
     }
-    let unfinished = board.unfinished_children(id);
+    let unfinished = board.unfinished_beneath(id);
     if !unfinished.is_empty() {
         return fail(format!(
             "{id} has unfinished tasks beneath it again: {}. Accept it after they are \

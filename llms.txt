@@ -1,6 +1,6 @@
 # Agent Clockwork
 
-> Runs a crew of coding agents (`claude`, `agy`) on one project: it splits work into tasks, starts an agent for each, has the work reviewed, and calls the person when a decision is needed. The command is `cwk`. Linux, Rust, terminal only.
+> Runs a crew of coding agents (`claude`, `opencode`, `agy`) on one project: it splits work into tasks, starts an agent for each, has the work reviewed, and calls the person when a decision is needed. The command is `cwk`. Linux, Rust, terminal only.
 
 This file is for an agent that helps a person install, set up or understand it. Agents started by `cwk` do not need it: they have their own skills.
 

@@ -200,9 +200,12 @@ impl Task {
     }
 
     /// Return whether other tasks can build on what was delivered for this promise. A
-    /// check that failed stops them until a planner accepts it all the same.
+    /// check that failed stops them until a planner accepts it all the same. Work that
+    /// was given up delivers nothing, whatever it had delivered before.
     pub fn is_usable(&self, promise: &Contract) -> bool {
-        promise.is_met() && (!promise.failed() || self.stage == Stage::Closed)
+        self.stage.publishes()
+            && promise.is_met()
+            && (!promise.failed() || self.stage == Stage::Closed)
     }
 
     /// Return whether an agent has worked on it: one of its own, or that in the room.

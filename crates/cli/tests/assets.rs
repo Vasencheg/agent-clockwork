@@ -5,8 +5,9 @@
 
 mod project;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::process::Stdio;
 use std::{env, fs};
 
 use cwk_domain::failure::{Failure, Remedy};
@@ -233,7 +234,6 @@ fn refusals() -> Vec<Failure> {
         Remedy::ListTasks,
         Remedy::ShowTask(task.clone()),
         Remedy::LiftTask(task.clone()),
-        Remedy::TellAgent(task.clone()),
         Remedy::OpenRoom,
         Remedy::ChooseRoomRole,
         Remedy::ReadAgain(task.clone()),
@@ -333,4 +333,25 @@ fn a_refusal_gives_an_agent_a_skill_that_has_the_command() {
             }
         }
     }
+}
+
+#[test]
+fn the_plugin_for_opencode_asks_only_what_the_engine_answers() {
+    let project = Project::new("plugin");
+    let plugin =
+        fs::read_to_string(assets().join("plugins/opencode/index.js")).unwrap();
+    let mut moments = BTreeSet::new();
+    for captures in regex(r#"\bask\("([a-z-]+)""#).captures_iter(&plugin) {
+        let line = ["hook", &captures[1], "--agent", "opencode"];
+        let cwk = project
+            .command(env!("CARGO_BIN_EXE_cwk"))
+            .args(line)
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        assert!(cwk.status.success(), "{line:?}: {cwk:?}");
+        moments.insert(captures[1].to_string());
+    }
+    let expected = ["before-command", "started"].map(str::to_string);
+    assert_eq!(moments, BTreeSet::from(expected));
 }

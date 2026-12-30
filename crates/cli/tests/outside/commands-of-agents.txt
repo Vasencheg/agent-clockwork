@@ -60,3 +60,4 @@ $ ask() { echo "== $1"; printf '{"tool_name": "Bash", "tool_input": {"command": 
   == > door.c
   {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"doo-0001 is stopped: Wait. Commit the files you changed with `cwk-task-checkpoint` and name them, then end your turn. You are told when the task goes on."}}
 $ echo "not json" | cwk --as developer hook before-command --agent claude
+  {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"the command could not be read from the call of the hook, so it may not run. Tell the person that the agent program may have changed."}}

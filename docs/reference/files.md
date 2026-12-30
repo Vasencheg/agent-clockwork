@@ -56,13 +56,13 @@ In the file, the stage `abandoned` is written as `wont-fix`.
 
 ## In an agent's folder
 
-Before an agent starts, `cwk` writes its hooks into the folder where the agent will work. It does this for every program that supports hooks, not only for the one being started. Git ignores these files.
+Before an agent starts, `cwk` writes its hooks into the folder where the agent will work. It does this for every program that keeps its hooks in the project, not only for the one being started. Git ignores these files.
 
 | Program | Hooks |
 | :--- | :--- |
 | `claude` | `.claude/settings.local.json` |
+| `opencode` | none: it gets a plugin at its start |
 | `agy` | `.agents/hooks.json` |
-| `opencode` | none |
 
 The room's agent works in your project folder, so you will find them there too.
 
@@ -72,7 +72,7 @@ The skills of `cwk` are not copied into your project. Each agent program is told
 
 - `~/.config/agent-clockwork/settings.toml`: [Settings](settings.md) for all projects.
 - `~/.config/agent-clockwork/in-use/`: Which tasks hold the slots and resources that projects share.
-- `~/.local/share/agent-clockwork/<version>-<digest>/`: The roles, skills, prompts and documents that come with `cwk`. Do not edit them, because `cwk` overwrites them. Each build has its own folder. You can delete the folders of older builds once no agent is using them.
+- `~/.local/share/agent-clockwork/<version>-<digest>/`: The roles, skills, prompts and documents that come with `cwk`, and its plugin for `opencode`. Do not edit them, because `cwk` overwrites them. Each build has its own folder. You can delete the folders of older builds once no agent is using them.
 
 `XDG_CONFIG_HOME` and `XDG_DATA_HOME` change these locations as usual.
 

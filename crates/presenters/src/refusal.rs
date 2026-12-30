@@ -51,8 +51,7 @@ fn skill(remedy: &Remedy) -> &'static str {
         | Remedy::RecordBaseBranch
         | Remedy::SetUpBoard
         | Remedy::ChooseRoomRole
-        | Remedy::ShowMotor
-        | Remedy::TellAgent(_) => "Only the person can do that.",
+        | Remedy::ShowMotor => "Only the person can do that.",
     }
 }
 
@@ -61,9 +60,6 @@ pub fn command(remedy: &Remedy) -> String {
     match remedy {
         Remedy::LiftTask(task) | Remedy::WaitForLift(task) => {
             format!("To let it go on: `cwk task lift --id {task}`.")
-        }
-        Remedy::TellAgent(task) => {
-            format!("To tell it yourself: `cwk room --id {task}`.")
         }
         Remedy::SetUpBoard => "To set it up again: `cwk init`.".to_string(),
         Remedy::RecordBaseBranch => {

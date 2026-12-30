@@ -47,6 +47,8 @@ fn a_room_is_made_with_the_planner_in_it() {
             .read("door/.agent-clockwork/journal.jsonl")
             .contains("the person came in")
     );
+    // The person sits in front of it, so it may ask in its window.
+    assert_eq!(project.started_with("--disallowed-tools"), None);
 }
 
 #[test]
@@ -126,7 +128,12 @@ fn only_a_person_opens_it_and_only_a_planner_gets_it() {
     let taken = refusal(&project, &["--role", "lead"]);
     assert!(taken.contains("the room belongs to architect"), "{taken}");
 
-    // Its role is gone, so another one has to be named.
+    // Its role does not plan any more, or is gone, so another one has to be named.
+    let architect = format!("---\n{{{}}}\n---\n", r#""name": "architect""#);
+    project.write("door/.agent-clockwork/roles/architect.md", &architect);
+    let demoted = refusal(&project, &[]);
+    assert!(demoted.contains("architect, and that role does not plan"), "{demoted}");
+    fs::remove_file(project.door.join(".agent-clockwork/roles/architect.md")).unwrap();
     let (id, first) = (field(&project, "id"), field(&project, "name"));
     project.change(ROOM, "architect", "gone");
     let gone = refusal(&project, &[]);

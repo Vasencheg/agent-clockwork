@@ -137,7 +137,20 @@ fn is_agent_program(number: u32) -> bool {
     // A program that has ended meanwhile, or of another user, cannot be read.
     let name = fs::read_to_string(format!("{PROCESSES}/{number}/comm"));
     let name = name.unwrap_or_default();
-    Provider::ALL.into_iter().any(|provider| providers::binary(provider) == name.trim())
+    let mut names = Provider::ALL.into_iter().map(providers::binary);
+    names.any(|binary| binary == name.trim()) && !is_server(number, name.trim())
+}
+
+/// Return whether a program is the server of an agent program, and not an agent.
+/// `opencode` runs one beside each window, and it ends with the window.
+fn is_server(number: u32, name: &str) -> bool {
+    let line = fs::read(format!("{PROCESSES}/{number}/cmdline")).unwrap_or_default();
+    let mut words = line.split(|byte| *byte == 0);
+    // A script has its interpreter in front of its own name.
+    let is_program = |word: &&[u8]| {
+        word.rsplit(|byte| *byte == b'/').next() == Some(name.as_bytes())
+    };
+    words.find(is_program).and_then(|_| words.next()) == Some(b"serve")
 }
 
 /// Return the value of a variable that a program was started with.

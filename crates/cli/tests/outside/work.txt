@@ -19,6 +19,8 @@ $ cwk task start --id doo-0001
 $ cat ~/started
   agent: claude
     given: --dangerously-skip-permissions
+    given: --disallowed-tools
+    given: AskUserQuestion
     given: --plugin-dir
     given: /tmp/of-the-test/home/.local/share/agent-clockwork/<version>
     given: --session-id
@@ -482,7 +484,7 @@ $ cat .agent-clockwork/tasks/doo-0001.md
   — returned: It squeaks.
 $ cat .agent-clockwork/journal.jsonl
   {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "new", "to": "in-progress"}
-  {"at": "<time>+00:00", "what": "agent started", "task": "doo-0001", "role": "developer", "agent": "claude", "host": "process", "under.cwk-code-review": "297ea1ae0b07", "under.cwk-flow-implementer": "47c15e52c760", "under.cwk-knowledge-load": "46bc29523598", "under.cwk-knowledge-save": "f0ada88ad7ac", "under.cwk-my-role": "fff7e901306e", "under.cwk-resource-use": "70eb65678901", "under.cwk-task-analyze": "7be3318c1cb9", "under.cwk-task-ask": "494e5199acd3", "under.cwk-task-attach": "5e1d4e153fe9", "under.cwk-task-block": "82b19dbdcd41", "under.cwk-task-checkpoint": "6cf8ccfbf151", "under.cwk-task-handoff": "0d043d948297", "under.cwk-task-proposal": "7e47652b5b89"}
+  {"at": "<time>+00:00", "what": "agent started", "task": "doo-0001", "role": "developer", "agent": "claude", "host": "process", "under.cwk-code-review": "297ea1ae0b07", "under.cwk-flow-implementer": "47c15e52c760", "under.cwk-knowledge-load": "46bc29523598", "under.cwk-knowledge-save": "f0ada88ad7ac", "under.cwk-my-role": "fff7e901306e", "under.cwk-resource-use": "70eb65678901", "under.cwk-task-analyze": "7be3318c1cb9", "under.cwk-task-ask": "494e5199acd3", "under.cwk-task-attach": "5e1d4e153fe9", "under.cwk-task-block": "82b19dbdcd41", "under.cwk-task-checkpoint": "6cf8ccfbf151", "under.cwk-task-handoff": "cd90b12f1763", "under.cwk-task-proposal": "7e47652b5b89"}
   {"at": "<time>+00:00", "what": "step taken", "task": "doo-0001", "role": "developer", "commit": "1bbc8ce", "said": "Open it", "typed at": "doo-0001"}
   {"at": "<time>+00:00", "what": "step taken", "task": "doo-0001", "role": "developer", "commit": "8383ecb", "said": "One more", "typed at": "doo-0001"}
   {"at": "<time>+00:00", "what": "contract delivered", "task": "doo-0001", "contract": "code", "typed at": "doo-0001"}
@@ -492,7 +494,7 @@ $ cat .agent-clockwork/journal.jsonl
   {"at": "<time>+00:00", "what": "contract withdrawn", "task": "doo-0001", "contract": "volts", "because": "It squeaks."}
   {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "fixed", "to": "new"}
   {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "new", "to": "in-progress"}
-  {"at": "<time>+00:00", "what": "agent started", "task": "doo-0001", "role": "developer", "agent": "claude", "host": "process", "under.cwk-code-review": "297ea1ae0b07", "under.cwk-flow-implementer": "47c15e52c760", "under.cwk-knowledge-load": "46bc29523598", "under.cwk-knowledge-save": "f0ada88ad7ac", "under.cwk-my-role": "fff7e901306e", "under.cwk-resource-use": "70eb65678901", "under.cwk-task-analyze": "7be3318c1cb9", "under.cwk-task-ask": "494e5199acd3", "under.cwk-task-attach": "5e1d4e153fe9", "under.cwk-task-block": "82b19dbdcd41", "under.cwk-task-checkpoint": "6cf8ccfbf151", "under.cwk-task-handoff": "0d043d948297", "under.cwk-task-proposal": "7e47652b5b89"}
+  {"at": "<time>+00:00", "what": "agent started", "task": "doo-0001", "role": "developer", "agent": "claude", "host": "process", "under.cwk-code-review": "297ea1ae0b07", "under.cwk-flow-implementer": "47c15e52c760", "under.cwk-knowledge-load": "46bc29523598", "under.cwk-knowledge-save": "f0ada88ad7ac", "under.cwk-my-role": "fff7e901306e", "under.cwk-resource-use": "70eb65678901", "under.cwk-task-analyze": "7be3318c1cb9", "under.cwk-task-ask": "494e5199acd3", "under.cwk-task-attach": "5e1d4e153fe9", "under.cwk-task-block": "82b19dbdcd41", "under.cwk-task-checkpoint": "6cf8ccfbf151", "under.cwk-task-handoff": "cd90b12f1763", "under.cwk-task-proposal": "7e47652b5b89"}
   {"at": "<time>+00:00", "what": "contract delivered", "task": "doo-0001", "contract": "code"}
   {"at": "<time>+00:00", "what": "contract delivered", "task": "doo-0001", "contract": "volts"}
   {"at": "<time>+00:00", "what": "task moved", "task": "doo-0001", "from": "in-progress", "to": "fixed", "report": "No squeak."}

@@ -29,6 +29,11 @@ use crate::{MISTYPED, READ_ONLY, acting, commands, help, version_line};
 
 const PROGRAM: &str = "cwk ipc";
 
+/// Said after a line that no agent can run. The list of the commands does not say when
+/// each is used, and an agent that is sent there does not open the skill.
+const WHERE_COMMANDS_ARE: &str =
+    "Your commands are in the skills: open the one for what you want to do.";
+
 /// Commands of every agent, in the order in which the help lists them.
 const OF_AGENTS: [&str; 16] = [
     "task show",
@@ -85,7 +90,7 @@ pub fn run(line: Vec<String>) -> ExitCode {
             let usage = if command.commands.is_empty() {
                 format!("\nusage: {}", ipc::usage(&command))
             } else {
-                format!(" `{PROGRAM}` lists the commands.")
+                format!(" {WHERE_COMMANDS_ARE}")
             };
             print_error(&ipc::refusal(&format!("{because}{usage}")));
             return ExitCode::from(MISTYPED);
@@ -132,7 +137,7 @@ fn check_is_for_agents(command: &CommandHelp) -> Result<()> {
     if name.is_empty() || commands_under(name).next().is_some() {
         return Ok(());
     }
-    fail(format!("`cwk {name}` is for a person. `{PROGRAM}` lists what you may run."))
+    fail(format!("`cwk {name}` is for a person. {WHERE_COMMANDS_ARE}"))
 }
 
 /// Return the help of one command, as an agent types it.
@@ -179,9 +184,7 @@ fn help_of(cwk: &Command, command: &CommandHelp) -> Result<String> {
 /// Carry a command out. Return its answer, and whether all of it could be read.
 fn answer(command: &str, line: ArgMatches) -> Result<(String, bool)> {
     if commands_under(command).next().is_none() {
-        return fail(format!(
-            "`cwk {command}` is for a person. `{PROGRAM}` lists what you may run."
-        ));
+        return fail(format!("`cwk {command}` is for a person. {WHERE_COMMANDS_ARE}"));
     }
     let mut arguments = Arguments::new(line);
     arguments.read_piped_text()?;

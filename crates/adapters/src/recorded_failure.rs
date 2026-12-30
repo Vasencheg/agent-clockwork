@@ -51,7 +51,6 @@ fn remedies_about(subject: &str) -> Vec<Remedy> {
         remedies.extend([
             Remedy::ShowTask(task.clone()),
             Remedy::LiftTask(task.clone()),
-            Remedy::TellAgent(task.clone()),
             Remedy::ReadAgain(task.clone()),
             Remedy::NameBranch(task.clone()),
             Remedy::WaitForLift(task.clone()),
@@ -73,7 +72,6 @@ fn recorded_remedy(remedy: &Remedy) -> (&'static str, String) {
         Remedy::ListTasks => ("list-tasks", None),
         Remedy::ShowTask(task) => ("show-task", Some(task.to_string())),
         Remedy::LiftTask(task) => ("lift-task", Some(task.to_string())),
-        Remedy::TellAgent(task) => ("tell-agent", Some(task.to_string())),
         Remedy::OpenRoom => ("open-room", None),
         Remedy::ChooseRoomRole => ("choose-room-role", None),
         Remedy::ReadAgain(task) => ("read-again", Some(task.to_string())),

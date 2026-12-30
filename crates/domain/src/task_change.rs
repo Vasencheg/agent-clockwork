@@ -127,6 +127,13 @@ impl Task {
         merge: Option<MergeRequest>,
         reaches_person: bool,
     ) -> Result<TaskChange> {
+        if self.stage.is_terminal() {
+            return fail(format!(
+                "{} is {}, so no one would answer a question on it.",
+                self.id,
+                self.stage.as_text()
+            ));
+        }
         if self.pending_question().is_some() {
             return fail(format!(
                 "{} already has an open question. Wait for the answer before you ask \
@@ -137,7 +144,8 @@ impl Task {
         let event =
             Event::QuestionAsked { task: self.id.clone(), audience: audience.clone() };
         let question =
-            Question { text: text.to_string(), audience, merge, answer: None };
+            Question { text: text.to_string(), audience, merge, answer: None }
+                .checked()?;
         let task = Task {
             question: Some(question),
             questions_to_person: self.questions_to_person + u64::from(reaches_person),
@@ -175,7 +183,7 @@ impl Task {
             author: Some(author.clone()),
             is_agreed: agreed.unwrap_or(false),
         };
-        let question = Question { answer: Some(answer), ..question };
+        let question = Question { answer: Some(answer), ..question }.checked()?;
         let event =
             Event::QuestionAnswered { task: self.id.clone(), author: author.clone() };
         Ok(TaskChange::new(Task { question: Some(question), ..self.clone() }, event))

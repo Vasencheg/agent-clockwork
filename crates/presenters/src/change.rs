@@ -82,6 +82,10 @@ pub fn describe(event: &Event, words: fn(&Failure) -> String) -> String {
             let reason = Failure { because: because.clone(), remedy: remedy.clone() };
             format!("agent not told: {}", words(&reason))
         }
+        Event::FollowUpFailed { because, remedy } => {
+            let reason = Failure { because: because.clone(), remedy: remedy.clone() };
+            format!("saved, but not all that follows was done: {}", words(&reason))
+        }
         Event::FolderRemoved { folder } => format!("folder removed: {folder}"),
         Event::FolderNotRemoved { because, .. } => {
             format!("folder not removed: {because}")

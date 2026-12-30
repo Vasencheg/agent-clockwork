@@ -34,7 +34,10 @@ const NOT_KEPT: [&str; 7] = [
 pub fn create(root: &Path, prefix: Option<&TaskPrefix>) -> Result<()> {
     let project = project_around(root)?;
     let is_new = !settings_record::has_base(root)?;
-    let branch = project.current_branch().filter(|branch| project.has_branch(branch));
+    let branch = match project.current_branch() {
+        Some(branch) if project.has_branch(&branch)? => Some(branch),
+        _ => None,
+    };
     if is_new && branch.is_none() {
         return fail(format!(
             "{} is not on a branch of git with a commit, and work starts from there. In \

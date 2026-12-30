@@ -28,9 +28,9 @@ pub fn open(
     let Some(room) = room else {
         return Ok(Room { id: new, role: planner(asked, roles)?, conversation: None });
     };
-    let is_role_here = roles.contains_key(&room.role);
+    let role = check_role(&room, roles);
     match asked {
-        Some(_) if !is_role_here => {
+        Some(_) if role.is_err() => {
             Ok(Room { role: planner(asked, roles)?, conversation: None, ..room })
         }
         Some(asked) if *asked != room.role => {
@@ -38,16 +38,24 @@ pub fn open(
                 format!("the room belongs to {}, and a board has only one.", room.role);
             Err(Failure::new(because).with(Remedy::OpenRoom))
         }
-        _ if !is_role_here => {
-            let because = format!(
-                "the room belongs to {}, and that role is no longer on this board.",
-                room.role
-            );
-            Err(Failure::new(because).with(Remedy::ChooseRoomRole))
+        _ => {
+            role?;
+            let conversation = room.conversation.filter(|_| !is_fresh);
+            Ok(Room { conversation, ..room })
         }
-        _ if is_fresh => Ok(Room { conversation: None, ..room }),
-        _ => Ok(room),
     }
+}
+
+/// Refuse if the role of the room does not plan any more, or is gone.
+pub fn check_role(room: &Room, roles: &RoleMap) -> Result<()> {
+    if roles.get(&room.role).is_some_and(|role| role.plans) {
+        return Ok(());
+    }
+    let because = format!(
+        "the room belongs to {}, and that role does not plan on this board any more.",
+        room.role
+    );
+    Err(Failure::new(because).with(Remedy::ChooseRoomRole))
 }
 
 /// Return the role for a new room: the one that is asked for, or the only one that

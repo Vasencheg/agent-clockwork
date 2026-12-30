@@ -6,7 +6,7 @@
 
 - **Linux** on an `x86_64` or `aarch64` processor. macOS and Windows have not been tested.
 - **git.** Your project must be a git repository.
-- **An agent program**, installed and signed in. The default is `claude` ([Claude Code](https://code.claude.com/docs/en/setup)). `agy` ([Antigravity CLI](https://antigravity.google/docs/cli)) works too. [Agent programs](../reference/agent-programs.md) explains how they differ, and which others you can try.
+- **An agent program**, installed and signed in. The default is `claude` ([Claude Code](https://code.claude.com/docs/en/setup)). `opencode` ([OpenCode](https://opencode.ai/docs)) and `agy` ([Antigravity CLI](https://antigravity.google/docs/cli)) work too. OpenCode also has [free models](https://opencode.ai/docs/zen/). [Agent programs](../reference/agent-programs.md) explains how they differ.
 - **`hc`** from [herdr-core](https://herdr.dev/core/). It gives each agent a terminal that you can open.
 - **`notify-send`**, if you want desktop notifications. You can use [another program](../guides/notifications.md) instead.
 
@@ -17,7 +17,7 @@
 
 Agents work unattended, so nobody is there to approve each step. That is why `cwk` starts them with [permission prompts turned off](../reference/agent-programs.md#programs).
 
-`cwk` blocks `claude` and `agy` from git commands that their role does not allow, such as `git push`. This prevents mistakes, but it is not a sandbox. If there is anything on your machine that an agent must not reach, [run the agents in a container](../guides/agents-in-a-container.md).
+`cwk` blocks git commands that the role of an agent does not allow, such as `git push`. This prevents mistakes, but it is not a sandbox. If there is anything on your machine that an agent must not reach, [run the agents in a container](../guides/agents-in-a-container.md).
 
 ## Install
 

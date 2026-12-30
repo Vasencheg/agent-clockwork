@@ -159,7 +159,7 @@ impl Board {
     /// Return what has to be accepted before `task`, or `None` when nothing has. Work
     /// that is unfinished or out of date is sent back first, and waits for nothing.
     pub fn unaccepted_producers(&self, task: &Task) -> Option<UnacceptedProducers> {
-        if self.has_unfinished_children(&task.id)
+        if self.has_unfinished_beneath(&task.id)
             || self.is_out_of_date(task)
             || !self.outdated_beneath(&task.id).is_empty()
         {

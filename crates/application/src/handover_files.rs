@@ -67,19 +67,27 @@ fn branches_with_goal<'a>(
     if board.is_leaf(&task.id) || !is_elsewhere(checkout, task, board) {
         return Ok(Vec::new());
     }
-    let own = board.branch_of(task).filter(|branch| checkout.has_branch(branch));
+    let own = match board.branch_of(task) {
+        Some(branch) if checkout.has_branch(branch)? => Some(branch),
+        _ => None,
+    };
     let above = board.ancestors(&task.id);
     let mut branches: Vec<_> =
         above.into_iter().filter_map(|goal| board.branch_of(goal)).collect();
     branches.push(settings.base()?);
     // Goals that share a branch stand next to each other.
     branches.dedup();
-    branches.retain(|branch| {
-        Some(*branch) != own
-            && checkout.has_branch(branch)
-            && own.is_none_or(|own| checkout.contains(branch, own))
-    });
-    Ok(branches)
+    let mut with_goal = Vec::new();
+    for branch in branches {
+        let has_goal = match own {
+            Some(own) => branch != own && checkout.contains(branch, own)?,
+            None => checkout.has_branch(branch)?,
+        };
+        if has_goal {
+            with_goal.push(branch);
+        }
+    }
+    Ok(with_goal)
 }
 
 /// Return what the paths among the delivered values name. `kind_of` looks one up.

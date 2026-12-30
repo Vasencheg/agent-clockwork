@@ -1,10 +1,13 @@
 //! Who has to act on what, and with which command. A call has other words in a notice,
 //! on the board and for an agent, because each has other room for it.
 
+use std::path::Path;
+
 use cwk_domain::board::Board;
 use cwk_domain::call::{Call, CallReason, Recipient};
 use cwk_domain::failure::Failure;
 use cwk_domain::handoff::UnacceptedProducers;
+use cwk_domain::motor::MotorFault;
 use cwk_domain::names::RoleName;
 
 use crate::block::Block;
@@ -162,12 +165,29 @@ pub fn as_message(call: &Call) -> String {
     format!("{}\n  {}", as_sentence(call), next_step(call))
 }
 
-/// Return the notice that no round of the motor succeeds.
-pub fn as_motor_failure(failure: &Failure) -> String {
-    format!(
-        "the motor cannot run a round, so nothing starts: {}\nSee: cwk board",
-        first_line(&refusal::for_person(failure))
-    )
+/// Return the notice about a fault of the motor. `log` is where it writes, if that is
+/// not a terminal.
+pub fn as_motor_fault(
+    fault: MotorFault,
+    failure: &Failure,
+    log: Option<&Path>,
+) -> String {
+    let because = refusal::for_person(failure);
+    let because = first_line(&because);
+    let sentence = match fault {
+        MotorFault::NoRound => {
+            format!("the motor cannot run a round, so nothing starts: {because}")
+        }
+        MotorFault::FailedStep => {
+            format!("a part of each round of the motor fails: {because}")
+        }
+        MotorFault::AgentLeft => because.to_string(),
+    };
+    let place = match log {
+        Some(log) => log.display().to_string(),
+        None => "the terminal of the motor".to_string(),
+    };
+    format!("{sentence}\nSee: {place}")
 }
 
 /// Return what is so: with a task, or with a proposal that has none.
@@ -233,7 +253,8 @@ fn skill_for(reason: CallReason) -> &'static str {
              already, ask the person to rename it back"
         }
         CallReason::UnmergedBranch => {
-            "make a task of it for the role that merges, with `cwk-task-create`"
+            "make a task of it on that same branch, for the role that merges, with \
+             `cwk-task-create`"
         }
         CallReason::Stranded => {
             "change the plan: what it needs will never be delivered"

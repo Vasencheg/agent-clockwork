@@ -120,7 +120,10 @@ impl TaskStarter<'_> {
             None
         };
         let checker = BranchChecker { project: &folders.project, base };
-        let blocker = board.get(id).and_then(|task| checker.blocker_of(task, board));
+        let blocker = match board.get(id) {
+            Some(task) => checker.blocker_of(task, board)?,
+            None => None,
+        };
         let room = room_file::read(self.root)?;
         let change = running::start(
             id,

@@ -22,9 +22,9 @@ If a file contains an unknown setting, every command that needs that section ref
 
 The agent for every role.
 
-- `agent`: The program: `claude`, `agy`, or `opencode`, which is [experimental](agent-programs.md). Default: `"claude"`.
-- `model`: Its model. Not set by default, so the program chooses.
-- `effort`: `low`, `medium`, `high`, `xhigh` or `max`. Not set by default, and refused for `opencode`.
+- `agent`: The program: `claude`, `opencode` or `agy`. See [Agent programs](agent-programs.md). Default: `"claude"`.
+- `model`: Its model. Not set by default, so the program chooses. For `opencode` it is written as `provider/model`.
+- `effort`: `low`, `medium`, `high`, `xhigh` or `max`. Not set by default. Some models of `opencode` have none: leave it out for them.
 
 ### `[roles.<role>]`
 

@@ -95,7 +95,7 @@ The last question is about your main branch:
 
 ![Under "Waiting for you" the integrator of doo-0006 asks: All checks passed. Merge the lock into main?](../images/merge-question.svg)
 
-Your yes applies only to the exact commit you were asked about. Without it, `cwk` stops `claude` and `agy` from merging into the main branch. `cwk` pushes nothing, and none of the included roles may push: that is up to you.
+Your yes applies only to the exact commit you were asked about. Without it, `cwk` stops the agents from merging into the main branch. `cwk` pushes nothing, and none of the included roles may push: that is up to you.
 
 ## 6. Let it rest
 

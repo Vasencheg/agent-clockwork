@@ -20,6 +20,7 @@ No test starts a real agent. Small scripts stand in for `hc`, `claude` and the o
 | :--- | :--- |
 | `crates/domain/tests/`, `crates/operations/tests/` | The rules, without a file |
 | `crates/adapters/tests/` | Files, git, settings |
+| `crates/application/tests/` | When the person hears of a fault of the motor |
 | `crates/presenters/tests/` | How text is laid out |
 | `crates/cli/tests/` | The built program from outside, and the checks below |
 
@@ -72,5 +73,9 @@ These files are in `crates/cli/tests/`. Each fails when it finds one of the foll
 - a page that does not begin with the way back to the contents;
 - a command, file or link on the landing page that does not exist, and install commands there that differ from the README;
 - a paragraph broken by hand, output with a frame typed as text, or a command in a table.
+
+**`opencode_plugin.rs`**
+
+- the plugin for OpenCode lets a command run that `cwk` refuses or was not asked about, or judges it in the wrong folder. It runs the plugin, so these tests need [Node.js](https://nodejs.org/en).
 
 `plain_names.rs` reads the refused words from the domain language, and the modules from the map. A new module needs a line in the map.

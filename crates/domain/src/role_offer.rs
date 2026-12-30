@@ -22,6 +22,6 @@ pub struct RoleInstallation {
     pub taken: Vec<RoleOffer>,
     /// Roles that the board has already, exactly like this.
     pub unchanged: Vec<RoleName>,
-    /// What the taken roles name and was not found.
+    /// What the taken roles name and was not found, or what else the person should know.
     pub warnings: Vec<String>,
 }

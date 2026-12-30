@@ -13,6 +13,7 @@ use cwk_domain::contract::{
 use cwk_domain::failure::{Failure, Result};
 use cwk_domain::handoff::Handover;
 use cwk_domain::names::{BranchName, ContractName, RoleName};
+use cwk_domain::question::{Answer, Audience, Question};
 use cwk_domain::resource::ExternalUsage;
 use cwk_domain::stage::Stage;
 use cwk_domain::task::{Halt, HaltKind, Step, Task};
@@ -89,11 +90,13 @@ fn the_origin_of_a_value_is_not_guessed() {
     assert!(
         refusal_of(without_how).starts_with("it is not said how the values were made")
     );
-    let without_source = Handover { source: String::new(), ..given(&["n=1"]) };
-    assert!(
-        refusal_of(without_source)
-            .starts_with("it is not said where the values came from")
-    );
+    for source in ["", " \n"].map(str::to_string) {
+        let without_source = Handover { source, ..given(&["n=1"]) };
+        assert!(
+            refusal_of(without_source)
+                .starts_with("it is not said where the values came from")
+        );
+    }
     assert!(refusal_of(given(&["m=1"])).starts_with("peb-1 did not promise m."));
 }
 
@@ -159,6 +162,27 @@ fn work_that_is_not_under_way_is_not_handed_over() {
     assert!(refusal_of(stopped).because.starts_with("peb-1 is stopped: wait."));
     let new = task("peb-1", "dev", Stage::New);
     assert!(refusal_of(new).because.starts_with("peb-1 is new"));
+}
+
+#[test]
+fn work_with_an_open_question_is_not_handed_over() {
+    let mut task = work("peb-1", &[]);
+    let answer = Answer { text: "Left".to_string(), author: None, is_agreed: false };
+    let mut question = Question {
+        text: "Left or right?".to_string(),
+        audience: Audience::Person,
+        merge: None,
+        answer: None,
+    };
+    task.question = Some(question.clone());
+    let refusal = hand_off(vec![task.clone()], "peb-1", &given(&[])).unwrap_err();
+    assert!(refusal.because.contains("a question that is not answered"), "{refusal}");
+    let abandoned = Task { stage: Stage::Abandoned, ..task.clone() };
+    let refusal = hand_off(vec![abandoned], "peb-1", &given(&[])).unwrap_err();
+    assert!(!refusal.because.contains("answer"), "{refusal}");
+    question.answer = Some(answer);
+    task.question = Some(question);
+    assert!(hand_off(vec![task], "peb-1", &given(&[])).is_ok());
 }
 
 #[test]

@@ -25,7 +25,7 @@ struct TemporaryClone {
 impl TemporaryClone {
     fn of(address: &str) -> Result<TemporaryClone> {
         let address = board_history::resolve_remote(address)?;
-        let folder = env::temp_dir().join(format!("cwk-{}", random::session_name()?));
+        let folder = env::temp_dir().join(format!("cwk-{}", random::uuid()?));
         fs::create_dir(&folder).map_err(|error| file_failure(&folder, &error))?;
         let clone = TemporaryClone { folder };
         let words = ["clone", "--quiet", "--depth", "1", "--no-checkout", "--"];

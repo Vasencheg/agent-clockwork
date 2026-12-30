@@ -13,6 +13,7 @@ use std::thread;
 use std::time::Duration;
 
 use project::Project;
+use serde_json::{Value, json};
 
 const FIRST: &str = "door/.agent-clockwork/tasks/peb-1.md";
 
@@ -22,6 +23,83 @@ const GIT_WITHOUT_LIST: &str = r#"#!/bin/sh
 PATH=${PATH#*:}
 exec git "$@"
 "#;
+
+/// Git that has a fault of its own where it is asked about a branch.
+const GIT_WITHOUT_BRANCHES: &str = r#"#!/bin/sh
+case "$1 $2" in
+"rev-parse --verify"|"merge-base --is-ancestor") echo "the disk is broken" >&2; exit 128;;
+esac
+PATH=${PATH#*:}
+exec git "$@"
+"#;
+
+/// Git that cannot say whether a commit is in a branch.
+const GIT_WITHOUT_ANCESTORS: &str = r#"#!/bin/sh
+[ "$1 $2" = "merge-base --is-ancestor" ] && { echo "the disk is broken" >&2; exit 128; }
+PATH=${PATH#*:}
+exec git "$@"
+"#;
+
+#[test]
+fn work_that_git_cannot_find_does_not_count_as_merged() {
+    let project = Project::new("git-ancestors");
+    project.git(&["branch", "feat/one"]);
+    let head = fs::read_to_string(project.door.join(".git/refs/heads/main")).unwrap();
+    let head = head.trim();
+    let made = format!(
+        r#"
+  "steps": [{{"said": "x", "commit": "{head}"}}],
+  "provides": [{{"name": "code", "type": "file",
+    "delivered": {{"value": "a.c", "by": "code", "source": "x", "commit": "{head}"}}}}],"#
+    );
+    project.add_task("peb-3", "feat/one", &made);
+    project.change(
+        "door/.agent-clockwork/tasks/peb-3.md",
+        r#""stage": "new""#,
+        r#""stage": "fixed""#,
+    );
+    let needs = r#"
+  "requires": [{"task": "peb-3", "name": "code"}],"#;
+    project.add_task("peb-4", "feat/four", needs);
+    project.write("bin/git", GIT_WITHOUT_ANCESTORS);
+    let program = project.top.join("bin/git");
+    fs::set_permissions(program, fs::Permissions::from_mode(0o755)).unwrap();
+    let refusal = project.refusal("peb-4");
+    assert!(refusal.contains("the disk is broken"), "{refusal}");
+}
+
+#[test]
+fn a_fault_of_git_does_not_count_as_a_merged_branch() {
+    let project = Project::new("git-fault");
+    project.write("bin/git", GIT_WITHOUT_BRANCHES);
+    let program = project.top.join("bin/git");
+    fs::set_permissions(program, fs::Permissions::from_mode(0o755)).unwrap();
+    let refusal = project.refusal("peb-1");
+    assert!(refusal.contains("the disk is broken"), "{refusal}");
+    assert_eq!(project.read("started"), "");
+}
+
+#[test]
+fn no_agent_is_started_if_its_commands_would_not_be_checked() {
+    for (provider, file) in
+        [("claude", ".claude/settings.local.json"), ("agy", ".agents/hooks.json")]
+    {
+        let project = Project::new(&format!("hooks-{provider}"));
+        let settings = project.read("door/.agent-clockwork/settings.toml");
+        let settings = format!("{settings}[default]\nagent = \"{provider}\"\n");
+        project.write("door/.agent-clockwork/settings.toml", &settings);
+        project.is_started("peb-1");
+        project.change(FIRST, "in-progress", "new");
+        fs::remove_file(project.top.join("started")).unwrap();
+
+        let hooks = format!("door/.agent-clockwork/trees/door_cwk/{file}");
+        project.write(&hooks, "damaged");
+        let refusal = project.refusal("peb-1");
+        assert!(refusal.contains("hooks could not be written"), "{refusal}");
+        assert_eq!(project.read("started"), "");
+        assert_eq!(project.read(&hooks), "damaged");
+    }
+}
 
 #[test]
 fn a_started_task_has_an_agent_in_the_folder_of_agents() {
@@ -289,6 +367,9 @@ fn an_agent_has_the_skills_of_the_engine_and_the_project_holds_no_copies() {
     project.is_started("peb-1");
     let folder = PathBuf::from(project.started_with("--plugin-dir").unwrap());
     assert!(folder.is_absolute());
+    // A question goes to the board, and not into a terminal that nobody looks at.
+    let denied = project.started_with("--disallowed-tools");
+    assert_eq!(denied.as_deref(), Some("AskUserQuestion"));
     assert!(folder.join(".claude-plugin/plugin.json").is_file());
     for shared in ["skills", ".agents/skills"] {
         assert!(folder.join(shared).join("cwk-task-ask/SKILL.md").is_file());
@@ -299,6 +380,56 @@ fn an_agent_has_the_skills_of_the_engine_and_the_project_holds_no_copies() {
     assert_eq!(digest.len(), 8);
     let project = project.top.join("door/.agent-clockwork/trees/door_cwk");
     assert!(!project.join(".claude/skills").exists());
+}
+
+#[test]
+fn opencode_gets_its_model_and_the_hooks_with_the_start() {
+    let project = Project::new("start-opencode");
+    let settings = project.read("door/.agent-clockwork/settings.toml");
+    let setup = |lines: &str| {
+        let text = format!("{settings}[default]\nagent = \"opencode\"\n{lines}");
+        project.write("door/.agent-clockwork/settings.toml", &text);
+    };
+    for model in ["qwen", "a/b#high", "/b"] {
+        setup(&format!("model = \"{model}\"\n"));
+        let refusal = project.refusal("peb-1");
+        assert!(refusal.contains("`provider/model`"), "{model}: {refusal}");
+    }
+    setup("model = \"router/qwen/small\"\neffort = \"low\"\n");
+    project.is_started("peb-1");
+    let started = project.read("started");
+    assert!(started.contains("\n--standalone\n"), "{started}");
+    // It names the conversation itself, and the plugin reports the name.
+    assert_eq!(project.started_with("--session"), None);
+
+    let content = started.split("OPENCODE_CONFIG_CONTENT=").nth(1).unwrap();
+    let content = content.lines().next().unwrap();
+    let content: Value = serde_json::from_str(content).unwrap();
+    assert_eq!(content["model"], "router/qwen/small");
+    assert_eq!(content["automations"], false);
+    let no_questions =
+        json!([{"action": "question", "resource": "*", "effect": "deny"}]);
+    assert_eq!(content["permissions"], no_questions);
+    let plugin = &content["plugins"][0];
+    let options =
+        json!({"model": {"providerID": "router", "id": "qwen/small"}, "effort": "low"});
+    assert_eq!(plugin["options"], options);
+    let folder = PathBuf::from(plugin["package"].as_str().unwrap());
+    assert!(folder.join("index.js").is_file());
+    let skills = PathBuf::from(content["skills"][0].as_str().unwrap());
+    assert!(skills.join("cwk-task-ask/SKILL.md").is_file());
+    assert!(project.started_with("--prompt").is_some());
+
+    // The plugin sends the prompt of a conversation that goes on.
+    let session = "ses_one".to_string();
+    let conversation = r#""conversation": {"name": "ses_one", "with": "opencode"},"#;
+    let begun = format!("{conversation}\n  \"stage\": \"new\"");
+    project.change(FIRST, r#""stage": "in-progress""#, &begun);
+    project.is_started("peb-1");
+    assert_eq!(project.started_with("--session"), Some(session.clone()));
+    assert_eq!(project.started_with("--prompt"), None);
+    let started = project.read("started");
+    assert!(started.contains(&format!(r#""sessionID":"{session}""#)), "{started}");
 }
 
 #[test]

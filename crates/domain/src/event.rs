@@ -99,6 +99,11 @@ pub enum Event {
         because: String,
         remedy: Option<Remedy>,
     },
+    /// A change was saved, but something that follows from it was not done.
+    FollowUpFailed {
+        because: String,
+        remedy: Option<Remedy>,
+    },
     /// The folder of a branch went, because all work there is accepted.
     FolderRemoved {
         folder: String,

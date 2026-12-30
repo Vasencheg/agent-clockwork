@@ -26,6 +26,7 @@ run)
 kill) echo killed >> "$TOP/said"; echo '{}';;
 send)
     [ -f "$TOP/meanwhile" ] && sh "$TOP/meanwhile"
+    [ -f "$TOP/deaf" ] && { echo '{"error": {"message": "deaf"}}'; exit 1; }
     echo "$@" >> "$TOP/said"; echo '{}';;
 attach) echo "attached to $2";;
 esac

@@ -4,7 +4,7 @@
 //! fails.
 
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::os::unix::fs::OpenOptionsExt;
 use std::os::unix::process::ExitStatusExt;
 use std::path::PathBuf;
@@ -50,8 +50,13 @@ pub fn write(note: &str) -> Result<Option<Draft>> {
         let _ = fs::remove_file(&path);
         Failure::new(format!("the editor {} could not start: {error}.", command[0]))
     })?;
-    let Ok(content) = fs::read(&path) else {
-        return Ok(None);
+    let content = match fs::read(&path) {
+        Ok(content) => content,
+        // The person removed it, so there is no text.
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(error) => {
+            return fail(format!("{} cannot be read: {error}.", path.display()));
+        }
     };
     let content = String::from_utf8_lossy(&content);
     if content.trim() == below.trim() {

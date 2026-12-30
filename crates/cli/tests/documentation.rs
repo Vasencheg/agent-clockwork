@@ -15,14 +15,16 @@ use regex::Regex;
 use project::Project;
 
 /// Options of other programs that the pages tell of, and the one that every command has.
-const OTHER_OPTIONS: [&str; 7] = [
+const OTHER_OPTIONS: [&str; 9] = [
     "--help",
     "--dangerously-skip-permissions",
     "--auto",
+    "--disallowed-tools",
     "--plugin-dir",
     "--add-dir",
     "--force",
     "--no-verify",
+    "--standalone",
 ];
 
 fn repository() -> PathBuf {

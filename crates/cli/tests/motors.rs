@@ -5,6 +5,7 @@
 mod project;
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::process::{Command, Stdio};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
@@ -126,6 +127,55 @@ fn the_person_hears_of_a_question_although_a_step_of_the_round_fails() {
         // A step that fails again and again is told too.
         wait_for(&project, "notices", "in-use.json cannot be read");
     });
+}
+
+#[test]
+fn the_person_hears_what_a_planner_cannot_be_told() {
+    let project = project("motor-deaf");
+    let goal = "\n  \"agent-started\": true,";
+    project.add_task("peb-0", "feat/zero", goal);
+    let file = "door/.agent-clockwork/tasks/peb-0.md";
+    project.change(file, r#""stage": "new""#, r#""stage": "in-progress""#);
+    project.change(file, "reviewer", "architect");
+    project.add_task("peb-3", "feat/zero", "\n  \"parent\": \"peb-0\",");
+    printed(&project, &["task", "halt", "--id", "peb-3", "--reason", "Left or right"]);
+    project.set_terminal("peb-0", "idle");
+    project.write("deaf", "");
+    run_motor(&project, || {
+        wait_for(&project, "notices", "Left or right");
+        // Two rounds more, in which it could be told again.
+        sleep(Duration::from_millis(2300));
+    });
+    let notices = project.read("notices");
+    assert_eq!(notices.matches("Left or right").count(), 1, "{notices}");
+}
+
+#[test]
+fn one_round_says_which_folder_it_removed() {
+    let project = project("motor-cleared");
+    let own = "[isolation]\nuse = \"worktree\"\n[git]";
+    project.change("door/.agent-clockwork/settings.toml", "[git]", own);
+    project.is_started("peb-1");
+    project.change(TASK, "in-progress", "closed");
+    let second = "door/.agent-clockwork/tasks/peb-2.md";
+    project.change(second, r#""stage": "new""#, r#""stage": "closed""#);
+    let shown = printed(&project, &["motor", "once"]);
+    assert!(shown.contains("folder removed"), "{shown}");
+}
+
+#[test]
+fn what_was_saved_is_not_refused_because_of_what_follows() {
+    let project = project("saved");
+    project.is_started("peb-1");
+    project.write("door/.agent-clockwork/trees/door_cwk/a.c", "two\n");
+    project.set_terminal("peb-1", "idle");
+    fs::create_dir_all(project.door.join(".agent-clockwork/prompts")).unwrap();
+    project.write("door/.agent-clockwork/prompts/stopped.md", "${NOPE}\n");
+    let halt = ["task", "halt", "--id", "peb-1", "--reason", "Wait"];
+    let shown = printed(&project, &halt);
+    assert!(shown.contains("task halted"), "{shown}");
+    assert!(shown.contains("saved, but not all") && shown.contains("NOPE"), "{shown}");
+    assert!(project.read(TASK).contains("Wait"));
 }
 
 #[test]
@@ -330,4 +380,75 @@ fn a_task_whose_role_cannot_work_leaves_its_slot_to_the_next_one() {
     assert!(!project.read("started").contains("peb-3"));
     let next = printed(&project, &["motor", "next"]);
     assert!(next.contains("peb-3 does not start"), "{next}");
+}
+
+#[test]
+fn a_round_says_what_was_not_done_after_a_lost_agent() {
+    let project = project("motor-journal");
+    project.is_started("peb-1");
+    project.write("full", "");
+    let journal = project.door.join(".agent-clockwork/journal.jsonl");
+    fs::set_permissions(&journal, fs::Permissions::from_mode(0o444)).unwrap();
+    let output = project.run(&["motor", "once"]);
+    let printed = String::from_utf8([output.stdout, output.stderr].concat()).unwrap();
+    assert!(printed.contains("back to new"), "{printed}");
+    assert!(printed.contains("journal.jsonl"), "{printed}");
+}
+
+/// Git that has a fault where it is asked about the branch of the first task.
+const GIT_WITHOUT_FIRST_BRANCH: &str = r#"#!/bin/sh
+case "$*" in
+"rev-parse --verify"*feat/one*) echo "the disk is broken" >&2; exit 128;;
+esac
+PATH=${PATH#*:}
+exec git "$@"
+"#;
+
+#[test]
+fn a_damaged_branch_holds_only_its_own_task() {
+    let project = project("motor-branch");
+    project.write("bin/git", GIT_WITHOUT_FIRST_BRANCH);
+    let program = project.top.join("bin/git");
+    fs::set_permissions(program, fs::Permissions::from_mode(0o755)).unwrap();
+    let output = project.run(&["motor", "once"]);
+    let printed = String::from_utf8([output.stdout, output.stderr].concat()).unwrap();
+    assert!(project.read(TASK).contains(r#""stage": "new""#), "{printed}");
+    let second = project.read("door/.agent-clockwork/tasks/peb-2.md");
+    assert!(second.contains("in-progress"), "{printed}");
+    let board = project.run(&["board"]);
+    let shown = String::from_utf8(board.stdout).unwrap();
+    assert!(shown.contains("Waiting for you"), "{shown}");
+    assert!(shown.contains("the disk is broken"), "{shown}");
+}
+
+#[test]
+fn a_wrong_time_between_rounds_is_told_as_what_it_is() {
+    let project = project("motor-every");
+    run_motor(&project, || {
+        wait_for(&project, "started", "peb-1");
+        project.change("machine/settings.toml", "every = 1", "every = 0");
+        wait_for(&project, "notices", "a part of each round of the motor fails");
+    });
+    let notices = project.read("notices");
+    assert!(notices.contains("See: the terminal of the motor"), "{notices}");
+}
+
+#[test]
+fn the_room_gets_no_agent_in_a_role_that_does_not_plan_any_more() {
+    let project = project("motor-demoted");
+    printed(&project, &["room", "--role", "architect"]);
+    fs::remove_file(project.top.join("started")).unwrap();
+    fs::create_dir_all(project.door.join(".agent-clockwork/roles")).unwrap();
+    let fields = r#""name": "architect", "flow": "cwk-flow-implementer""#;
+    let role = format!("---\n{{{fields}}}\n---\nNo planner.\n");
+    project.write("door/.agent-clockwork/roles/architect.md", &role);
+    for name in ["peb-1", "peb-2"] {
+        let file = format!("door/.agent-clockwork/tasks/{name}.md");
+        project.change(&file, "reviewer", "architect");
+    }
+    run_motor(&project, || {
+        wait_for(&project, "notices", "waits to be planned");
+    });
+    let started = project.read("started");
+    assert!(!started.contains("CWK_ROOM=room-"), "{started}");
 }

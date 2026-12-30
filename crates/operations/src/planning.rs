@@ -167,7 +167,7 @@ pub fn abandon(id: &TaskId, reason: &str, situation: &Situation) -> Result<Chang
     if task.stage == Stage::Abandoned {
         return fail(format!("{id} was abandoned already."));
     }
-    let unfinished = situation.board.unfinished_children(id);
+    let unfinished = situation.board.unfinished_beneath(id);
     if !unfinished.is_empty() {
         return fail(format!(
             "{id} has unfinished tasks beneath it: {}. Finish or abandon each of them \

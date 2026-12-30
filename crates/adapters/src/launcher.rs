@@ -109,12 +109,10 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
     let assets = skills::publish()?;
     let failures = hooks::install(root, folder)?;
     let own = failures.iter().find(|(provider, _)| *provider == setup.provider);
-    if let Some((provider, because)) = own
-        && providers::names_own_sessions(*provider)
-    {
+    if let Some((provider, because)) = own {
         return fail(format!(
-            "{} was not started: its hook could not be written, and without the hook its \
-             conversation could not be resumed. {because}",
+            "{} was not started: its hooks could not be written, and without them its \
+             commands are not checked. {because}",
             provider.as_text()
         ));
     }
@@ -126,6 +124,7 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
         &assets,
         order.message,
         order.session,
+        order.is_in_room,
         has_terminal,
         trusted,
     );
@@ -144,7 +143,13 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
         (variables::BOARD, board.display().to_string()),
         (variables::MACHINE, machine.display().to_string()),
     ];
-    environment.extend(providers::skills_variable(setup.provider, &assets));
+    environment.extend(providers::settings_variable(
+        setup,
+        &assets,
+        order.message,
+        order.session,
+        order.is_in_room,
+    ));
     host.start(&Launch {
         command: [vec![program], words].concat(),
         agent,

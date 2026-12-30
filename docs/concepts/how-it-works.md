@@ -46,7 +46,7 @@ From here on we use the real names.
 `cwk` has no opinion about your code. It enforces the things that are easy to forget:
 
 - no task starts before the things it needs are there;
-- no work is handed over while something promised is missing or a change is uncommitted;
+- no work is handed over while something promised is missing, a change is uncommitted or a question has no answer;
 - no agent accepts its own work;
 - a review of an old version does not count for the new one.
 
