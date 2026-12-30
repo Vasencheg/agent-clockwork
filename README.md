@@ -41,7 +41,7 @@ There is nothing to host and nothing to sign up for. Agent Clockwork is a single
 
 **It asks and does not guess.** An agent that is missing an answer puts a question on the board: for the architect if it is about the plan, for you if only you can know. While its task waits, another can run. You answer everything in one go, with [`cwk answer`](docs/guides/answer-and-accept.md).
 
-**Your folder stays yours.** Agents work on their tasks in a separate git worktree, on the branch of each task. Nothing switches your branch while you work, and your uncommitted changes are in nobody's way. Your `.gitignore` is not touched, and the [board](docs/guides/board-in-git.md) has its own branch. Only the architect joins you in the project folder.
+**Your folder stays yours.** Agents work on their tasks in a separate git worktree, on a branch for each goal and never on your main branch. Nothing switches your branch while you work, and your uncommitted changes are in nobody's way. Your `.gitignore` is not touched, and the [board](docs/guides/board-in-git.md) has its own branch. Only the architect joins you in the project folder.
 
 ### How the work runs
 

@@ -468,3 +468,43 @@ fn a_link_leads_to_a_page_and_a_heading_that_exist() {
         assert!(linked.contains(&repository().join(name)), "{name} is in no list");
     }
 }
+
+#[test]
+fn the_landing_page_shows_commands_and_files_that_exist() {
+    let project = Project::new("docs-landing-page");
+    let commands = commands(&project);
+    let html = page("site/index.html");
+
+    let shown = regex("<code>cwk ([^<]+)</code>");
+    let shown: Vec<&str> = shown
+        .captures_iter(&html)
+        .map(|captures| captures.extract::<1>().1[0])
+        .collect();
+    assert!(shown.len() >= 4, "{shown:?}");
+    for name in shown {
+        assert!(commands.contains_key(name), "cwk {name}");
+    }
+
+    let install = regex(r#"(?s)<code id="line">(.*?)</code>"#);
+    let install = &install.captures(&html).unwrap()[1];
+    assert!(page("README.md").contains(&format!("```sh\n{install}\n```")), "{install}");
+
+    let target = regex(r#"(?:href|src)="([^"]+)"|url\(([^)]+)\)"#);
+    let in_repository =
+        regex("^https://github.com/Vasencheg/agent-clockwork/[a-z]+/main/");
+    let mut count = 0;
+    for captures in target.captures_iter(&html) {
+        let target = captures.get(1).or(captures.get(2)).unwrap().as_str();
+        let target = target.trim_matches(['"', '\'']);
+        if let Some(id) = target.strip_prefix('#') {
+            assert!(html.contains(&format!("id=\"{id}\"")), "{target}");
+        } else if let Some(start) = in_repository.find(target) {
+            let path = target[start.end()..].split('#').next().unwrap();
+            assert!(repository().join(path).exists(), "{target}");
+        } else if !target.starts_with("https://") {
+            assert!(repository().join("site").join(target).exists(), "{target}");
+        }
+        count += 1;
+    }
+    assert!(count > 10, "{count}");
+}

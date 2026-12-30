@@ -1,0 +1,32 @@
+# Publishes site/ as https://vasencheg.github.io/agent-clockwork/ whenever it changes on main.
+name: Page
+
+on:
+  push:
+    branches: [main]
+    paths: [site/**, docs/images/**, .github/workflows/page.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: page
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      # site/images is a link to docs/images. The action packs the files behind it.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: publish
+        uses: actions/deploy-pages@v5
