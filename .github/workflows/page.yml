@@ -1,10 +1,11 @@
-# Publishes site/ as https://vasencheg.github.io/agent-clockwork/ whenever it changes on main.
+# Publishes site/ as https://vasencheg.github.io/agent-clockwork/ whenever it changes on main,
+# and after each release, which starts it from release.yml.
 name: Page
 
 on:
   push:
     branches: [main]
-    paths: [site/**, docs/images/**, .github/workflows/page.yml]
+    paths: [site/**, docs/images/**, .github/workflows/page.yml, .github/name-version.sh]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +24,12 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      # The version that can be downloaded, which may be behind the one in Cargo.toml.
+      # Without it the page says "Latest release", and is published all the same.
+      - continue-on-error: true
+        run: .github/name-version.sh site/index.html "$(gh release view --json tagName --jq .tagName)"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v6
       # site/images is a link to docs/images. The action packs the files behind it.
       - uses: actions/upload-pages-artifact@v5
