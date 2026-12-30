@@ -17,7 +17,7 @@ The container needs:
 
 `hc` outside the container must be able to reach the server inside it.
 
-If `~` is a different folder in the container, both folders must still be available there under their outside paths, because agents are given absolute paths. Set `CWK_MACHINE` to the absolute path of the first folder, which must exist. Agents inherit this variable from the command that starts them.
+If `~` is a different folder in the container, both folders must still be available there under their outside paths, because agents are given absolute paths. Set `CWK_MACHINE` to the absolute path of the first folder, which must exist. Agents inherit this variable from the command that starts them. It moves the settings only: `cwk` typed inside the container then keeps a copy of the engine's files of its own there, which does no harm.
 
 ## Check it
 

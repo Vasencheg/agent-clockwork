@@ -29,7 +29,7 @@ stateDiagram-v2
 | `closed` | Accepted. It is never reopened |
 | `abandoned` | Given up, with a reason. Possible from any stage except `closed` |
 
-A goal never returns to `new`. When it is sent back, answered or resumed, it is `in-progress`, because no agent has to be started for it.
+A goal never returns to `new`, because no agent has to be started for it. When it is sent back, it is `in-progress`. When it is answered or resumed, its stage stays as it was.
 
 ## What else the board shows
 
@@ -47,9 +47,9 @@ A goal never returns to `new`. When it is sent back, answered or resumed, it is 
 | unpromised | It needs something that no task promises | You or a planner |
 | out of date | It was built on something that has changed | You or a planner, by sending it back |
 | agent needs you | Its agent is waiting at a dialog | You |
-| agent idle | Its agent stopped without handing over | You |
+| agent idle | Its agent stopped without handing over, or has not begun | You |
 | agent failed | Its agent stopped on an error | You |
-| no agent | Its agent is gone or cannot be reached | The motor, if it is gone |
+| no agent | Its agent is gone | The motor |
 
 [When work stands still](../guides/when-work-stands-still.md) says what to do about each of these.
 

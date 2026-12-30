@@ -218,7 +218,7 @@ Nothing here is stored. Multi-task rules are methods on `Board` or summary types
 
 **The board**
 
-- `store.rs` reads and writes the tasks, proposals and resources, through `task_file.rs`, `proposal_file.rs` and `resource_file.rs`. All three use `fenced.rs`, a JSON header with Markdown below it.
+- `store.rs` reads and writes the tasks, proposals and resources, through `task_file.rs`, `proposal_file.rs` and `resource_file.rs`. The first two are a JSON header with Markdown below it, from `fenced.rs`. A resource is JSON only.
 - `journal.rs`: `journal.jsonl`, which only grows, and `untold_news`.
 - `room_file.rs`: `room.json`. The conversation with an agent is written by `conversation_fields.rs`, here and in `task_file.rs`.
 - `reserved_resources.rs`: what a person holds on a board.

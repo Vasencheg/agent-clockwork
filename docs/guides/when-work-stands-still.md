@@ -13,6 +13,7 @@ The clock has stopped ticking. Before you shake it, look. Go through these in or
 
 - **`no motor is running`**: Start it with `cwk motor start`.
 - **`asked you`**: Answer with `cwk answer`.
+- **`asked architect`**: Nothing to do. If the architect does not answer, the question comes to you.
 - **`stopped`**: Fix the cause, then `cwk task lift --id ID`.
 - **`waits for doo-0002.driver`**: Nothing to do. That task has not delivered yet.
 - **`waits for feat/lock in main`**: [Merge that branch](merge-finished-work.md).
@@ -22,11 +23,13 @@ The clock has stopped ticking. Before you shake it, look. Go through these in or
 - **`stranded, nothing will deliver …`**: What it needs was abandoned. If no agent has started it, remove the need with `cwk task edit --id ID --without ID.NAME`. Otherwise abandon it and create a new task.
 - **`unpromised, no task promises …`**: Do the same. No task promises what this one needs.
 - **`did not pass`**: A review or a check found faults. Read the report with `cwk task show --id ID` and send the work back, unless a planner takes care of it.
+- **`out of date`**: It was built on something that has changed since. Send it back, so that it is redone. See [Answer and accept](answer-and-accept.md).
 - **`doo-0003 does not start: …`**: Its role is not usable, and the message says why. Correct the role file, or [install the missing role](install-roles.md).
-- **`the motor was not started: …`**: A role with unfinished tasks, or the role in the room, is not usable. The message names the role and the problem.
+- **`the motor was not started: …`**: A role with tasks that are not accepted yet, or the role in the room, is not usable. The message names the role and the problem.
 - **`agent needs you`**: It is waiting at a dialog. Open its terminal: `cwk room --id ID`.
-- **`agent idle`, `agent failed`**: It stopped without handing over, or hit an error. Open its terminal and look.
-- **`no agent`**: Its agent is gone or cannot be reached. If it is gone, the motor starts another one.
+- **`agent idle`, `agent failed`**: It stopped without handing over, or hit an error. If it has not finished one turn yet, *Waiting for you* says that. Open its terminal and look.
+- **`no agent`**: Its agent is gone. The motor starts another one.
+- **`has an agent whose state cannot be read`**: The reason follows. Correct it on the machine or in the container where the agents run.
 - **uncommitted changes**: They are in the agents' folder. Commit them there, or discard them.
 
 ## A setting is wrong

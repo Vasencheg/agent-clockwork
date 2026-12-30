@@ -120,7 +120,7 @@ Each of these is saved as a whole. What is inside changes together or not at all
 | `Proposal` | its ID | The suggestion, who made it and on which task, and what became of it |
 | `Resource` | its ID | How many there are, and how to reach it. Not who holds it |
 | `Room` | its ID | Its role, and its last conversation |
-| `Role` | its name | Read from a file, never written by the engine. A `RoleSource` says whose it is: the board's or the engine's. That of the board counts where both have the name. A `RoleCheck` says what is wrong with the file |
+| `Role` | its name | Read from a file. The engine copies such a file when a role is installed, and never changes one. A `RoleSource` says whose it is: the board's or the engine's. That of the board counts where both have the name. A `RoleCheck` says what is wrong with the file |
 
 A `Change` says which tasks, proposals and resources are new, and the `Store` in the adapters saves them together. The room has a file of its own.
 

@@ -2,7 +2,7 @@
 
 # Get notifications
 
-A clock that has to be watched misses the point. While a motor is running, you are notified when something is waiting for you: a question, finished work, a stopped task, a proposal, a failed start, or an agent that is stuck. You are notified once about each. By default, notifications are shown with `notify-send` and stay until you close them.
+A clock that has to be watched misses the point. While a motor is running, you are notified when something is waiting for you: a question, finished work, a stopped task, a proposal, a failed start, or an agent that is stuck. You are also told about faults of the motor itself. You are notified once about each. By default, notifications are shown with `notify-send` and stay until you close them.
 
 ## Use another program
 
@@ -24,7 +24,7 @@ Test your command in a terminal first, with any text.
 command = []
 ```
 
-The board still lists everything under *Waiting for you*.
+The board still lists what waits for you, under *Waiting for you*. Faults of the motor itself are then only in its log.
 
 ## If no notifications arrive
 

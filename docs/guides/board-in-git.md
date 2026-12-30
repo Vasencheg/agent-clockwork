@@ -12,6 +12,8 @@ Anything specific to one machine is left out: the settings, the room, the motor 
 
 ## Restore a deleted board
 
+Switch to your main branch first: work starts from the branch you are on when you do this.
+
 ```sh
 cwk init
 ```
@@ -47,4 +49,4 @@ To avoid this, name the branches you push: `git push origin main`. If your proje
 
 ## After moving or copying a project
 
-The board reports that its latest changes are not in git. Run `cwk init` once in the new location.
+Run `cwk init` once in the new location. Until then, changes of the board do not reach git. The board says so, but only after its first change there.

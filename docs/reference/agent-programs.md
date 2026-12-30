@@ -61,6 +61,7 @@ To use it, [install Antigravity CLI](https://antigravity.google/docs/cli) and si
 
 - `--dangerously-skip-permissions` turns off its permission prompts.
 - `--add-dir` gives it the skills of `cwk`.
+- `--settings` tells it to trust the agents' folder, if you have set [`trust`](settings.md) and trust the project there.
 
 ### Accounts, costs and your code
 

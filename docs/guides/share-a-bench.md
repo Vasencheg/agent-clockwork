@@ -39,6 +39,8 @@ This is refused if none is free. You take one of them. If there is only one, no 
 
 ## Limit the number of tasks on the machine
 
+This also belongs in the settings of the machine:
+
 ```toml
 [machine]
 slots = 3

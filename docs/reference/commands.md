@@ -12,7 +12,7 @@ cwk --version
 
 ## Set up
 
-- `cwk init`: Create a board in this folder. You can safely run it again, because it keeps your tasks: to restore a [deleted board](../guides/board-in-git.md), or after moving the project. `--prefix` sets how task names begin, and `--remote` where the board can be pushed. You can change both later in the same way. `--prefix` sets how task names begin, and `--remote` where the board can be pushed.
+- `cwk init`: Create a board in this folder. You can safely run it again, because it keeps your tasks: to restore a [deleted board](../guides/board-in-git.md), or after moving the project. Do it on your main branch: where there are no settings yet, work will start from the branch you are on. `--prefix` sets how task names begin, and `--remote` where the board can be pushed. You can change both later in the same way.
 - `cwk settings show`: Show the settings in effect, and which file each one comes from.
 - `cwk settings example`: Print every setting with its default.
 - `cwk agent list`: Show which agent program each role uses, and which programs are missing.
@@ -99,7 +99,7 @@ cwk --version
 
 **Which task.** You can leave out `--id` if `CWK_TASK_ID` is set, as it is in an agent's terminal.
 
-**Who is acting.** You count as a person, unless `CWK_ROLE` marks the terminal as an agent's. Use `--as ROLE` to act in a role. Commands that do the same for every role, and those meant only for a person, refuse `--as`. Knowledge does depend on the role: each role sees its own. You and roles that plan can see the knowledge of every role, with `--role`.
+**Who is acting.** You count as a person, unless `CWK_ROLE` marks the terminal as an agent's. Use `--as ROLE` to act in a role. Commands that do the same for every role, and those that only a person may run, refuse `--as`. Knowledge does depend on the role: each role sees its own. You and roles that plan can see the knowledge of every role, with `--role`.
 
 **Long texts.** Write `-` instead of a text to read it from a pipe. Only one option per command can do this:
 
@@ -129,4 +129,4 @@ in work:
 - doo-0001 developer, ready, branch feat/door: Open the door
 ```
 
-`cwk ipc` on its own lists the commands that the agent's role may use. Commands meant for a person, such as `cwk init` or `cwk motor start`, are refused. You can use `cwk ipc` in your own scripts, but its format may change.
+`cwk ipc` on its own lists the commands for the agent's role. A few of the planner's that only read, such as `cwk ipc board`, answer every role. Those left to a person, such as `cwk init` or `cwk motor start`, are refused there. You can use `cwk ipc` in your own scripts, but its format may change.
