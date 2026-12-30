@@ -335,7 +335,9 @@ fn a_paragraph_is_one_line() {
     let has_no_end = regex(r"^\s*(?:\||#|<|---|$)|^> ?(?:\[!.*)?$");
     for name in [
         pages_in("docs"),
-        vec!["README.md".into(), "AGENTS.md".into(), "llms.txt".into()],
+        ["README.md", "CONTRIBUTING.md", "AGENTS.md", "llms.txt"]
+            .map(String::from)
+            .to_vec(),
     ]
     .concat()
     {
@@ -434,7 +436,9 @@ fn a_link_leads_to_a_page_and_a_heading_that_exist() {
     let mut linked = BTreeSet::new();
     for name in [
         pages_in("docs"),
-        vec!["README.md".into(), "AGENTS.md".into(), "llms.txt".into()],
+        ["README.md", "CONTRIBUTING.md", "AGENTS.md", "llms.txt"]
+            .map(String::from)
+            .to_vec(),
     ]
     .concat()
     {

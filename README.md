@@ -168,4 +168,5 @@ For a list of all pages, see the [**documentation**](docs/README.md).
 | find out why it has stopped | [When work stands still](docs/guides/when-work-stands-still.md) |
 | look up a command or a setting | [Reference](docs/README.md#reference) |
 | take the back off | [Overview of the code](docs/architecture/overview.md) |
+| report a problem or an idea | [Contributing](CONTRIBUTING.md) |
 | let an agent read about it | [`llms.txt`](llms.txt) |
