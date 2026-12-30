@@ -19,7 +19,7 @@ effort = "high"
 agent = "claude"
 ```
 
-- `agent` is `claude`, `agy` or `opencode`. For how they differ, see [Agent programs](../reference/agent-programs.md).
+- `agent` is `claude`, `opencode` or `agy`. For how they differ, see [Agent programs](../reference/agent-programs.md).
 - `model` is passed on exactly as written. `cwk` does not check that it exists. Without it, each program uses its own default. For `opencode` it has the form `provider/model`.
 - `effort` is `low`, `medium`, `high`, `xhigh` or `max`. Some models of `opencode` have none. Leave it out for them, or the agent stops with "Variant unavailable".
 - Each setting that a role leaves out is taken from `[default]`. So if `[default]` has a `model` and a role uses a different `agent`, give that role its own `model`: one vendor's model names mean nothing to another.
@@ -31,3 +31,17 @@ cwk agent list
 ```
 
 A change takes effect the next time an agent starts. A conversation cannot move to a different program, so the new agent starts from what is on the board.
+
+## Start without a subscription
+
+OpenCode offers some models for free, for a limited time and up to a daily limit. [Install it](https://opencode.ai/docs), run `opencode models` to see which it has now, and name one in `.agent-clockwork/settings.toml`:
+
+```toml
+[default]
+agent = "opencode"
+model = "opencode/nemotron-3.5-super-vl-free"
+```
+
+- When the limit of the day is reached, the agent stops and `cwk` calls you. Name another model, or go on the next day.
+- Free is often paid for with data. Some of these models keep what you send and learn from it, and some are for trials only. Read [what each one does](https://opencode.ai/docs/zen/) before you give it code that is not public.
+- Try it with a small goal first. A free model may do well on a single task and still be a poor architect.

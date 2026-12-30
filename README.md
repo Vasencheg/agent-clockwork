@@ -4,7 +4,7 @@
 
 One coding agent is a helper. Five of them are five terminals, and you are the one who keeps them all turning.
 
-Agent Clockwork turns the coding agents you already have into a crew, in your terminal and on your own accounts. It works with `claude`, `agy` and `opencode` today, and others will follow. You sit down with an architect and say what you want and how you will know it works. The architect splits it up and hands out the tasks. One agent builds, another checks, and whatever is not good enough goes back. You go and have a coffee. The clock strikes when it needs you.
+Agent Clockwork turns the coding agents you already have into a crew, in your terminal and on your own accounts. It works with `claude`, `opencode` and `agy` today, and others will follow. You sit down with an architect and say what you want and how you will know it works. The architect splits it up and hands out the tasks. One agent builds, another checks, and whatever is not good enough goes back. You go and have a coffee. The clock strikes when it needs you.
 
 ![A goal on the board: agents build it one after the other, a review sends work back, a tester asks the person, and the person agrees to the merge](docs/images/one-goal.svg)
 
@@ -75,7 +75,7 @@ There is nothing to host and nothing to sign up for. Agent Clockwork is a single
 
 ### Who does it
 
-**Clever ones think, cheap ones do.** Give the architect your strongest model, and let a cheaper one turn the screws. `claude`, `agy` and `opencode` can work on the [same goal](docs/guides/choose-agents.md) and pass results to each other through the board.
+**Clever ones think, cheap ones do.** Give the architect your strongest model, and let a cheaper one turn the screws. `claude`, `opencode` and `agy` can work on the [same goal](docs/guides/choose-agents.md) and pass results to each other through the board.
 
 **No role for your stack? Create one.** Every agent works in a role, and `role-crafter` writes new ones together with you. It is the crew's headhunter, except that you are the one being interviewed: what is the work, and what must this role never touch? You read [the role](docs/guides/write-a-role.md) before anybody works in it. The included roles are yours to [change](docs/concepts/roles.md) too, and your project's `AGENTS.md` applies to the whole crew.
 
@@ -129,8 +129,8 @@ If you do not like it, [take it out again](docs/guides/remove.md#remove-it-from-
 | Program | Developer | Support |
 | :--- | :--- | :--- |
 | [Claude Code](https://code.claude.com/docs/en/setup), `claude` | Anthropic | Full. This is the default |
+| [OpenCode](https://opencode.ai/docs), `opencode` | Open source | Full, from version 2.7. Also has [free models](docs/guides/choose-agents.md#start-without-a-subscription) |
 | [Antigravity CLI](https://antigravity.google/docs/cli), `agy` | Google | Full |
-| [OpenCode](https://opencode.ai/docs), `opencode` | Open source | Full, from version 2.7 |
 
 For what each of them supports and needs, see [Agent programs](docs/reference/agent-programs.md).
 

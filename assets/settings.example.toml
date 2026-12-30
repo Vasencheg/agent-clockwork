@@ -9,7 +9,7 @@
 
 # The agent for every role without a section of its own.
 [default]
-agent = "claude"            # claude, agy, opencode
+agent = "claude"            # claude, opencode, agy
 #model = "haiku"            # as the agent calls it; without it the agent chooses
 #effort = "low"             # low, medium, high, xhigh, max; not every model takes it
 

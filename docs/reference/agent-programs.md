@@ -6,7 +6,7 @@
 
 `cwk` works with three agent programs. All three do the same with it.
 
-| What works | `claude` | `agy` | `opencode` |
+| What works | `claude` | `opencode` | `agy` |
 | :--- | :---: | :---: | :---: |
 | Gets the skills of `cwk` | ✓ | ✓ | ✓ |
 | Continues its earlier conversation | ✓ | ✓ | ✓ |
@@ -29,6 +29,25 @@ To use it, [install Claude Code](https://code.claude.com/docs/en/setup) and sign
 - `--dangerously-skip-permissions` turns off its permission prompts, because nobody is there to answer them.
 - `--plugin-dir` gives it the skills of `cwk`. They arrive as a plugin, so in Claude Code their names begin with `cwk:`, as in `cwk:cwk-task-ask`.
 
+### OpenCode (open source)
+
+Its command is `opencode`.
+
+To use it, [install OpenCode](https://opencode.ai/docs) version 2.7 or later and connect it to a model provider, or use one of its [free models](../guides/choose-agents.md#start-without-a-subscription). It is published under the [MIT licence](https://github.com/anomalyco/opencode/blob/dev/LICENSE).
+
+`cwk` starts it like this:
+
+- `--auto` turns off its permission prompts.
+- `--standalone` gives it a server of its own. The one that OpenCode shares between windows would not know which task the agent is on.
+- `OPENCODE_CONFIG_CONTENT` gives it the skills of `cwk`, a plugin that asks `cwk` before each shell command, and the model. They are added to your settings files of OpenCode. A value that you have given this variable yourself is replaced.
+
+What is different from the others:
+
+- Write its `model` as `provider/model`, as in `openrouter/qwen/qwen4-35b-a3b`. `opencode models` lists them. Without a `model`, it is the one in your settings of OpenCode, or one that OpenCode chooses. See which one that is before you leave it out.
+- `effort` is a variant of a model there, and some models have none. Leave `effort` out for those.
+- An agent cannot use the automations of OpenCode. They run shell commands later, without a check.
+- Nothing is written into your project for it. An OpenCode that you start yourself, or that an agent starts, is not checked.
+
 ### Antigravity CLI (Google)
 
 Its command is `agy`.
@@ -39,25 +58,6 @@ To use it, [install Antigravity CLI](https://antigravity.google/docs/cli) and si
 
 - `--dangerously-skip-permissions` turns off its permission prompts.
 - `--add-dir` gives it the skills of `cwk`.
-
-### OpenCode (open source)
-
-Its command is `opencode`.
-
-To use it, [install OpenCode](https://opencode.ai/docs) version 2.7 or later and connect it to a model provider. It is published under the [MIT licence](https://github.com/anomalyco/opencode/blob/dev/LICENSE).
-
-`cwk` starts it like this:
-
-- `--auto` turns off its permission prompts.
-- `--standalone` gives it a server of its own. The one that OpenCode shares between windows would not know which task the agent is on.
-- `OPENCODE_CONFIG_CONTENT` gives it the skills of `cwk`, a plugin that asks `cwk` before each shell command, and the model. They are added to your settings files of OpenCode. A value that you have given this variable yourself is replaced.
-
-What is different from the other two:
-
-- Write its `model` as `provider/model`, as in `openrouter/qwen/qwen4-35b-a3b`. `opencode models` lists them. Without a `model`, it is the one in your settings of OpenCode, or one that OpenCode chooses. See which one that is before you leave it out.
-- `effort` is a variant of a model there, and some models have none. Leave `effort` out for those.
-- An agent cannot use the automations of OpenCode. They run shell commands later, without a check.
-- Nothing is written into your project for it. An OpenCode that you start yourself, or that an agent starts, is not checked.
 
 ### Accounts, costs and your code
 

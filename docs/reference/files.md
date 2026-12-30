@@ -61,8 +61,8 @@ Before an agent starts, `cwk` writes its hooks into the folder where the agent w
 | Program | Hooks |
 | :--- | :--- |
 | `claude` | `.claude/settings.local.json` |
-| `agy` | `.agents/hooks.json` |
 | `opencode` | none: it gets a plugin at its start |
+| `agy` | `.agents/hooks.json` |
 
 The room's agent works in your project folder, so you will find them there too.
 
