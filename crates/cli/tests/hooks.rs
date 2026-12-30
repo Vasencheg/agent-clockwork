@@ -5,9 +5,11 @@
 mod project;
 
 use std::io::Write;
+use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::process::Stdio;
-use std::{env, fs, process};
+use std::time::{Duration, Instant};
+use std::{env, fs, process, thread};
 
 use project::isolated;
 use serde_json::{Value, json};
@@ -214,4 +216,76 @@ fn half_an_emoji_in_a_call_does_not_let_a_command_through() {
         let answer = refusal_of(text);
         assert!(answer.contains("deny"), "{text}: {answer}");
     }
+}
+
+#[test]
+fn opencode_is_told_the_same_in_plain_text() {
+    let project = Project::new("opencode", "integrator");
+    let started = |payload| project.call("started --agent opencode", &payload);
+    assert_eq!(started(json!({"sessionID": "ses_one"})), "");
+    assert!(project.task().contains(r#""name": "ses_one""#));
+    let subagent = json!({"sessionID": "ses_two", "parentID": "ses_one"});
+    assert_eq!(started(subagent), "");
+    let shortened = started(json!({"sessionID": "ses_one", "isShortened": true}));
+    assert!(shortened.contains("was shortened"), "{shortened}");
+    let next = started(json!({"sessionID": "ses_two"}));
+    assert!(next.contains("peb-1") && !next.starts_with('{'), "{next}");
+
+    let refusal = |command: &str| {
+        let payload = json!({"command": command, "workdir": project.0});
+        project.call("before-command --agent opencode", &payload)
+    };
+    let push = refusal("git push");
+    assert!(
+        push.contains("may not run `git push`") && !push.starts_with('{'),
+        "{push}"
+    );
+    let merge = refusal("git switch main && git merge feat/a");
+    assert!(merge.contains("before the person agrees"), "{merge}");
+    assert_eq!(refusal("make"), "");
+}
+
+#[test]
+fn the_server_of_opencode_does_not_count_as_another_agent() {
+    let project = Project::new("window", "reviewer");
+    project.call("started --agent opencode", &json!({"sessionID": "ses_one"}));
+    let script = r#"#!/bin/sh
+case $1 in
+serve) "$CWK" hook started --agent opencode;;
+run) "$0" serve;;
+*) "$0" $2;;
+esac
+exit
+"#;
+    let window = project.0.join("opencode");
+    project.write("opencode", script);
+    fs::set_permissions(&window, fs::Permissions::from_mode(0o755)).unwrap();
+    project.write("payload", &json!({"sessionID": "ses_two"}).to_string());
+    // It is left behind by the shell that starts it: an agent may run these tests, and
+    // would stand above it.
+    let line = r#"(./opencode "$@" < payload > printed; mv printed answer) &"#;
+    let answer_to = |words: &str| {
+        let started = isolated("sh", &project.0)
+            .args(["-c", line, "sh"])
+            .args(words.split(' '))
+            .current_dir(&project.0)
+            .env("CWK", env!("CARGO_BIN_EXE_cwk"))
+            .env("CWK_MACHINE", project.0.join("machine"))
+            .env("CWK_TASK_ID", "peb-1")
+            .status()
+            .unwrap();
+        assert!(started.success());
+        let answer = project.0.join("answer");
+        let end = Instant::now() + Duration::from_secs(10);
+        while !answer.exists() {
+            assert!(Instant::now() < end, "the stand-in did not answer");
+            thread::sleep(Duration::from_millis(10));
+        }
+        let text = fs::read_to_string(&answer).unwrap();
+        fs::remove_file(answer).unwrap();
+        text
+    };
+    // `run` is started by an agent here, and has a window above it.
+    assert_eq!(answer_to("--auto run"), "");
+    assert!(answer_to("run").contains("peb-1"));
 }

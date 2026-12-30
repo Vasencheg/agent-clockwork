@@ -32,16 +32,18 @@ impl Stand {
         self.folder.join("board")
     }
 
-    /// Start a program of that name on a task, and wait until it runs. Return its place
+    /// Start a program with its words on a task, and wait until it runs. Return its place
     /// in `agents`.
-    fn start(&mut self, program: &str, task: &str, script: &str) -> usize {
-        let path = self.folder.join(program);
-        let ready = self.folder.join(format!("{program}-{task}"));
+    fn start(&mut self, line: &str, task: &str, script: &str) -> usize {
+        let mut words = line.split(' ');
+        let path = self.folder.join(words.next().unwrap());
+        let ready = self.folder.join(format!("{}-{task}", line.replace(' ', "-")));
         let text = format!("#!/bin/sh\n{script}\ntouch {}\nread _\n", ready.display());
         let writing = WRITING.lock();
         fs::write(&path, text).unwrap();
         fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
         let mut command = Command::new(&path);
+        command.args(words);
         command.env("CWK_BOARD", self.board()).env("CWK_TASK_ID", task);
         // It waits for a line that never comes.
         command.stdin(process::Stdio::piped());
@@ -84,6 +86,16 @@ fn only_the_agent_on_that_task_is_ended() {
     running_agents::end(&stand.board(), "peb-1").unwrap();
     assert!(!stand.runs(wanted));
     assert!(stand.runs(other_task) && stand.runs(other_program));
+}
+
+#[test]
+fn the_server_of_a_window_is_no_agent() {
+    let mut stand = Stand::new("server");
+    let server = stand.start("opencode serve --stdio", "peb-1", "");
+    assert!(!running_agents::is_there(&stand.board(), "peb-1"));
+    let window = stand.start("opencode --auto", "peb-1", "");
+    running_agents::end(&stand.board(), "peb-1").unwrap();
+    assert!(stand.runs(server) && !stand.runs(window));
 }
 
 #[test]

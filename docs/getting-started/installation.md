@@ -17,7 +17,7 @@
 
 Agents work unattended, so nobody is there to approve each step. That is why `cwk` starts them with [permission prompts turned off](../reference/agent-programs.md#programs).
 
-`cwk` blocks `claude` and `agy` from git commands that their role does not allow, such as `git push`. This prevents mistakes, but it is not a sandbox. If there is anything on your machine that an agent must not reach, [run the agents in a container](../guides/agents-in-a-container.md).
+`cwk` blocks git commands that the role of an agent does not allow, such as `git push`. This prevents mistakes, but it is not a sandbox. If there is anything on your machine that an agent must not reach, [run the agents in a container](../guides/agents-in-a-container.md).
 
 ## Install
 

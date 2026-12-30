@@ -41,4 +41,4 @@ Ask the architect to plan such a task, or do it by hand:
    cwk task answer --id doo-0005 --yes
    ```
 
-Your yes applies only to the commit you were shown, not to later ones. Until you give it, `cwk` blocks `claude` and `agy` from merging into the main branch. Other merges need no permission from you.
+Your yes applies only to the commit you were shown, not to later ones. Until you give it, `cwk` blocks the agents from merging into the main branch. Other merges need no permission from you.

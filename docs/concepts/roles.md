@@ -58,7 +58,7 @@ Commit the file: agents on a task see only what is committed. The details are in
 A role file grants two kinds of permission:
 
 - `plans`: Create and change tasks, accept work or send it back, abandon tasks, decide on proposals, declare resources, read and write the knowledge of every role, and work in the room. Agents without it file a proposal instead.
-- `git`: Use commands such as `git push` and `git merge`. Without it, `cwk` blocks the command before it runs, with `claude` and `agy`.
+- `git`: Use commands such as `git push` and `git merge`. Without it, `cwk` blocks the command before it runs.
 
 Any agent can commit its work with `cwk task checkpoint`. A plain `git commit` needs permission.
 

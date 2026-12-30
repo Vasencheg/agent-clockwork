@@ -202,7 +202,7 @@ pub fn start_in_background(root: &Path, words: &[String]) -> Result<()> {
         File::create(&log_path).map_err(|error| file_failure(&log_path, &error))?;
     let errors =
         log_file.try_clone().map_err(|error| file_failure(&log_path, &error))?;
-    let name = random::session_name()?;
+    let name = random::uuid()?;
     let program = env::current_exe().map_err(|error| {
         Failure::new(format!("could not find this program: {error}"))
     })?;

@@ -13,8 +13,6 @@ pub enum Remedy {
     /// See what a task waits for.
     ShowTask(TaskId),
     LiftTask(TaskId),
-    /// Open the terminal of the agent on a task, to tell it something.
-    TellAgent(TaskId),
     OpenRoom,
     /// Give the room to another role.
     ChooseRoomRole,

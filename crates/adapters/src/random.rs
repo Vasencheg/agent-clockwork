@@ -20,9 +20,8 @@ pub fn room_name() -> Result<String> {
     Ok(format!("room-{first:02x}{second:02x}{third:02x}"))
 }
 
-/// Return the name of a new conversation. It is a UUID of version 4, as `claude` wants
-/// it.
-pub fn session_name() -> Result<String> {
+/// Return a UUID of version 4.
+pub fn uuid() -> Result<String> {
     let random = u128::from_be_bytes(random_bytes()?);
     let marked = random & !(0xf << 76) & !(0x3 << 62) | (0x4 << 76) | (0x2 << 62);
     let digits = format!("{marked:032x}");

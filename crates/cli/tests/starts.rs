@@ -13,6 +13,7 @@ use std::thread;
 use std::time::Duration;
 
 use project::Project;
+use serde_json::{Value, json};
 
 const FIRST: &str = "door/.agent-clockwork/tasks/peb-1.md";
 
@@ -299,6 +300,42 @@ fn an_agent_has_the_skills_of_the_engine_and_the_project_holds_no_copies() {
     assert_eq!(digest.len(), 8);
     let project = project.top.join("door/.agent-clockwork/trees/door_cwk");
     assert!(!project.join(".claude/skills").exists());
+}
+
+#[test]
+fn opencode_gets_its_model_and_the_hooks_with_the_start() {
+    let project = Project::new("start-opencode");
+    let settings = project.read("door/.agent-clockwork/settings.toml");
+    let setup = |lines: &str| {
+        let text = format!("{settings}[default]\nagent = \"opencode\"\n{lines}");
+        project.write("door/.agent-clockwork/settings.toml", &text);
+    };
+    setup("effort = \"low\"\n");
+    assert!(project.refusal("peb-1").contains("only together with a model"));
+    for model in ["qwen", "a/b#high", "/b"] {
+        setup(&format!("model = \"{model}\"\n"));
+        let refusal = project.refusal("peb-1");
+        assert!(refusal.contains("`provider/model`"), "{model}: {refusal}");
+    }
+    setup("model = \"router/qwen/small\"\neffort = \"low\"\n");
+    project.is_started("peb-1");
+    let started = project.read("started");
+    assert!(started.contains("\n--standalone\n"), "{started}");
+    let session = project.started_with("--session").unwrap();
+    assert!(session.starts_with("ses_"), "{session}");
+    assert!(project.read(FIRST).contains(&session));
+
+    let content = started.split("OPENCODE_CONFIG_CONTENT=").nth(1).unwrap();
+    let content = content.lines().next().unwrap();
+    let content: Value = serde_json::from_str(content).unwrap();
+    assert_eq!(content["model"], "router/qwen/small");
+    let plugin = &content["plugins"][0];
+    let options = json!({"providerID": "router", "id": "qwen/small", "variant": "low"});
+    assert_eq!(plugin["options"], options);
+    let folder = PathBuf::from(plugin["package"].as_str().unwrap());
+    assert!(folder.join("index.js").is_file());
+    let skills = PathBuf::from(content["skills"][0].as_str().unwrap());
+    assert!(skills.join("cwk-task-ask/SKILL.md").is_file());
 }
 
 #[test]

@@ -253,7 +253,7 @@ Nothing here is stored. Multi-task rules are methods on `Board` or summary types
 
 **What is built in**
 
-- `assets.rs` holds `assets/` (`include_dir!`), for `roles.rs`, `skills.rs`, `prompts.rs` and `documents.rs`.
+- `assets.rs` holds `assets/` (`include_dir!`), for `roles.rs`, `skills.rs`, `prompts.rs` and `documents.rs`. `assets/plugins/opencode` is the plugin that calls `cwk hook` in OpenCode.
 - `role_offers.rs`: roles in a folder, or in a repository that is copied for it.
 - `version.rs`, `random.rs`, `environment.rs`.
 

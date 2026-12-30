@@ -8,7 +8,7 @@ use std::path::Path;
 use cwk_adapters::journal::{Journal, News};
 use cwk_adapters::prompts;
 use cwk_adapters::settings::Settings;
-use cwk_adapters::{delivery_log, motor, providers, room_file, worktrees};
+use cwk_adapters::{delivery_log, motor, room_file, worktrees};
 use cwk_domain::agent_status::AgentStatus;
 use cwk_domain::board::Board;
 use cwk_domain::call::{plan_record, stop_record};
@@ -218,23 +218,9 @@ impl AgentUpdates<'_> {
                 Ok(None)
             }
             AgentStatus::Starting | AgentStatus::Working { .. } => {
-                let program = task
-                    .conversation
-                    .as_ref()
-                    .map(|conversation| conversation.provider);
-                let event = if program.is_some_and(providers::asks_before_commands) {
-                    let because = "the agent is busy; its next shell command is refused \
-                                   with the reason";
-                    not_told_event(task, because, None)
-                } else {
-                    let because =
-                        "the agent is busy and cannot be told before its turn ends.";
-                    not_told_event(
-                        task,
-                        because,
-                        Some(Remedy::TellAgent(task.id.clone())),
-                    )
-                };
+                let because = "the agent is busy; its next shell command is refused \
+                               with the reason";
+                let event = not_told_event(task, because, None);
                 Ok(Some(event))
             }
             AgentStatus::Exited { .. }

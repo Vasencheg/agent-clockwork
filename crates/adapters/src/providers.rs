@@ -5,10 +5,11 @@ use std::fs;
 use std::path::Path;
 
 use cwk_domain::conversation::{Provider, Session};
-use cwk_domain::setup::Setup;
+use cwk_domain::failure::Result;
+use cwk_domain::setup::{Effort, Setup};
 use serde_json::{Value, json};
 
-use crate::environment;
+use crate::{environment, random};
 
 /// Return the name of the program as the system lists it.
 pub fn binary(provider: Provider) -> &'static str {
@@ -37,8 +38,17 @@ pub fn skills_folder_of_person(provider: Provider) -> &'static str {
 /// the name only from its hook.
 pub fn names_own_sessions(provider: Provider) -> bool {
     match provider {
-        Provider::Claude => false,
-        Provider::Agy | Provider::Opencode => true,
+        Provider::Claude | Provider::Opencode => false,
+        Provider::Agy => true,
+    }
+}
+
+/// Return a name for a new conversation, as the program wants it.
+pub fn new_session_name(provider: Provider) -> Result<String> {
+    let uuid = random::uuid()?;
+    match provider {
+        Provider::Claude | Provider::Agy => Ok(uuid),
+        Provider::Opencode => Ok(format!("ses_{}", uuid.replace('-', ""))),
     }
 }
 
@@ -92,26 +102,43 @@ pub fn start_words(
             add(option, Some(prompt.to_string()));
         }
         Provider::Opencode => {
-            add("-s", named(resumed));
-            add("-m", model);
+            // It takes a name that it does not know for a new conversation.
+            add("--session", named(session));
             add("--prompt", Some(prompt.to_string()));
+            // The server that it shares with other windows has their environment, and
+            // not the one of this agent.
+            words.push("--standalone".to_string());
         }
     }
     words
 }
 
-/// Return the variable that gives the program the skills of the engine, for one that has
-/// no option for it.
-pub fn skills_variable(
-    provider: Provider,
+/// Return the variable with the settings of the engine for a program that has no options
+/// for them: its skills, its plugin with the hooks, and the model.
+pub fn settings_variable(
+    setup: &Setup,
     assets: &Path,
 ) -> Option<(&'static str, String)> {
-    match provider {
+    match setup.provider {
         Provider::Claude | Provider::Agy => None,
-        // It is read besides the settings of the person. A list of skills in
-        // `OPENCODE_CONFIG_CONTENT` would take the place of theirs.
+        // These are added to the settings of the person. A folder in
+        // `OPENCODE_CONFIG_DIR` would take the place of theirs.
         Provider::Opencode => {
-            Some(("OPENCODE_CONFIG_DIR", assets.display().to_string()))
+            let mut settings = json!({
+                "skills": [assets.join("skills")],
+                "plugins": [{ "package": assets.join("plugins/opencode") }],
+            });
+            if let Some(model) = &setup.model {
+                let model = model.to_string();
+                let (provider, id) = model.split_once('/').unwrap_or_default();
+                settings["plugins"][0]["options"] = json!({
+                    "providerID": provider,
+                    "id": id,
+                    "variant": setup.effort.map(Effort::as_text),
+                });
+                settings["model"] = json!(model);
+            }
+            Some(("OPENCODE_CONFIG_CONTENT", settings.to_string()))
         }
     }
 }
@@ -135,23 +162,26 @@ pub fn trusts(provider: Provider, folder: &Path) -> bool {
     folders.filter_map(Value::as_str).any(|trusted| Path::new(trusted) == folder)
 }
 
-/// Return whether the program asks the engine before each shell command, so that the
-/// agent learns there that its task was stopped.
-pub fn asks_before_commands(provider: Provider) -> bool {
-    match provider {
-        Provider::Claude | Provider::Agy => true,
-        Provider::Opencode => false,
+/// Return what a setup asks for that the program cannot do, or `None`.
+pub fn unsupported(setup: &Setup) -> Option<&'static str> {
+    if setup.provider != Provider::Opencode {
+        return None;
+    }
+    match &setup.model {
+        Some(model) if !is_model_of_opencode(&model.to_string()) => {
+            Some("a model of opencode is written as `provider/model`")
+        }
+        None if setup.effort.is_some() => {
+            Some("opencode has an effort only together with a model")
+        }
+        _ => None,
     }
 }
 
-/// Return what a setup asks for that the program cannot do, or `None`.
-pub fn unsupported(setup: &Setup) -> Option<String> {
-    match (setup.provider, setup.effort) {
-        (Provider::Opencode, Some(effort)) => Some(format!(
-            "{} has no effort setting, and the settings ask for {}",
-            binary(setup.provider),
-            effort.as_text()
-        )),
-        _ => None,
-    }
+/// Return whether a name is `provider/model`. What follows a `#` there is the effort,
+/// and that has a setting of its own.
+fn is_model_of_opencode(name: &str) -> bool {
+    let parts = name.split_once('/');
+    parts.is_some_and(|(provider, id)| !provider.is_empty() && !id.is_empty())
+        && !name.contains('#')
 }

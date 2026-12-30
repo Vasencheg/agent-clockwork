@@ -45,7 +45,8 @@ pub struct HookFormat {
     groups_all: bool,
 }
 
-/// Return how a program keeps its hooks, or `None` if it has none.
+/// Return how a program keeps its hooks, or `None` for one that gets a plugin of the
+/// engine at its start, and needs no file in the project.
 pub fn hook_format(provider: Provider) -> Option<HookFormat> {
     match provider {
         Provider::Claude => Some(HookFormat {

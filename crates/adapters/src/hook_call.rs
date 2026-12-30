@@ -1,5 +1,6 @@
 //! What an agent program sends to a hook of the engine, and what it expects back. Both
-//! are JSON, and each program has its own names for the same.
+//! are JSON, and each program has its own names for the same. For `opencode` a plugin of
+//! the engine sends it, and expects a plain text back.
 
 use cwk_domain::conversation::Provider;
 use serde_json::{Value, json};
@@ -51,11 +52,14 @@ impl HookCall {
                 let own = &self.payload["conversationId"];
                 ("/conversationId", !root.is_null() && root != own)
             }
-            Provider::Opencode => return None,
+            Provider::Opencode => ("/sessionID", self.text_at("/parentID").is_some()),
         };
         let name = self.text_at(key)?.trim().to_string();
-        let is_shortened = self.provider == Provider::Claude
-            && self.text_at("/source") == Some("compact");
+        let is_shortened = match self.provider {
+            Provider::Claude => self.text_at("/source") == Some("compact"),
+            Provider::Agy => false,
+            Provider::Opencode => self.payload["isShortened"] == true,
+        };
         (!name.is_empty()).then_some(ReportedSession {
             name,
             is_of_subagent,
@@ -68,7 +72,7 @@ impl HookCall {
         let (line, folder) = match self.provider {
             Provider::Claude => ("/tool_input/command", "/cwd"),
             Provider::Agy => ("/toolCall/args/CommandLine", "/toolCall/args/Cwd"),
-            Provider::Opencode => return None,
+            Provider::Opencode => ("/command", "/workdir"),
         };
         Some(ShellCall {
             line: self.text_at(line)?.to_string(),
@@ -93,7 +97,7 @@ pub fn answer(provider: Provider, text: &str) -> String {
         Provider::Agy => {
             json!({"injectSteps": [{"ephemeralMessage": text}]}).to_string()
         }
-        Provider::Opencode => String::new(),
+        Provider::Opencode => text.to_string(),
     }
 }
 
@@ -108,7 +112,7 @@ pub fn refusal(provider: Provider, because: &str) -> String {
         }})
         .to_string(),
         Provider::Agy => json!({"decision": "deny", "reason": because}).to_string(),
-        Provider::Opencode => String::new(),
+        Provider::Opencode => because.to_string(),
     }
 }
 

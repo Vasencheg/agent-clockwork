@@ -4,15 +4,15 @@
 
 ## Programs
 
-`cwk` works with three agent programs. Claude Code and Antigravity CLI are fully supported, OpenCode is experimental.
+`cwk` works with three agent programs. All three do the same with it.
 
 | What works | `claude` | `agy` | `opencode` |
 | :--- | :---: | :---: | :---: |
 | Gets the skills of `cwk` | ✓ | ✓ | ✓ |
-| Continues its earlier conversation | ✓ | ✓ | – |
-| Checks each shell command with `cwk` | ✓ | ✓ | – |
-| Learns about a stop while working | ✓ | ✓ | – |
-| Supports `effort` | ✓ | ✓ | – |
+| Continues its earlier conversation | ✓ | ✓ | ✓ |
+| Checks each shell command with `cwk` | ✓ | ✓ | ✓ |
+| Learns about a stop while working | ✓ | ✓ | ✓ |
+| Supports `effort` | ✓ | ✓ | with a `model` |
 
 When a program **checks each shell command**, `cwk` can block git commands that the role does not allow, merges you have not approved, and work on a task that was stopped. The check reads only the command line. It prevents mistakes, but a program can get around it, so it does not protect your machine from an agent. For that, see [Run agents in a container](../guides/agents-in-a-container.md).
 
@@ -44,23 +44,19 @@ To use it, [install Antigravity CLI](https://antigravity.google/docs/cli) and si
 
 Its command is `opencode`.
 
-> [!WARNING]
-> Support for OpenCode is experimental. It starts and gets its skills, but nothing enforces the rules: they are only part of its prompt. Do not give it a role that merges, and check its work before you accept it.
-
-To use it, [install OpenCode](https://opencode.ai/docs) and connect it to a model provider. It is published under the [MIT licence](https://github.com/anomalyco/opencode/blob/dev/LICENSE).
+To use it, [install OpenCode](https://opencode.ai/docs) version 2 or later and connect it to a model provider. It is published under the [MIT licence](https://github.com/anomalyco/opencode/blob/dev/LICENSE).
 
 `cwk` starts it like this:
 
 - `--auto` turns off its permission prompts.
-- `OPENCODE_CONFIG_DIR` gives it the skills of `cwk`.
+- `--standalone` gives it a server of its own. The one that OpenCode shares between windows would not know which task the agent is on.
+- `OPENCODE_CONFIG_CONTENT` gives it the skills of `cwk`, a plugin that asks `cwk` before each shell command, and the model. They are added to your own settings of OpenCode.
 
 What is different from the other two:
 
-- Every start is a new conversation, because `cwk` does not learn the name of the earlier one.
-- It learns that its task was stopped only when its turn ends.
-- `cwk` refuses to start it if `effort` is set.
-
-The other pages describe `claude` and `agy`.
+- Write its `model` as `provider/model`, as in `openrouter/qwen/qwen4-35b-a3b`. `opencode models` lists them.
+- `effort` is a variant of a model there, so it needs `model` beside it. Which efforts a model has depends on the model.
+- Nothing is written into your project for it. An OpenCode that you start yourself is not checked.
 
 ### Accounts, costs and your code
 
