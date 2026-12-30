@@ -4,7 +4,7 @@
 
 One coding agent is a helper. Five of them are five terminals, and you are the one who keeps them all turning.
 
-Agent Clockwork turns the agents you already have into a crew: `claude` and `agy`, in your terminal, on your own accounts. You sit down with an architect and say what you want and how you will know it works. The architect splits it up and hands out the tasks. One agent builds, another checks, and whatever is not good enough goes back. You go and have a coffee. The clock strikes when it needs you.
+Agent Clockwork turns the coding agents you already have into a crew, in your terminal and on your own accounts. It works with `claude` and `agy` today, and others will follow. You sit down with an architect and say what you want and how you will know it works. The architect splits it up and hands out the tasks. One agent builds, another checks, and whatever is not good enough goes back. You go and have a coffee. The clock strikes when it needs you.
 
 ![A goal on the board: agents build it one after the other, a review sends work back, a tester asks the person, and the person agrees to the merge](docs/images/one-goal.svg)
 
