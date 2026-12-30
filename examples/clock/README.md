@@ -15,7 +15,7 @@ It is three o'clock.
 Bong! Bong! Bong!
 ```
 
-One agent builds it, a second one checks it, and a third one merges it once you agree. In between, the clock strikes for you: there is something only you can decide. When we tried it with Claude Haiku, the whole thing took about five minutes, our answers included. With another model it can take longer.
+One agent builds it, a second one checks it, and a third one merges it once you agree. In between, the clock strikes for you: there is something only you can decide. When we tried it with Claude Haiku, the whole thing took about five minutes, our answers included. With another model it can take longer, and the clock may turn out a little different.
 
 You need `python3`, and everything in [Installation](../../docs/getting-started/installation.md). Read the warning there first.
 
