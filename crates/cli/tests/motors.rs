@@ -56,15 +56,17 @@ fn motor(project: &Project) -> Command {
     motor
 }
 
-/// Run the motor in the foreground until `ready` returns, and interrupt it.
+/// Run the motor in the foreground until `ready` returns, and interrupt it. Return what
+/// it printed.
 fn run_motor(project: &Project, ready: impl Fn()) -> String {
-    let motor = motor(project).stdout(Stdio::piped()).spawn().unwrap();
+    let mut motor = motor(project);
+    let motor = motor.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     ready();
     let id = motor.id().to_string();
     assert!(Command::new("kill").args(["-INT", &id]).status().unwrap().success());
     let output = motor.wait_with_output().unwrap();
     assert!(output.status.success(), "{output:?}");
-    String::from_utf8(output.stdout).unwrap()
+    String::from_utf8([output.stdout, output.stderr].concat()).unwrap()
 }
 
 #[test]
@@ -176,6 +178,82 @@ fn what_was_saved_is_not_refused_because_of_what_follows() {
     assert!(shown.contains("task halted"), "{shown}");
     assert!(shown.contains("saved, but not all") && shown.contains("NOPE"), "{shown}");
     assert!(project.read(TASK).contains("Wait"));
+}
+
+#[test]
+fn a_change_says_that_it_is_not_in_the_journal() {
+    let project = project("saved-journal");
+    project.is_started("peb-1");
+    lock_journal(&project, true);
+    let halt = ["task", "halt", "--id", "peb-1", "--reason", "Wait"];
+    let shown = printed(&project, &halt);
+    assert!(shown.contains("saved, but not all"), "{shown}");
+    assert!(shown.contains("journal.jsonl"), "{shown}");
+    assert!(project.read(TASK).contains("Wait"));
+}
+
+#[test]
+fn a_change_says_that_a_told_call_could_not_be_forgotten() {
+    let project = project("saved-told");
+    let ask = ["task", "ask", "--id", "peb-1", "--text", "Which LED?"];
+    printed(&project, &[&ask[..], &["--as", "reviewer"]].concat());
+    run_motor(&project, || wait_for(&project, "notices", "Which LED?"));
+    let lock = project.door.join(".agent-clockwork/motor/told.json.lock");
+    fs::remove_file(&lock).unwrap();
+    fs::create_dir(&lock).unwrap();
+    let answer = ["task", "answer", "--id", "peb-1", "--text", "Green"];
+    let shown = printed(&project, &answer);
+    assert!(shown.contains("saved, but not all"), "{shown}");
+    assert!(shown.contains("told.json"), "{shown}");
+}
+
+#[test]
+fn a_folder_that_was_removed_is_written_down_before_a_later_fault() {
+    let project = project("motor-order");
+    let own = "[isolation]\nuse = \"worktree\"\n[git]\ndelete_empty_branches = true";
+    project.change("door/.agent-clockwork/settings.toml", "[git]", own);
+    project.is_started("peb-1");
+    project.change(TASK, "in-progress", "closed");
+    let second = "door/.agent-clockwork/tasks/peb-2.md";
+    project.change(second, r#""stage": "new""#, r#""stage": "closed""#);
+    break_git(&project, "\"merge-base --is-ancestor\"*");
+    let output = project.run(&["motor", "once"]);
+    let shown = String::from_utf8([output.stdout, output.stderr].concat()).unwrap();
+    assert!(shown.contains("the disk is broken"), "{shown}");
+    let journal = project.read("door/.agent-clockwork/journal.jsonl");
+    assert!(journal.contains("folder removed"), "{journal}");
+    assert!(project.git(&["branch"]).contains("feat/one"));
+}
+
+#[test]
+fn the_person_hears_of_an_agent_that_runs_on_without_its_terminal() {
+    let project = project("motor-left");
+    project.is_started("peb-1");
+    project.set_terminal("peb-1", "working");
+    let second = "door/.agent-clockwork/tasks/peb-2.md";
+    project.change(second, r#""stage": "new""#, r#""stage": "closed""#);
+    // It waits for a line, and is started again as soon as it is ended.
+    project.write("bin/claude", "#!/bin/sh\nread _\n");
+    let endless_script = "while [ -d \"$TOP\" ]; do \"$TOP/bin/claude\"; done";
+    let shown = run_motor(&project, || {
+        wait_for(&project, "door/.agent-clockwork/journal.jsonl", "motor started");
+        // One whose end cannot be written down counts as one that runs on.
+        lock_journal(&project, true);
+        let mut script = project.command("timeout");
+        script.args(["20", "sh", "-c", endless_script]).stdin(Stdio::piped());
+        script.env("CWK_BOARD", project.door.join(".agent-clockwork"));
+        let mut script = script.env("CWK_TASK_ID", "peb-1").spawn().unwrap();
+        fs::remove_file(project.top.join("terminal-peb-1")).unwrap();
+        wait_for(&project, "notices", "journal.jsonl");
+        script.kill().unwrap();
+        script.wait().unwrap();
+        lock_journal(&project, false);
+    });
+    assert!(shown.contains("journal.jsonl"), "{shown}");
+    // Another agent beside it would write in the same files.
+    assert!(!shown.contains("back to new"), "{shown}");
+    let notices = project.read("notices");
+    assert!(!notices.contains("a part of each round"), "{notices}");
 }
 
 #[test]
@@ -399,29 +477,35 @@ fn a_round_says_what_was_not_done_after_a_lost_agent() {
     let project = project("motor-journal");
     project.is_started("peb-1");
     project.write("full", "");
-    let journal = project.door.join(".agent-clockwork/journal.jsonl");
-    fs::set_permissions(&journal, fs::Permissions::from_mode(0o444)).unwrap();
+    lock_journal(&project, true);
     let output = project.run(&["motor", "once"]);
     let printed = String::from_utf8([output.stdout, output.stderr].concat()).unwrap();
     assert!(printed.contains("back to new"), "{printed}");
     assert!(printed.contains("journal.jsonl"), "{printed}");
 }
 
-/// Git that has a fault where it is asked about the branch of the first task.
-const GIT_WITHOUT_FIRST_BRANCH: &str = r#"#!/bin/sh
-case "$*" in
-"rev-parse --verify"*feat/one*) echo "the disk is broken" >&2; exit 128;;
-esac
-PATH=${PATH#*:}
-exec git "$@"
-"#;
+/// Put a git before the real one that has a fault at commands like `pattern`.
+fn break_git(project: &Project, pattern: &str) {
+    let script = format!(
+        "#!/bin/sh\ncase \"$*\" in\n{pattern}) echo \"the disk is broken\" >&2; \
+         exit 128;;\nesac\nPATH=${{PATH#*:}}\nexec git \"$@\"\n"
+    );
+    project.write("bin/git", &script);
+    let program = project.top.join("bin/git");
+    fs::set_permissions(program, fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+/// Let nothing be written in the journal of the board, or let it be written again.
+fn lock_journal(project: &Project, is_locked: bool) {
+    let journal = project.door.join(".agent-clockwork/journal.jsonl");
+    let mode = if is_locked { 0o444 } else { 0o644 };
+    fs::set_permissions(&journal, fs::Permissions::from_mode(mode)).unwrap();
+}
 
 #[test]
 fn a_damaged_branch_holds_only_its_own_task() {
     let project = project("motor-branch");
-    project.write("bin/git", GIT_WITHOUT_FIRST_BRANCH);
-    let program = project.top.join("bin/git");
-    fs::set_permissions(program, fs::Permissions::from_mode(0o755)).unwrap();
+    break_git(&project, "\"rev-parse --verify\"*feat/one*");
     let output = project.run(&["motor", "once"]);
     let printed = String::from_utf8([output.stdout, output.stderr].concat()).unwrap();
     assert!(project.read(TASK).contains(r#""stage": "new""#), "{printed}");
@@ -430,6 +514,18 @@ fn a_damaged_branch_holds_only_its_own_task() {
     let board = project.run(&["board"]);
     let shown = String::from_utf8(board.stdout).unwrap();
     assert!(shown.contains("Waiting for you"), "{shown}");
+    assert!(shown.contains("the disk is broken"), "{shown}");
+}
+
+#[test]
+fn git_that_cannot_say_how_a_branch_is_called_now_holds_its_task() {
+    let project = project("motor-renames");
+    // Its work is on a branch that is not there under this name.
+    let begun = r#""steps": [{"said": "Write it", "commit": "a1"}], "branch""#;
+    project.change(TASK, r#""branch""#, begun);
+    break_git(&project, "reflog*");
+    let next = project.run(&["motor", "next"]);
+    let shown = String::from_utf8([next.stdout, next.stderr].concat()).unwrap();
     assert!(shown.contains("the disk is broken"), "{shown}");
 }
 

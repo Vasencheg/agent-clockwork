@@ -37,6 +37,8 @@ const ctx = {
   },
 }
 
+// The agent that started this one had a prompt of its own.
+process.env.CWK_PROMPT_SENT = "ses_of_another"
 await (await import(plugin)).default.setup(ctx)
 for (const call of calls) {
   const event = { sessionID: "ses_one", messages: [], ...call }
