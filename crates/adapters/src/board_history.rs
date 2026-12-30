@@ -82,7 +82,7 @@ pub fn attach(project: &Checkout, root: &Path, base: &BranchName) -> Result<()> 
         return Ok(());
     }
     let branch = branch_for(project)?;
-    if !project.has_branch(&branch) {
+    if !project.has_branch(&branch)? {
         make_branch(project, &branch)?;
     } else if project.fork_point(base, &branch).is_ok() {
         return fail(format!(

@@ -68,8 +68,8 @@ fn changes_of(
     let folders = Folders::find(worktrees::project_of(root)?)?;
     let project = &folders.project;
     let merged = || merged_commits(task, branch, base, board, project);
-    if !project.has_branch(branch) {
-        return Ok(Err(merged().unwrap_or_else(|| {
+    if !project.has_branch(branch)? {
+        return Ok(Err(merged()?.unwrap_or_else(|| {
             format!(
                 "{branch} is not in git, and no commit of {} is in {base}. Its work has \
                  not begun, was merged as another commit, or was given up.",
@@ -94,7 +94,7 @@ fn changes_of(
     if changes.new_files.is_empty()
         && !changes.folder.has_difference(&changes.start, changes.compared())
     {
-        return Ok(Err(merged().unwrap_or_else(|| {
+        return Ok(Err(merged()?.unwrap_or_else(|| {
             format!("{branch} has no changes: nothing in it differs from {base}.")
         })));
     }
@@ -120,7 +120,7 @@ fn merged_commits(
     base: &BranchName,
     board: &Board,
     project: &Checkout,
-) -> Option<String> {
+) -> Result<Option<String>> {
     let mut parts = vec![task];
     parts.extend(board.descendants(&task.id));
     parts.retain(|part| {
@@ -128,14 +128,18 @@ fn merged_commits(
     });
     let steps = parts.iter().flat_map(|part| &part.steps);
     let commits: Vec<&str> = steps.map(|step| step.commit.as_str()).collect();
-    let is_merged = !commits.is_empty()
-        && commits.iter().all(|commit| project.has_commit(base, commit));
-    is_merged.then(|| {
-        format!(
-            "the work is in {base} already. See its commits with `git show {}`.",
-            commits.join(" ")
-        )
-    })
+    if commits.is_empty() {
+        return Ok(None);
+    }
+    for commit in &commits {
+        if !project.has_commit(base, commit)? {
+            return Ok(None);
+        }
+    }
+    Ok(Some(format!(
+        "the work is in {base} already. See its commits with `git show {}`.",
+        commits.join(" ")
+    )))
 }
 
 impl BranchChanges {

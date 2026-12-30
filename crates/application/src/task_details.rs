@@ -83,7 +83,7 @@ fn blocker_of(
     let settings = Settings::read(root)?;
     let project = worktrees::project_of(root)?;
     let checker = BranchChecker { project: &project, base: settings.base()? };
-    Ok(checker.blocker_of(task, board))
+    checker.blocker_of(task, board)
 }
 
 fn folder_of(root: &Path, task: &Task, board: &Board) -> Result<Option<PathBuf>> {

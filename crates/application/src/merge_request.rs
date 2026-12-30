@@ -55,17 +55,17 @@ pub fn request_of(
     let Some(branch) = board.branch_of(task).filter(|branch| *branch != base) else {
         return fail(format!("{} has no branch of its own to merge.", task.id));
     };
-    let Some(commit) = project.commit_of(branch) else {
+    let Some(commit) = project.commit_of(branch)? else {
         return fail(format!(
             "there is no branch {branch} in git, so nothing to merge."
         ));
     };
-    if project.contains(base, branch) {
+    if project.contains(base, branch)? {
         return fail(format!(
             "all that {branch} has is in {base} already, so nothing to merge."
         ));
     }
-    if !project.contains(branch, base) {
+    if !project.contains(branch, base)? {
         return fail(format!(
             "{base} has commits that {branch} does not have. Merge {base} into \
              {branch}, check them together and ask again."

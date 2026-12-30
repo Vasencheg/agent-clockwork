@@ -16,6 +16,8 @@
 
 When a program **checks each shell command**, `cwk` can block git commands that the role does not allow, merges you have not approved, and work on a task that was stopped. The check reads only the command line. It prevents mistakes, but a program can get around it, so it does not protect your machine from an agent. For that, see [Run agents in a container](../guides/agents-in-a-container.md).
 
+Where the check cannot be made, the answer is no. An agent is not started if `cwk` cannot write its hooks, for example because the settings file of the program is damaged. And if `cwk` cannot read a command from what the program sends, the command does not run.
+
 To choose a program for each role, see [Choose agents and models](../guides/choose-agents.md).
 
 ### Claude Code (Anthropic)

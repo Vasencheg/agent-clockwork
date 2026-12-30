@@ -117,11 +117,12 @@ impl BranchCleaner<'_> {
             branch != base
                 && self.tasks_on(branch).all(|task| task.steps.is_empty())
                 && self.board.is_branch_finished(branch)
-                && project.contains(base, branch)
         };
         let mut events = Vec::new();
         for branch in project.engine_branches()?.into_iter().filter(is_empty) {
-            if project.delete_branch(&branch).is_ok() {
+            if project.contains(base, &branch)?
+                && project.delete_branch(&branch).is_ok()
+            {
                 events.push(Event::BranchDeleted { branch });
             }
         }

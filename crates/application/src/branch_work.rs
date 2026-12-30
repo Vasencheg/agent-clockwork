@@ -86,7 +86,7 @@ pub fn apply_name(
              task for work on a branch."
         ));
     }
-    if !project.has_branch(old) {
+    if !project.has_branch(old)? {
         // The person renamed it in git, or it is gone. The folder goes with the task
         // that names the branch, and not with one that took it from its goal.
         return match task.branch {

@@ -51,10 +51,15 @@ impl CommandHook<'_> {
     /// Return why the command that the program sent may not run, or `None` if it may.
     ///
     /// An agent program runs the command if its hook fails, so a use of git that needs
-    /// permission is refused also where the board or the settings cannot be read.
+    /// permission is refused also where the board or the settings cannot be read. The
+    /// programs ask for a command only, so a call without one is not understood, and
+    /// what it would run is not known.
     pub fn refusal_of(&self, payload: &str) -> Result<Option<Failure>> {
         let Some(call) = HookCall::read(self.provider, payload).shell_call() else {
-            return Ok(None);
+            let because = "the command could not be read from the call of the hook, so it \
+                           may not run. Tell the person that the agent program may \
+                           have changed.";
+            return Ok(Some(Failure::new(because)));
         };
         match self.check(&call) {
             Err(failure) if !git_line::git_actions(&call.line).is_empty() => {

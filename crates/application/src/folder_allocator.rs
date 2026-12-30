@@ -135,7 +135,7 @@ impl FolderAllocator<'_> {
                 changes.tracked.join(", ")
             ));
         }
-        if checkout.has_branch(branch) {
+        if checkout.has_branch(branch)? {
             checkout.switch(branch)?;
         } else {
             checkout.make_branch(branch, base)?;

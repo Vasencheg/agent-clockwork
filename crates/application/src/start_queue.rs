@@ -141,7 +141,7 @@ impl QueuePreview {
         let folders = Folders::find(worktrees::project_of(root)?)?;
         let blockers =
             BranchChecker { project: &folders.project, base: settings.base()? }
-                .blockers(&board);
+                .blockers(&board)?;
         let paused = tasks_keeping_slots(&board, &agents, &folders, &settings)?;
         let queue = StartQueue {
             root,

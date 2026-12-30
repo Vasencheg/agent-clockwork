@@ -24,6 +24,48 @@ PATH=${PATH#*:}
 exec git "$@"
 "#;
 
+/// Git that has a fault of its own where it is asked about a branch.
+const GIT_WITHOUT_BRANCHES: &str = r#"#!/bin/sh
+case "$1 $2" in
+"rev-parse --verify"|"merge-base --is-ancestor") echo "the disk is broken" >&2; exit 128;;
+esac
+PATH=${PATH#*:}
+exec git "$@"
+"#;
+
+#[test]
+fn a_fault_of_git_does_not_count_as_a_merged_branch() {
+    let project = Project::new("git-fault");
+    project.write("bin/git", GIT_WITHOUT_BRANCHES);
+    let program = project.top.join("bin/git");
+    fs::set_permissions(program, fs::Permissions::from_mode(0o755)).unwrap();
+    let refusal = project.refusal("peb-1");
+    assert!(refusal.contains("the disk is broken"), "{refusal}");
+    assert_eq!(project.read("started"), "");
+}
+
+#[test]
+fn no_agent_is_started_if_its_commands_would_not_be_checked() {
+    for (provider, file) in
+        [("claude", ".claude/settings.local.json"), ("agy", ".agents/hooks.json")]
+    {
+        let project = Project::new(&format!("hooks-{provider}"));
+        let settings = project.read("door/.agent-clockwork/settings.toml");
+        let settings = format!("{settings}[default]\nagent = \"{provider}\"\n");
+        project.write("door/.agent-clockwork/settings.toml", &settings);
+        project.is_started("peb-1");
+        project.change(FIRST, "in-progress", "new");
+        fs::remove_file(project.top.join("started")).unwrap();
+
+        let hooks = format!("door/.agent-clockwork/trees/door_cwk/{file}");
+        project.write(&hooks, "damaged");
+        let refusal = project.refusal("peb-1");
+        assert!(refusal.contains("hooks could not be written"), "{refusal}");
+        assert_eq!(project.read("started"), "");
+        assert_eq!(project.read(&hooks), "damaged");
+    }
+}
+
 #[test]
 fn a_started_task_has_an_agent_in_the_folder_of_agents() {
     let project = Project::new("first");

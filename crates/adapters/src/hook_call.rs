@@ -67,7 +67,8 @@ impl HookCall {
         })
     }
 
-    /// Return the command for the shell, or `None` if there is none.
+    /// Return the command for the shell, or `None` if the call does not name one where
+    /// this program is known to put it.
     pub fn shell_call(&self) -> Option<ShellCall> {
         let (line, folder) = match self.provider {
             Provider::Claude => ("/tool_input/command", "/cwd"),

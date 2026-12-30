@@ -205,6 +205,21 @@ fn git_is_refused_where_the_board_cannot_be_read() {
 }
 
 #[test]
+fn a_command_that_cannot_be_read_does_not_run() {
+    let project = Project::new("unread", "integrator");
+    for provider in ["claude", "agy", "opencode"] {
+        for payload in ["", "damaged", "{}", r#"{"tool_input": {"line": "make"}}"#] {
+            let line = format!("before-command --agent {provider}");
+            let answer = project.send(&line, payload);
+            assert!(
+                answer.contains("could not be read"),
+                "{provider} {payload}: {answer}"
+            );
+        }
+    }
+}
+
+#[test]
 fn half_an_emoji_in_a_call_does_not_let_a_command_through() {
     let project = Project::new("half", "reviewer");
     let refusal_of = |description: &str| {

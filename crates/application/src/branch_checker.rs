@@ -5,7 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use cwk_adapters::git::Checkout;
 use cwk_domain::board::Board;
-use cwk_domain::branch_blocker::{BranchBlocker, RequiredFiles};
+use cwk_domain::branch_blocker::BranchBlocker;
+use cwk_domain::failure::Result;
 use cwk_domain::names::{BranchName, TaskId};
 use cwk_domain::readiness::Readiness;
 use cwk_domain::stage::Stage;
@@ -20,10 +21,10 @@ pub struct BranchChecker<'a> {
 
 impl BranchChecker<'_> {
     /// Return what keeps each such task from starting.
-    pub fn blockers(&self, board: &Board) -> BTreeMap<TaskId, BranchBlocker> {
+    pub fn blockers(&self, board: &Board) -> Result<BTreeMap<TaskId, BranchBlocker>> {
         let mut blockers = BTreeMap::new();
         for task in board.tasks() {
-            if let Some(blocker) = self.blocker_of(task, board) {
+            if let Some(blocker) = self.blocker_of(task, board)? {
                 blockers.insert(task.id.clone(), blocker);
             }
         }
@@ -34,58 +35,64 @@ impl BranchChecker<'_> {
                     branch != self.base && board.can_branch_go_on(branch, &waiting);
             }
         }
-        blockers
+        Ok(blockers)
     }
 
-    /// Return what keeps `task` from starting, or `None` if no branch does.
-    pub fn blocker_of(&self, task: &Task, board: &Board) -> Option<BranchBlocker> {
+    /// Return what keeps `task` from starting, or `None` if no branch does. If git
+    /// cannot say, it fails: the task could start without the files it needs.
+    pub fn blocker_of(
+        &self,
+        task: &Task,
+        board: &Board,
+    ) -> Result<Option<BranchBlocker>> {
         if !may_be_held(task, board) {
-            return None;
+            return Ok(None);
         }
         let own = board.branch_of(task).filter(|own| *own != self.base);
         let Some(own) = own else {
-            return Some(BranchBlocker::Missing {
+            return Ok(Some(BranchBlocker::Missing {
                 goal: board.goal_to_name(task).clone(),
-            });
+            }));
         };
-        let has_begun = self.project.has_branch(own);
+        let has_begun = self.project.has_branch(own)?;
         let has_steps = |other: &Task| {
             board.branch_of(other) == Some(own) && !other.steps.is_empty()
         };
         if !has_begun && board.tasks().any(has_steps) {
-            let renamed = self.renamed(own, board.goal_to_name(task), board);
+            let renamed = self.renamed(own, board.goal_to_name(task), board)?;
             if renamed.is_some() {
-                return renamed;
+                return Ok(renamed);
             }
         }
         for needed in board.files_from_other_branches(task) {
-            if has_begun && self.project.has_commit(own, &needed.commit) {
+            if has_begun && self.project.has_commit(own, &needed.commit)? {
                 continue;
             }
-            if !self.project.has_commit(self.base, &needed.commit)
-                && !self.project.has_branch(&needed.branch)
-            {
-                let renamed = self.renamed(&needed.branch, &needed.goal, board);
+            let is_merged = self.project.has_commit(self.base, &needed.commit)?;
+            let is_gone = !self.project.has_branch(&needed.branch)?;
+            if !is_merged && is_gone {
+                let renamed = self.renamed(&needed.branch, &needed.goal, board)?;
                 if renamed.is_some() {
-                    return renamed;
+                    return Ok(renamed);
                 }
             }
             // The main branch gets the work first, and the branch of the task after it.
-            let (branch, into) = if !self.is_merged_or_gone(&needed) {
+            // A branch that is gone was merged, perhaps as one new commit, or given up.
+            let (branch, into) = if !is_merged && !is_gone {
                 (&needed.branch, self.base)
-            } else if has_begun && !self.project.contains(own, self.base) {
+            } else if has_begun && !self.project.contains(own, self.base)? {
                 (self.base, own)
             } else {
                 continue;
             };
-            return Some(BranchBlocker::Unmerged {
+            return Ok(Some(BranchBlocker::Unmerged {
                 source: needed.source.clone(),
                 branch: branch.clone(),
                 into: into.clone(),
                 is_under_way: false,
-            });
+            }));
         }
-        None
+        Ok(None)
     }
 
     /// Return the blocker for a branch that is gone, if it has another name now and is
@@ -95,21 +102,19 @@ impl BranchChecker<'_> {
         old: &BranchName,
         goal: &TaskId,
         board: &Board,
-    ) -> Option<BranchBlocker> {
-        let new = self.project.new_name_of(old)?;
-        (!self.project.contains(self.base, &new)).then(|| BranchBlocker::Renamed {
+    ) -> Result<Option<BranchBlocker>> {
+        let Some(new) = self.project.new_name_of(old)? else {
+            return Ok(None);
+        };
+        if self.project.contains(self.base, &new)? {
+            return Ok(None);
+        }
+        Ok(Some(BranchBlocker::Renamed {
             old: old.clone(),
             new,
             goal: goal.clone(),
             can_be_named: board.get(goal).is_some_and(|goal| !goal.stage.is_terminal()),
-        })
-    }
-
-    /// Return whether the work is in the main branch, or will not get there. Where the
-    /// other branch is gone it was merged, perhaps as one new commit, or given up.
-    fn is_merged_or_gone(&self, needed: &RequiredFiles) -> bool {
-        self.project.has_commit(self.base, &needed.commit)
-            || !self.project.has_branch(&needed.branch)
+        }))
     }
 }
 
