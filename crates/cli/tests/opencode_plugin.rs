@@ -105,24 +105,26 @@ fn a_new_conversation_is_reported_until_the_engine_has_heard_it() {
 }
 
 #[test]
-fn the_model_of_the_settings_is_set_once_it_can_be() {
+fn the_model_and_effort_of_the_settings_are_set_once_they_can_be() {
     let project = Project::new("plugin-model");
-    let model = |wanted: Value, session: Value| {
-        let options = json!({"fails": wanted["fails"], "model": wanted});
+    let set = |options: Value, session: Value| {
         let words =
             json!({"calls": [{}, {}, {}], "options": options, "session": session});
         play(&project, "prompt", &words, "--stdio")["switched"].clone()
     };
-    let wanted = json!({"providerID": "router", "id": "small"});
-    assert_eq!(model(wanted.clone(), json!({})), json!([wanted]));
-    assert_eq!(model(wanted.clone(), json!({"parentID": "ses_two"})), json!([]));
-    assert_eq!(model(wanted.clone(), json!({"model": wanted})), json!([]));
-    let low = json!({"providerID": "router", "id": "small", "variant": "low"});
-    assert_eq!(model(low.clone(), json!({"model": wanted})), json!([low]));
-    let mut failing = wanted.clone();
-    failing["fails"] = json!(true);
-    let failed = model(failing, json!({}));
-    assert_eq!(failed.as_array().unwrap().len(), 2, "{failed}");
+    let small = json!({"providerID": "router", "id": "small"});
+    let small_low = json!({"providerID": "router", "id": "small", "variant": "low"});
+    let of_window = json!({"model": small});
+    let wanted = json!({"model": small});
+    assert_eq!(set(wanted.clone(), json!({})), json!([small]));
+    assert_eq!(set(wanted.clone(), json!({"parentID": "ses_two"})), json!([]));
+    assert_eq!(set(wanted, of_window.clone()), json!([]));
+    let with_effort = json!({"model": small, "effort": "low"});
+    assert_eq!(set(with_effort, of_window.clone()), json!([small_low]));
+    assert_eq!(set(json!({"effort": "low"}), of_window.clone()), json!([small_low]));
+    assert_eq!(set(json!({}), of_window), json!([]));
+    let failing = json!({"model": small, "fails": true});
+    assert_eq!(set(failing, json!({})), json!([small, small]));
 }
 
 #[test]

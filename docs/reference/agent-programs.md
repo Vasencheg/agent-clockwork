@@ -12,7 +12,7 @@
 | Continues its earlier conversation | ✓ | ✓ | ✓ |
 | Checks each shell command with `cwk` | ✓ | ✓ | ✓ |
 | Learns about a stop while working | ✓ | ✓ | ✓ |
-| Supports `effort` | ✓ | ✓ | with a `model` |
+| Supports `effort` | ✓ | ✓ | ✓ |
 
 When a program **checks each shell command**, `cwk` can block git commands that the role does not allow, merges you have not approved, and work on a task that was stopped. The check reads only the command line. It prevents mistakes, but a program can get around it, so it does not protect your machine from an agent. For that, see [Run agents in a container](../guides/agents-in-a-container.md).
 
@@ -54,8 +54,8 @@ To use it, [install OpenCode](https://opencode.ai/docs) version 2.7 or later and
 
 What is different from the other two:
 
-- Write its `model` as `provider/model`, as in `openrouter/qwen/qwen4-35b-a3b`. `opencode models` lists them.
-- `effort` is a variant of a model there, so it needs `model` beside it. Which efforts a model has depends on the model.
+- Write its `model` as `provider/model`, as in `openrouter/qwen/qwen4-35b-a3b`. `opencode models` lists them. Without a `model`, it is the one in your settings of OpenCode, or one that OpenCode chooses. See which one that is before you leave it out.
+- `effort` is a variant of a model there, and some models have none. Leave `effort` out for those.
 - An agent cannot use the automations of OpenCode. They run shell commands later, without a check.
 - Nothing is written into your project for it. An OpenCode that you start yourself, or that an agent starts, is not checked.
 

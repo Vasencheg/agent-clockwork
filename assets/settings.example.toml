@@ -11,7 +11,7 @@
 [default]
 agent = "claude"            # claude, agy, opencode
 #model = "haiku"            # as the agent calls it; without it the agent chooses
-#effort = "low"             # low, medium, high, xhigh, max; opencode needs a model too
+#effort = "low"             # low, medium, high, xhigh, max; not every model takes it
 
 # The agent for one role. What is not said here comes from [default].
 #[roles.architect]

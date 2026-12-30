@@ -139,12 +139,11 @@ pub fn settings_variable(
             if let Some(model) = &setup.model {
                 let model = model.to_string();
                 let (provider, id) = model.split_once('/').unwrap_or_default();
-                let mut wanted = json!({ "providerID": provider, "id": id });
-                if let Some(effort) = setup.effort {
-                    wanted["variant"] = json!(effort.as_text());
-                }
-                options["model"] = wanted;
+                options["model"] = json!({ "providerID": provider, "id": id });
                 settings["model"] = json!(model);
+            }
+            if let Some(effort) = setup.effort {
+                options["effort"] = json!(effort.as_text());
             }
             if let Some(session) = session.filter(|session| session.is_resumed) {
                 options["resumed"] =
@@ -177,18 +176,10 @@ pub fn trusts(provider: Provider, folder: &Path) -> bool {
 
 /// Return what a setup asks for that the program cannot do, or `None`.
 pub fn unsupported(setup: &Setup) -> Option<&'static str> {
-    if setup.provider != Provider::Opencode {
-        return None;
-    }
-    match &setup.model {
-        Some(model) if !is_model_of_opencode(&model.to_string()) => {
-            Some("a model of opencode is written as `provider/model`")
-        }
-        None if setup.effort.is_some() => {
-            Some("opencode has an effort only together with a model")
-        }
-        _ => None,
-    }
+    let model =
+        setup.model.as_ref().filter(|_| setup.provider == Provider::Opencode)?;
+    let because = "a model of opencode is written as `provider/model`";
+    (!is_model_of_opencode(&model.to_string())).then_some(because)
 }
 
 /// Return whether a name is `provider/model`. What follows a `#` there is the effort,

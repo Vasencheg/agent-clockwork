@@ -310,8 +310,6 @@ fn opencode_gets_its_model_and_the_hooks_with_the_start() {
         let text = format!("{settings}[default]\nagent = \"opencode\"\n{lines}");
         project.write("door/.agent-clockwork/settings.toml", &text);
     };
-    setup("effort = \"low\"\n");
-    assert!(project.refusal("peb-1").contains("only together with a model"));
     for model in ["qwen", "a/b#high", "/b"] {
         setup(&format!("model = \"{model}\"\n"));
         let refusal = project.refusal("peb-1");
@@ -331,8 +329,9 @@ fn opencode_gets_its_model_and_the_hooks_with_the_start() {
     assert_eq!(content["model"], "router/qwen/small");
     assert_eq!(content["automations"], false);
     let plugin = &content["plugins"][0];
-    let options = json!({"providerID": "router", "id": "qwen/small", "variant": "low"});
-    assert_eq!(plugin["options"], json!({"model": options}));
+    let options =
+        json!({"model": {"providerID": "router", "id": "qwen/small"}, "effort": "low"});
+    assert_eq!(plugin["options"], options);
     let folder = PathBuf::from(plugin["package"].as_str().unwrap());
     assert!(folder.join("index.js").is_file());
     let skills = PathBuf::from(content["skills"][0].as_str().unwrap());

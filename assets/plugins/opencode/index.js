@@ -129,10 +129,13 @@ async function goOn(ctx, { sessionID, text }) {
 
 /** Set the model and the effort of the settings, which the window may have changed. */
 async function setModel(ctx, session) {
-  const { providerID, id, variant } = ctx.options?.model ?? {}
-  if (!id) return
+  const { model, effort } = ctx.options ?? {}
   const current = session.model
+  // Without a model in the settings it is the one that the window has chosen.
+  const { providerID, id } = model ?? current ?? {}
+  if (!id) return
   const isSame = current?.providerID === providerID && current?.id === id
-  if (isSame && (!variant || current.variant === variant)) return
-  await ctx.session.switchModel({ sessionID: session.id, model: { providerID, id, variant } })
+  if (isSame && (!effort || current.variant === effort)) return
+  const wanted = { providerID, id, ...(effort && { variant: effort }) }
+  await ctx.session.switchModel({ sessionID: session.id, model: wanted })
 }
