@@ -20,6 +20,7 @@ use cwk_domain::prompt::render;
 use cwk_domain::room::Room;
 use cwk_operations::room as room_operation;
 
+use crate::agent_monitor::state_text;
 use crate::bookkeeping;
 use crate::conversation_choice::choose_conversation;
 use crate::library::Library;
@@ -129,16 +130,15 @@ impl RoomKeeper<'_> {
             AgentStatus::Exited { .. } | AgentStatus::NotStarted => {
                 self.launch(host, room, text, because)
             }
-            AgentStatus::Unreported { because }
-            | AgentStatus::Untracked { because }
-            | AgentStatus::Unreachable { because } => {
-                fail(format!("the planner in the room cannot be told: {because}"))
-            }
             AgentStatus::Starting
             | AgentStatus::Working { .. }
             | AgentStatus::Blocked { .. }
-            | AgentStatus::Faulted { .. } => {
-                fail("the planner is in the room and cannot be told there.")
+            | AgentStatus::Faulted { .. }
+            | AgentStatus::Unreported { .. }
+            | AgentStatus::Untracked { .. }
+            | AgentStatus::Unreachable { .. } => {
+                let state = state_text(status);
+                fail(format!("the planner in the room cannot be told: {state}."))
             }
         }
     }

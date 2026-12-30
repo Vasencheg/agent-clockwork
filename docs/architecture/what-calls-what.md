@@ -63,7 +63,7 @@ Where `application` needs formatted prompts or notices from the upper layer, it 
 | `bookkeeping.rs` | `write_down`, `write_down_change` | the journal, then a commit of the board on its own branch |
 | `aftermath.rs` | `Aftermath` | post-save steps: stop finished agents, announce updates, clean up |
 | `agent_launcher.rs` | `AgentLauncher`, `Instructions`, `FailedLaunch` | start or message an agent, then save task state |
-| `agent_monitor.rs` | `live_agents`, `waiting_for_news` | query host status for active tasks and idle resuming tasks |
+| `agent_monitor.rs` | `live_agents`, `waiting_for_news`, `state_text` | query host status for active tasks and idle resuming tasks; say why an agent cannot be told now |
 | `agent_programs.rs` | `AgentPrograms`, `setup_of` | which agent program each role uses and whether it is installed |
 | `agent_updates.rs` | `AgentUpdates`, `news_text`, `changes_text` | deliver answers, lifted stops, returns and stop notices |
 | `branch_checker.rs` | `BranchChecker`, `may_be_held` | check git for missing branches and unmerged required files |

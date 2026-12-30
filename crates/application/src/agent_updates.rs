@@ -20,6 +20,7 @@ use cwk_domain::room::Room;
 use cwk_domain::stage::Stage;
 use cwk_domain::task::Task;
 
+use crate::agent_monitor::state_text;
 use crate::bookkeeping;
 use crate::folders::Folders;
 use crate::room_keeper::RoomKeeper;
@@ -324,21 +325,7 @@ impl AgentUpdates<'_> {
 
     /// Say why an agent cannot be told now, and whether it is told later.
     fn delay_reason(&self, status: &AgentStatus) -> String {
-        let reason = match status {
-            AgentStatus::Starting | AgentStatus::Working { .. } => "the agent is busy",
-            AgentStatus::Blocked { .. } => {
-                "the agent waits at a dialog in its terminal"
-            }
-            AgentStatus::Faulted { .. } => {
-                "the agent stopped on an error, see its terminal"
-            }
-            AgentStatus::Idle { .. }
-            | AgentStatus::Exited { .. }
-            | AgentStatus::NotStarted
-            | AgentStatus::Unreported { .. }
-            | AgentStatus::Untracked { .. }
-            | AgentStatus::Unreachable { .. } => "the state of the agent is not known",
-        };
+        let reason = state_text(status);
         if motor::running(self.root).is_some() {
             format!("{reason}; it is told once it waits for a message")
         } else {
