@@ -38,4 +38,4 @@ rustup target add x86_64-unknown-linux-musl
 
 ## The landing page
 
-[`site/`](../../site/index.html) is the page at [vasencheg.github.io/agent-clockwork](https://vasencheg.github.io/agent-clockwork/). [`page.yml`](../../.github/workflows/page.yml) publishes it whenever it or a picture in [`docs/images/`](../images/) changes on `main`, without waiting for a release. So it tells only of what is released.
+[`site/`](../../site/index.html) is the page at [vasencheg.github.io/agent-clockwork](https://vasencheg.github.io/agent-clockwork/). [`page.yml`](../../.github/workflows/page.yml) publishes it whenever it or a picture in [`docs/images/`](../images/) changes on `main`, without waiting for a release. So it tells only of what is released. The version on it is that of the latest release: [`name-version.sh`](../../.github/name-version.sh) writes it in, and a new release publishes the page again.
