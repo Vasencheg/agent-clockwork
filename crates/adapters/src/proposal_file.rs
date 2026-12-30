@@ -9,6 +9,11 @@ use serde_json::{Map, Value, json};
 
 use crate::fenced::{self, Fields};
 
+// What the file says about the resolution of a proposal.
+const OPEN: &str = "open";
+const ACCEPTED: &str = "accepted";
+const REJECTED: &str = "rejected";
+
 /// Return the text of the file of a proposal.
 pub fn write(proposal: &Proposal) -> String {
     let mut header = Map::new();
@@ -22,12 +27,12 @@ pub fn write(proposal: &Proposal) -> String {
     set(
         "resolution",
         match &proposal.resolution {
-            Resolution::Open => json!({"state": "open"}),
+            Resolution::Open => json!({"state": OPEN}),
             Resolution::Accepted(task) => {
-                json!({"state": "accepted", "became": task.to_string()})
+                json!({"state": ACCEPTED, "became": task.to_string()})
             }
             Resolution::Rejected(reason) => {
-                json!({"state": "rejected", "because": reason})
+                json!({"state": REJECTED, "because": reason})
             }
         },
     );
@@ -54,9 +59,9 @@ pub fn read(text: &str) -> Result<Proposal> {
 
 fn read_resolution(fields: &Fields) -> Result<Resolution> {
     match fields.text("state")? {
-        "open" => Ok(Resolution::Open),
-        "accepted" => Ok(Resolution::Accepted(TaskId::new(fields.text("became")?)?)),
-        "rejected" => Ok(Resolution::Rejected(fields.text("because")?.to_string())),
+        OPEN => Ok(Resolution::Open),
+        ACCEPTED => Ok(Resolution::Accepted(TaskId::new(fields.text("became")?)?)),
+        REJECTED => Ok(Resolution::Rejected(fields.text("because")?.to_string())),
         word => fail(format!("'{word}' is not a known state of a proposal")),
     }
 }

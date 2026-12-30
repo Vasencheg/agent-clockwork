@@ -14,16 +14,12 @@ pub enum Stage {
 }
 
 impl Stage {
+    pub const ALL: [Stage; 5] =
+        [Stage::New, Stage::InProgress, Stage::Fixed, Stage::Closed, Stage::Abandoned];
+
     /// Return the stage that a task file names, or `None`.
     pub fn from_text(word: &str) -> Option<Stage> {
-        match word {
-            "new" => Some(Stage::New),
-            "in-progress" => Some(Stage::InProgress),
-            "fixed" => Some(Stage::Fixed),
-            "closed" => Some(Stage::Closed),
-            "wont-fix" => Some(Stage::Abandoned),
-            _ => None,
-        }
+        Stage::ALL.into_iter().find(|stage| stage.recorded_name() == word)
     }
 
     /// Return the word for a reader. A task file says `wont-fix` for `abandoned`.
