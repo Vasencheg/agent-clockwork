@@ -51,10 +51,11 @@ pub fn hand_off(
             role = task.role
         ));
     }
-    if let Some(halt) = &task.stopped_by {
-        let because =
-            format!("{id} is stopped: {}.", halt.reason.trim_end_matches('.'));
-        return Err(Failure::new(because).with(Remedy::WaitForLift(id.clone())));
+    task.check_may_run_commands()?;
+    if task.pending_question().is_some() {
+        return fail(format!(
+            "{id} has a question that is not answered. Hand it over after the answer."
+        ));
     }
     let mut begun = Change::default();
     if room.is_some_and(|role| board.is_planned_in_room(task, role)) {

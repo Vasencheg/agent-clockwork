@@ -48,6 +48,8 @@ For a verdict, the options are exactly these, and the reasons go in the report:
 ```
 
 Rules:
+- While a question on the task has no answer, nothing is handed over. End your turn: the
+  answer comes to you.
 - Deliver every contract the task lists and no other, `--delivers` once for each.
   Something extra goes in the report. Without contracts, leave out `--delivers`, `--how`
   and `--source`.

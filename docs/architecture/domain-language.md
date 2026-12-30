@@ -208,7 +208,7 @@ One thing is stored that could be computed: a `Claim`. Another project cannot se
 - Work that is sent back delivers nothing any more, and a yes to its merge does not count any more. All of it changes in one write.
 - Nothing is handed over while a changed file is not committed.
 - The person is asked at most twice on one task. After that a planner is asked, and where there is none the question is refused.
-- A question is asked only on work that is not finished.
+- A question is asked only on work that is not finished, and nothing is handed over while its question has no answer.
 - A stop does not change the stage. A question does not either. When the stop is lifted or the question answered, a task in progress goes back to `new`, and a goal stays as it is.
 - A name of a contract is there once in a task.
 - What a task asks for changes only before an agent has begun it.
