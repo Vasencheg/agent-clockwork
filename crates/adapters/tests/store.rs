@@ -66,6 +66,24 @@ fn nothing_is_written_when_one_file_changed_meanwhile() {
 }
 
 #[test]
+fn a_change_that_cannot_be_written_whole_is_taken_back() {
+    let board = TemporaryBoard::new("half");
+    Store::read(board.root()).unwrap().save(&change_of(&["peb-1", "peb-3"])).unwrap();
+    let before = fs::read_to_string(board.file("peb-1")).unwrap();
+    // Where the new text of the third file is put before it takes its place.
+    let unfinished = format!("tasks/peb-3.md.{}.writing", process::id());
+    fs::create_dir(board.root().join(unfinished)).unwrap();
+
+    let mut change = change_of(&["peb-1", "peb-2", "peb-3"]);
+    for task in &mut change.tasks {
+        task.title = "Closed".to_string();
+    }
+    assert!(Store::read(board.root()).unwrap().save(&change).is_err());
+    assert_eq!(fs::read_to_string(board.file("peb-1")).unwrap(), before);
+    assert!(!board.file("peb-2").exists());
+}
+
+#[test]
 fn a_file_that_somebody_made_meanwhile_is_not_overwritten() {
     let board = TemporaryBoard::new("made");
     let store = Store::read(board.root()).unwrap();

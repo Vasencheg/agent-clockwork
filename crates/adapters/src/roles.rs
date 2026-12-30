@@ -4,7 +4,6 @@
 //! takes the place of one of the engine with the same name.
 
 use std::collections::BTreeMap;
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use cwk_domain::failure::{Failure, Result, fail};
@@ -16,7 +15,7 @@ use serde_json::Value;
 
 use crate::assets;
 use crate::fenced::{self, Fields};
-use crate::store::{file_failure, files_in, read_text, write_in_folder, write_text};
+use crate::store::{files_in, read_text, write_all};
 
 /// The roles of a board, each with where it comes from.
 pub type SourcedRoles = BTreeMap<RoleName, (Role, RoleSource)>;
@@ -67,22 +66,9 @@ pub fn save(root: &Path, offers: &[RoleOffer]) -> Result<()> {
                 path.display()
             ));
         }
-        let previous = path.exists().then(|| read_text(&path)).transpose()?;
-        changes.push((path, text, previous));
+        changes.push((path, Some(text.clone())));
     }
-    for (position, (path, text, _)) in changes.iter().enumerate() {
-        if let Err(failure) = write_in_folder(path, text) {
-            for (path, _, previous) in &changes[..position] {
-                match previous {
-                    Some(previous) => write_text(path, previous)?,
-                    None => fs::remove_file(path)
-                        .map_err(|error| file_failure(path, &error))?,
-                }
-            }
-            return Err(failure);
-        }
-    }
-    Ok(())
+    write_all(&changes)
 }
 
 fn path_name(path: &Path) -> String {

@@ -7,22 +7,23 @@ mod project;
 use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
-use std::process::Stdio;
+use std::process::{Output, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs, process, thread};
 
 use project::isolated;
 use serde_json::{Value, json};
 
-/// A project with a board and one task in progress, removed at the end of its test.
-struct Project(PathBuf);
+/// A project with a board and one task in progress for an agent in that role, removed at the
+/// end of its test.
+struct Project(PathBuf, &'static str);
 
 impl Project {
-    fn new(name: &str, role: &str) -> Project {
+    fn new(name: &str, role: &'static str) -> Project {
         let folder = env::temp_dir().join(format!("cwk-hook-{name}-{}", process::id()));
         fs::create_dir_all(folder.join(".agent-clockwork/tasks")).unwrap();
         fs::create_dir_all(folder.join("machine")).unwrap();
-        let project = Project(folder.canonicalize().unwrap());
+        let project = Project(folder.canonicalize().unwrap(), role);
         project.write(".agent-clockwork/settings.toml", "[git]\nbase = \"main\"\n");
         let task = json!({
             "id": "peb-1", "title": "Door", "role": role, "kind": "task",
@@ -67,21 +68,26 @@ impl Project {
     }
 
     fn send(&self, line: &str, payload: &str) -> String {
-        let role = if line.contains("reviewer") { "reviewer" } else { "integrator" };
+        let output = self.output(line, payload);
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8(output.stdout).unwrap()
+    }
+
+    fn output(&self, line: &str, payload: &str) -> Output {
         let mut cwk = isolated(env!("CARGO_BIN_EXE_cwk"), &self.0)
             .arg("hook")
             .args(line.split(' ').take(3))
             .current_dir(&self.0)
             .env("CWK_MACHINE", self.0.join("machine"))
             .env("CWK_TASK_ID", "peb-1")
-            .env("CWK_ROLE", role)
+            .env("CWK_ROLE", self.1)
             .env("CWK_RULES", "first")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
             .unwrap();
         cwk.stdin.take().unwrap().write_all(payload.as_bytes()).unwrap();
-        String::from_utf8(cwk.wait_with_output().unwrap().stdout).unwrap()
+        cwk.wait_with_output().unwrap()
     }
 
     /// Return what `claude` is told at the start of that conversation.
@@ -201,7 +207,10 @@ fn git_is_refused_where_the_board_cannot_be_read() {
     let project = Project::new("damaged", "integrator");
     project.write(".agent-clockwork/tasks/peb-1.md", "damaged");
     assert!(project.refusal("git merge x").contains("is not known"));
-    assert_eq!(project.refusal("make"), "");
+    // The hook fails for any other command, and prints no refusal: `claude` runs it.
+    let payload = json!({"tool_input": {"command": "make"}}).to_string();
+    let output = project.output("before-command --agent claude", &payload);
+    assert!(!output.status.success() && output.stdout.is_empty(), "{output:?}");
 }
 
 #[test]

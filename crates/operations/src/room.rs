@@ -28,9 +28,9 @@ pub fn open(
     let Some(room) = room else {
         return Ok(Room { id: new, role: planner(asked, roles)?, conversation: None });
     };
-    let is_role_here = roles.contains_key(&room.role);
+    let still_plans = roles.get(&room.role).is_some_and(|role| role.plans);
     match asked {
-        Some(_) if !is_role_here => {
+        Some(_) if !still_plans => {
             Ok(Room { role: planner(asked, roles)?, conversation: None, ..room })
         }
         Some(asked) if *asked != room.role => {
@@ -38,9 +38,9 @@ pub fn open(
                 format!("the room belongs to {}, and a board has only one.", room.role);
             Err(Failure::new(because).with(Remedy::OpenRoom))
         }
-        _ if !is_role_here => {
+        _ if !still_plans => {
             let because = format!(
-                "the room belongs to {}, and that role is no longer on this board.",
+                "the room belongs to {}, and that role does not plan on this board any more.",
                 room.role
             );
             Err(Failure::new(because).with(Remedy::ChooseRoomRole))

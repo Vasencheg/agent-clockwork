@@ -175,6 +175,16 @@ fn a_role_that_cannot_be_written_takes_the_others_back() {
 }
 
 #[test]
+fn roles_that_were_taken_are_not_refused_because_of_the_journal() {
+    let project = Project::new("install-journal");
+    offer(&project, "shelf", "painter", "Paints doors", "");
+    fs::create_dir(project.top.join(BOARD).join("journal.jsonl")).unwrap();
+    let shown = install(&project, &[]);
+    assert!(shown.contains("that was not written down"), "{shown}");
+    assert!(has_role(&project, "painter"));
+}
+
+#[test]
 fn a_repository_cannot_have_a_program_of_the_person_run() {
     let project = Project::new("install-filter");
     offer(&project, "shelf", "painter", "Paints doors", "");

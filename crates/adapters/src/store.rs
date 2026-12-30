@@ -74,15 +74,7 @@ impl Store {
         }
         let _lock = lock_alone(&self.root)?;
         self.check_unchanged(files.iter().map(|(path, _)| path))?;
-        for (path, text) in &files {
-            match text {
-                Some(text) => write_in_folder(path, text)?,
-                None => {
-                    fs::remove_file(path).map_err(|error| file_failure(path, &error))?
-                }
-            }
-        }
-        Ok(())
+        write_all(&files)
     }
 
     /// Refuse files that were changed, made or removed since they were read.
@@ -224,6 +216,39 @@ pub fn write_in_folder(path: &Path, text: &str) -> Result<()> {
         make_folder(folder)?;
     }
     write_text(path, text)
+}
+
+/// Write all of these files, or remove those without a text. If one fails, the others
+/// are put back as they were.
+pub fn write_all(files: &[(PathBuf, Option<String>)]) -> Result<()> {
+    let mut before = Vec::new();
+    for (path, _) in files {
+        let text = if path.exists() { Some(read_text(path)?) } else { None };
+        before.push((path, text));
+    }
+    for (position, (path, text)) in files.iter().enumerate() {
+        let Err(failure) = write_or_remove(path, text.as_deref()) else {
+            continue;
+        };
+        let mut because = failure.because;
+        for (path, text) in &before[..position] {
+            if let Err(failure) = write_or_remove(path, text.as_deref()) {
+                because.push_str(&format!(" And it was not put back: {failure}"));
+            }
+        }
+        return Err(Failure { because, ..failure });
+    }
+    Ok(())
+}
+
+fn write_or_remove(path: &Path, text: Option<&str>) -> Result<()> {
+    match text {
+        Some(text) => write_in_folder(path, text),
+        None if path.exists() => {
+            fs::remove_file(path).map_err(|error| file_failure(path, &error))
+        }
+        None => Ok(()),
+    }
 }
 
 /// Write a file so that no reader sees half of it: a new one takes its place.

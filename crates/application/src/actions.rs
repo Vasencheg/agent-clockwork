@@ -358,7 +358,7 @@ impl Actions {
         let checks = library.check_roles(offers.iter().map(|offer| &offer.role))?;
         let lock = store::lock_alone(&self.root)?;
         let roles = library.roles()?;
-        let installation =
+        let mut installation =
             role::install(offers, checks, &roles, may_replace, &self.actor)?;
         roles::save(&self.root, &installation.taken)?;
         drop(lock);
@@ -367,7 +367,11 @@ impl Actions {
             .iter()
             .map(|offer| Event::RoleInstalled { role: offer.role.name.clone() });
         let events: Vec<Event> = installed.collect();
-        bookkeeping::write_down(&self.root, &events, self.typed_at.as_deref())?;
+        // They are installed by now, so a fault here is no refusal.
+        let written =
+            bookkeeping::write_down(&self.root, &events, self.typed_at.as_deref());
+        let warning = |failure| format!("that was not written down: {failure}");
+        installation.warnings.extend(written.err().map(warning));
         Ok(installation)
     }
 
