@@ -2,12 +2,15 @@
 
 #![allow(clippy::unwrap_used)] // A test may end at a value it did not expect.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use cwk_domain::actor::Actor;
+use cwk_domain::agent_status::AgentStatuses;
 use cwk_domain::board::Board;
+use cwk_domain::call::{CallReason, CallSources};
 use cwk_domain::contract::{BuiltOn, Contract, ContractRef, Delivery, Provenance};
 use cwk_domain::names::{BranchName, RoleName, TaskId};
+use cwk_domain::proposal::ProposalMap;
 use cwk_domain::question::{Answer, Audience, MergeRequest, Question};
 use cwk_domain::stage::Stage;
 use cwk_domain::task::{Step, Task};
@@ -129,4 +132,45 @@ fn consent_to_a_merge_does_not_outlast_the_work() {
     let task = Task { question: Some(question), ..producer("peb-1") };
     let returned = task.moved(Stage::New, "", "Not so").unwrap().task;
     assert_eq!(returned.question, None);
+}
+
+#[test]
+fn a_goal_waits_for_other_work_only_once_all_beneath_it_is_finished() {
+    let waits = |deepest: Stage| {
+        let goal = task("peb-1", Stage::Fixed);
+        let board = Board::new(vec![
+            goal.clone(),
+            beneath("peb-1", built_on("peb-2", "peb-9")),
+            beneath("peb-1", task("peb-3", Stage::Fixed)),
+            beneath("peb-3", task("peb-4", deepest)),
+            producer("peb-9"),
+        ]);
+        board.unaccepted_producers(&goal).is_some()
+    };
+    assert!(!waits(Stage::InProgress));
+    assert!(waits(Stage::Fixed));
+}
+
+#[test]
+fn outdated_work_is_called_out_once_all_beneath_its_goal_is_finished() {
+    let is_called = |deepest: Stage| {
+        let board = Board::new(vec![
+            task("peb-1", Stage::InProgress),
+            beneath("peb-1", built_on("peb-2", "peb-9")),
+            beneath("peb-1", task("peb-3", Stage::Fixed)),
+            beneath("peb-3", task("peb-4", deepest)),
+            Task { sent_back: 1, ..producer("peb-9") },
+        ]);
+        let sources = CallSources {
+            board: &board,
+            agents: &AgentStatuses::new(),
+            room: None,
+            proposals: &ProposalMap::new(),
+            blockers: &BTreeMap::new(),
+            failed_starts: &BTreeMap::new(),
+        };
+        sources.pending().iter().any(|call| call.reason == CallReason::OutOfDate)
+    };
+    assert!(!is_called(Stage::InProgress));
+    assert!(is_called(Stage::Fixed));
 }

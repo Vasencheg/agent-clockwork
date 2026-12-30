@@ -10,6 +10,8 @@ use cwk_presenters::refusal;
 use cwk_presenters::text::Text;
 use cwk_presenters::theme;
 
+use crate::arguments;
+
 /// The width of a line where nothing says how wide the terminal is.
 const DEFAULT_WIDTH: usize = 80;
 
@@ -63,7 +65,11 @@ impl Console {
 
     /// Print why something was not done.
     pub fn refuse(&self, failure: &Failure) {
-        let because = refusal::for_person(failure);
+        let because = if arguments::is_terminal_of_agent() {
+            refusal::for_agent(failure)
+        } else {
+            refusal::for_person(failure)
+        };
         self.write(&Block::Text(theme::refused(&because)), io::stderr());
     }
 

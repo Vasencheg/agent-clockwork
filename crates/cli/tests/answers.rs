@@ -56,6 +56,8 @@ fn what_cannot_be_sent_is_kept_in_its_file() {
         (format!("{}; kill -9 $$", writes("Green.")), "ended with code 137"),
         (format!("{}; echo more >> \"$1\"", writes("Green.")), "was changed"),
         ("echo more >> \"$1\"".to_string(), "was changed"),
+        // The file is there and is no text.
+        ("rm \"$1\"; mkdir \"$1\"".to_string(), "cannot be read"),
     ];
     for (place, (editor, because)) in editors.iter().enumerate() {
         let shown = project.type_at(&["answer"], "a\n", editor);

@@ -332,3 +332,24 @@ fn a_stopped_task_keeps_its_slot_while_it_can_change_files() {
     assert_eq!(reason(resting(), folder(&["a.c"])), Some(files));
     assert_eq!(reason(resting(), None), Some(HoldReason::UnreadableFolder));
 }
+
+#[test]
+fn a_goal_gives_its_folder_to_the_work_at_any_depth_beneath_it() {
+    let goal = Task {
+        stage: Stage::InProgress,
+        branch: Some(branch("feat/one")),
+        ..task("doo-1", Priority::Normal)
+    };
+    let finished =
+        Task { stage: Stage::Fixed, ..part("doo-2", "doo-1", Priority::Normal) };
+    let deepest = Task {
+        branch: Some(branch("feat/two")),
+        ..part("doo-3", "doo-2", Priority::Normal)
+    };
+    let board = Board::new(vec![goal, finished, deepest]);
+    let plan = plan(&board, |conditions| {
+        conditions.slots = 2;
+        conditions.worktree_pool = Some(pool(1, &["feat/one"]));
+    });
+    assert_eq!(plan.starting, [id("doo-3")]);
+}

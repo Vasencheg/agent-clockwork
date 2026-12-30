@@ -204,12 +204,11 @@ pub fn plan_record(task: &Task, role: &RoleName) -> String {
 pub fn is_record_ended(record: &str, before: &Task, after: &Task) -> bool {
     let mut parts = record.split('|').skip(1);
     let task = parts.next();
-    let ended = match parts.next() {
-        Some("ASKED") => after.question != before.question,
-        Some("STOPPED") => after.stopped_by != before.stopped_by,
-        _ => false,
-    };
-    ended && task == Some(after.id.to_string().as_str())
+    let reason = parts.next();
+    let is_about = |expected: CallReason| reason == Some(expected.recorded_name());
+    let is_ended = (is_about(CallReason::Asked) && after.question != before.question)
+        || (is_about(CallReason::Stopped) && after.stopped_by != before.stopped_by);
+    is_ended && task == Some(after.id.to_string().as_str())
 }
 
 /// Return the calls that the planner of a goal would get if it were there.

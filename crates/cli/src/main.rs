@@ -41,7 +41,7 @@ use cwk_presenters::motor as motor_view;
 use cwk_presenters::resources as resource_view;
 use cwk_presenters::settings as settings_view;
 use cwk_presenters::text::Text;
-use cwk_presenters::{agent, change, proposals, theme};
+use cwk_presenters::{agent, change, proposals, refusal, theme};
 
 use arguments::Arguments;
 use console::Console;
@@ -92,7 +92,11 @@ fn main() -> ExitCode {
         }
         Typed::Mistyped(because, command) => {
             console.refuse(&Failure::new(because));
-            console.print_aside(help_view::as_usage(&command));
+            console.print_aside(if arguments::is_terminal_of_agent() {
+                theme::note(refusal::WHERE_COMMANDS_ARE)
+            } else {
+                help_view::as_usage(&command)
+            });
             ExitCode::from(MISTYPED)
         }
         Typed::Command(path, line) => match run(&console, &path.join(" "), line) {

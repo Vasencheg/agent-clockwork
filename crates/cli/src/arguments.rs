@@ -325,6 +325,12 @@ fn default_board() -> PathBuf {
     if board.exists() || own.is_empty() { board } else { PathBuf::from(own) }
 }
 
+/// Return whether an agent was started in this terminal. What is refused there is said
+/// with the skill, also after a command for a person.
+pub fn is_terminal_of_agent() -> bool {
+    !variable(variables::ROLE).is_empty()
+}
+
 fn variable(name: &str) -> String {
     env::var(name).unwrap_or_default().trim().to_string()
 }

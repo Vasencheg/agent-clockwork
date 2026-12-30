@@ -5,7 +5,7 @@
 use chrono::{DateTime, SecondsFormat, Utc};
 use cwk_domain::actor::Actor;
 use cwk_domain::contract::{
-    BuiltOn, Contract, ContractRef, ContractType, Delivery, Provenance,
+    BuiltOn, Contract, ContractRef, ContractType, Delivery, Provenance, ProvenanceKind,
 };
 use cwk_domain::failure::{Failure, Result, fail};
 use cwk_domain::names::{BranchName, ContractName, ResourceId, RoleName, TaskId};
@@ -123,13 +123,15 @@ fn write_contract(contract: &Contract) -> Value {
 
 fn write_delivery(delivery: &Delivery) -> Map<String, Value> {
     let (kind, source, commit) = match &delivery.provenance {
-        Provenance::Code { source, commit } => ("code", source, Some(commit)),
-        Provenance::Hand { source } => ("hand", source, None),
-        Provenance::Outside { source } => ("outside", source, None),
+        Provenance::Code { source, commit } => {
+            (ProvenanceKind::Code, source, Some(commit))
+        }
+        Provenance::Hand { source } => (ProvenanceKind::Hand, source, None),
+        Provenance::Outside { source } => (ProvenanceKind::Outside, source, None),
     };
     let mut fields = Map::new();
     fields.insert("value".to_string(), json!(delivery.value));
-    fields.insert("by".to_string(), json!(kind));
+    fields.insert("by".to_string(), json!(kind.as_text()));
     fields.insert("source".to_string(), json!(source));
     if let Some(commit) = commit {
         fields.insert("commit".to_string(), json!(commit));
@@ -268,19 +270,15 @@ fn read_contract(fields: &Fields) -> Result<Contract> {
 fn read_delivery(fields: &Fields) -> Result<Delivery> {
     let word = fields.text("by")?;
     let source = fields.text("source")?.to_string();
-    let provenance = match word {
-        "code" => Some(Provenance::Code {
-            source,
-            commit: fields.text("commit")?.to_string(),
-        }),
-        "hand" => Some(Provenance::Hand { source }),
-        "outside" => Some(Provenance::Outside { source }),
-        _ => None,
+    let kind = ProvenanceKind::from_text(word);
+    let provenance = match known(kind, word, "way to make a value")? {
+        ProvenanceKind::Code => {
+            Provenance::Code { source, commit: fields.text("commit")?.to_string() }
+        }
+        ProvenanceKind::Hand => Provenance::Hand { source },
+        ProvenanceKind::Outside => Provenance::Outside { source },
     };
-    let delivery = Delivery {
-        value: fields.text("value")?.to_string(),
-        provenance: known(provenance, word, "way to make a value")?,
-    };
+    let delivery = Delivery { value: fields.text("value")?.to_string(), provenance };
     delivery.checked()
 }
 
