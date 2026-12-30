@@ -18,7 +18,7 @@ use cwk_domain::resource::ResourceMap;
 use cwk_domain::stage::Stage;
 use cwk_domain::task::Task;
 
-use crate::branch_checker::{BranchChecker, may_be_held};
+use crate::branch_checker::BranchChecker;
 use crate::folders::Folders;
 use crate::overview::or_default;
 use crate::resources::with_shared;
@@ -77,7 +77,7 @@ fn blocker_of(
     task: &Task,
     board: &Board,
 ) -> Result<Option<BranchBlocker>> {
-    if !may_be_held(task, board) {
+    if !board.is_ready_to_start(task) {
         return Ok(None);
     }
     let settings = Settings::read(root)?;

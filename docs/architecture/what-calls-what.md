@@ -66,7 +66,7 @@ Where `application` needs formatted prompts or notices from the upper layer, it 
 | `agent_monitor.rs` | `live_agents`, `waiting_for_news`, `state_text` | query host status for active tasks and idle resuming tasks; say why an agent cannot be told now |
 | `agent_programs.rs` | `AgentPrograms`, `setup_of` | which agent program each role uses and whether it is installed |
 | `agent_updates.rs` | `AgentUpdates`, `news_text`, `changes_text` | deliver answers, lifted stops, returns and stop notices |
-| `branch_checker.rs` | `BranchChecker`, `may_be_held` | check git for missing branches and unmerged required files |
+| `branch_checker.rs` | `BranchChecker` | check git for missing branches and unmerged required files |
 | `branch_cleaner.rs` | `BranchCleaner` | remove finished worktrees and empty engine branches |
 | `branch_work.rs` | `commit`, `check_name`, `apply_name` | commit checkpoints and rename branches in git |
 | `command_hook.rs` | `CommandHook` | decide whether an agent may run a shell command |

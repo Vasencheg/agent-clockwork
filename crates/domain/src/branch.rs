@@ -79,8 +79,6 @@ impl Board {
 
     /// Return the work that agents have begun and that is not handed over.
     pub fn started(&self) -> Vec<&Task> {
-        self.tasks()
-            .filter(|task| task.stage == Stage::InProgress && self.is_leaf(&task.id))
-            .collect()
+        self.tasks().filter(|task| self.is_at_work(task)).collect()
     }
 }

@@ -18,7 +18,6 @@ use cwk_domain::change::Change;
 use cwk_domain::failure::Result;
 use cwk_domain::names::TaskId;
 use cwk_domain::prompt::render;
-use cwk_domain::stage::Stage;
 use cwk_domain::task::Task;
 use cwk_operations::{Situation, recovery};
 
@@ -88,9 +87,8 @@ impl PlannerRestarter<'_> {
         let room = room_file::read(self.root)?;
         let mut goals = Vec::new();
         for task in board.tasks() {
-            if task.stage != Stage::InProgress
+            if !board.is_goal_in_progress(task)
                 || !task.can_continue()
-                || board.is_leaf(&task.id)
                 || room.as_ref().is_some_and(|room| room.role == task.role)
             {
                 continue;

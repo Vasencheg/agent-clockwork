@@ -91,10 +91,7 @@ impl AgentUpdates<'_> {
     pub fn tell_waiting_planners(&self) -> Result<Vec<Event>> {
         let mut events = Vec::new();
         for task in self.board.tasks() {
-            if task.stage != Stage::InProgress
-                || !task.can_continue()
-                || self.board.is_leaf(&task.id)
-            {
+            if !self.board.is_goal_in_progress(task) || !task.can_continue() {
                 continue;
             }
             let _lock = delivery_log::lock_deliveries(self.root)?;

@@ -60,8 +60,7 @@ fn changed_while_read(id: &TaskId) -> Failure {
 /// agent is told.
 fn ready_for_pickup(change: TaskChange, board: &Board) -> Result<Change> {
     let task = &change.task;
-    let is_at_work = task.stage == Stage::InProgress && board.is_leaf(&task.id);
-    if !is_at_work || !task.can_continue() {
+    if !board.is_at_work(task) || !task.can_continue() {
         return Ok(change.into());
     }
     let mut moved = task.moved(Stage::New, "", "")?;
