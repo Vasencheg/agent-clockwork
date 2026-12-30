@@ -137,20 +137,24 @@ fn is_agent_program(number: u32) -> bool {
     // A program that has ended meanwhile, or of another user, cannot be read.
     let name = fs::read_to_string(format!("{PROCESSES}/{number}/comm"));
     let name = name.unwrap_or_default();
-    let mut names = Provider::ALL.into_iter().map(providers::binary);
-    names.any(|binary| binary == name.trim()) && !is_server(number, name.trim())
+    let is_named = |provider: &Provider| providers::binary(*provider) == name.trim();
+    let provider = Provider::ALL.into_iter().find(is_named);
+    provider.is_some_and(|provider| {
+        providers::adapter_of(provider).is_agent(&words_after(number, name.trim()))
+    })
 }
 
-/// Return whether a program is the server of an agent program, and not an agent.
-/// `opencode` runs one beside each window, and it ends with the window.
-fn is_server(number: u32, name: &str) -> bool {
+/// Return the words that a program was started with, after its own name. A script has its
+/// interpreter in front of that.
+fn words_after(number: u32, name: &str) -> Vec<String> {
     let line = fs::read(format!("{PROCESSES}/{number}/cmdline")).unwrap_or_default();
-    let mut words = line.split(|byte| *byte == 0);
-    // A script has its interpreter in front of its own name.
-    let is_program = |word: &&[u8]| {
-        word.rsplit(|byte| *byte == b'/').next() == Some(name.as_bytes())
-    };
-    words.find(is_program).and_then(|_| words.next()) == Some(b"serve")
+    let line = String::from_utf8_lossy(&line);
+    let is_name = |word: &&str| word.rsplit('/').next() == Some(name);
+    line.split('\0')
+        .skip_while(|word| !is_name(word))
+        .skip(1)
+        .map(str::to_string)
+        .collect()
 }
 
 /// Return the value of a variable that a program was started with.

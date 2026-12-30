@@ -11,10 +11,10 @@ use cwk_domain::digest::digest_of;
 use cwk_domain::failure::Result;
 use cwk_domain::names::SkillName;
 use cwk_domain::role::ENGINE_PREFIX;
-use serde_json::json;
 
-use crate::store::{entries_of, write_changed};
-use crate::{assets, environment, providers, version};
+use crate::providers::adapter_of;
+use crate::store::entries_of;
+use crate::{assets, environment};
 
 /// Return the skills of the engine, and those that agents find in the project and in the
 /// home of the person. Copies of the engine's own do not count: they may be old.
@@ -23,10 +23,13 @@ pub fn available(project: &Path) -> Result<BTreeSet<SkillName>> {
     for name in assets::skill_names() {
         skills.insert(SkillName::new(&name)?);
     }
-    let mut folders = Provider::ALL.map(providers::skills_folder).map(PathBuf::from);
+    let mut folders = Provider::ALL
+        .map(|provider| adapter_of(provider).skills_folder())
+        .map(PathBuf::from);
     folders = folders.map(|folder| project.join(folder));
     let home = environment::home().ok();
-    let of_person = Provider::ALL.map(providers::skills_folder_of_person);
+    let of_person =
+        Provider::ALL.map(|provider| adapter_of(provider).skills_folder_of_person());
     let of_person = home.iter().flat_map(|home| of_person.map(|name| home.join(name)));
     for folder in folders.into_iter().chain(of_person) {
         for path in entries_of(&folder)? {
@@ -46,14 +49,8 @@ pub fn available(project: &Path) -> Result<BTreeSet<SkillName>> {
 pub fn publish() -> Result<PathBuf> {
     assets::unpack()?;
     let folder = assets::folder()?;
-    // `claude` takes the folder as a plugin.
-    let plugin = json!({ "name": "cwk", "version": version::NUMBER });
-    write_changed(&folder.join(".claude-plugin/plugin.json"), &plugin.to_string())?;
-    for name in assets::skill_names() {
-        for (file, text) in assets::files_of_skill(&name) {
-            let path = folder.join(providers::skills_folder(Provider::Agy));
-            write_changed(&path.join(&name).join(file), text)?;
-        }
+    for provider in Provider::ALL {
+        adapter_of(provider).add_to_assets(&folder)?;
     }
     Ok(folder)
 }

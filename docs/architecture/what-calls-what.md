@@ -242,9 +242,9 @@ Nothing here is stored. Multi-task rules are methods on `Board` or summary types
 
 - `launcher.rs` puts an agent to work, on a host.
 - `host.rs`: where agents run. The terminals of `hc` are in `herdr_core.rs`.
-- `providers.rs`: what differs between the agent programs.
+- `providers.rs`: the trait `ProviderAdapter`, with all that an agent program has to answer for. Each program has one module: `providers/claude.rs`, `providers/agy.rs` and `providers/opencode.rs`. To add one, write its module, and name it in `Provider` and in `adapter_of`.
 - `running_agents.rs` finds and ends agent programs by the marks they were started with.
-- `hooks.rs`, `hook_call.rs` and `hook_format.rs`: the hooks of the agent programs.
+- `hooks.rs` writes the hooks into the files of a project. `hook_format.rs` is how a program can keep them, and `hook_call.rs` what it sends through them.
 - `notice.rs`: the notice on the desktop of the person.
 - `brief_command.rs` runs a command that ends soon, such as `git`, and stops waiting after a limit.
 

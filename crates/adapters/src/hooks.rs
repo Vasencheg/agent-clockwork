@@ -12,8 +12,9 @@ use cwk_domain::failure::{Result, fail};
 use serde_json::{Map, Value, json};
 
 use crate::fenced::indented;
-use crate::hook_format::{HookEvent, HookFormat, hook_format, without_ours};
+use crate::hook_format::{HookEvent, HookFormat, without_ours};
 use crate::ignored;
+use crate::providers::adapter_of;
 use crate::store::{file_failure, read_text};
 
 /// The key in a hook that says it is of this engine. Its value is the board.
@@ -29,51 +30,61 @@ pub fn install(root: &Path, folder: &Path) -> Result<Vec<(Provider, String)>> {
     let board = board.display().to_string();
     let mut failures = Vec::new();
     for provider in Provider::ALL {
-        let Some(format) = hook_format(provider) else {
-            continue;
-        };
-        if let Err(failure) = write_hooks(folder, provider, &format, &board) {
+        let writer = HookWriter { folder, provider, board: &board };
+        if let Err(failure) = adapter_of(provider).install_hooks(&writer) {
             failures.push((provider, failure.because));
         }
-        // It has the full path of the board in it, so it is not for others.
-        let why = "how a harness calls back here. It names this machine.";
-        ignored::keep_out_of_project(folder, format.file, why)?;
     }
     Ok(failures)
 }
 
-fn write_hooks(
-    folder: &Path,
+/// Writes the hooks for one program into its file in a folder.
+pub struct HookWriter<'a> {
+    folder: &'a Path,
     provider: Provider,
-    format: &HookFormat,
-    board: &str,
-) -> Result<()> {
-    let path = folder.join(format.file);
-    let mut settings = read_settings(&path)?;
-    let mut has_changed = false;
-    for event in HookEvent::ALL {
-        let hook = json!({
-            "type": "command",
-            "command": format!(
-                "cwk {} {} --agent {}",
-                board_arguments(board), event.as_text(), provider.as_text()
-            ),
-            "timeout": TIMEOUT,
-            MARK: board,
-        });
-        let entry = format.entry(event, hook);
-        has_changed |=
-            put_entry(&mut settings, &path, format.section, event, entry, board)?;
+    /// The whole path of the board.
+    board: &'a str,
+}
+
+impl HookWriter<'_> {
+    /// Write them as that format says.
+    pub(crate) fn write(&self, format: &HookFormat) -> Result<()> {
+        let written = self.put_hooks(format);
+        // It has the full path of the board in it, so it is not for others.
+        let why = "how a harness calls back here. It names this machine.";
+        written
+            .and(ignored::keep_out_of_project(self.folder, format.file, why).map(drop))
     }
-    if !has_changed {
-        return Ok(());
+
+    fn put_hooks(&self, format: &HookFormat) -> Result<()> {
+        let HookWriter { folder, provider, board } = *self;
+        let path = folder.join(format.file);
+        let mut settings = read_settings(&path)?;
+        let mut has_changed = false;
+        for event in HookEvent::ALL {
+            let hook = json!({
+                "type": "command",
+                "command": format!(
+                    "cwk {} {} --agent {}",
+                    board_arguments(board), event.as_text(), provider.as_text()
+                ),
+                "timeout": TIMEOUT,
+                MARK: board,
+            });
+            let entry = format.entry(event, hook);
+            has_changed |=
+                put_entry(&mut settings, &path, format.section, event, entry, board)?;
+        }
+        if !has_changed {
+            return Ok(());
+        }
+        if let Some(folder) = path.parent() {
+            fs::create_dir_all(folder).map_err(|error| file_failure(folder, &error))?;
+        }
+        // Written in its place: the file may be a link that the person made.
+        fs::write(&path, format!("{}\n", indented(settings)))
+            .map_err(|error| file_failure(&path, &error))
     }
-    if let Some(folder) = path.parent() {
-        fs::create_dir_all(folder).map_err(|error| file_failure(folder, &error))?;
-    }
-    // Written in its place: the file may be a link that the person made.
-    fs::write(&path, format!("{}\n", indented(settings)))
-        .map_err(|error| file_failure(&path, &error))
 }
 
 /// Put an entry in the place of ours. Return whether the settings are different now.

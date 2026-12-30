@@ -274,6 +274,23 @@ fn no_text_names_a_role_of_the_library() {
 }
 
 #[test]
+fn agent_programs_are_told_apart_in_one_place() {
+    // Each has a module of its own. A choice elsewhere is one that a new program misses.
+    let homes = ["domain/src/conversation.rs", "adapters/src/providers.rs"];
+    let named = Regex::new(r"\bProvider::[A-Z][a-z]").unwrap();
+    let mut choices = Vec::new();
+    for (name, source) in sources("src") {
+        let lines = code_of(&source).filter(|(_, line)| named.is_match(line));
+        let places =
+            lines.map(|(number, line)| format!("{name}:{number} {}", line.trim()));
+        choices.extend(places.filter(|_| !homes.contains(&&*name)));
+        let matches = source.matches("match provider").count();
+        assert!(name != homes[1] || matches == 1, "{name} chooses {matches} times");
+    }
+    assert!(choices.is_empty(), "{}", choices.join("\n"));
+}
+
+#[test]
 fn a_presenter_reads_nothing_by_itself() {
     // No file, no variable, no clock and no program: the same values look the same.
     let reading = Regex::new(
