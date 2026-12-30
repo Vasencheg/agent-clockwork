@@ -63,8 +63,7 @@ nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
 .day p,.why p{color:var(--soft);margin-top:8px}
 .why{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px 64px;padding-block:44px;align-items:center}
 .why:first-of-type{margin-top:44px}.why:last-of-type{padding-bottom:0}
-.call{background:var(--night);color:#e8ebf0;border-left:0;border-radius:10px;margin:0;padding:22px 26px;font-size:19px;line-height:1.4}
-.call b{display:block;color:var(--brass);font-size:15px;margin-bottom:6px}
+.draw{display:block;width:100%;height:auto;background:var(--night);border-radius:12px;padding:10px 14px}
 .hint{display:none}
 .why h3{font-size:clamp(22px,2.2vw,27px);line-height:1.2;letter-spacing:-.02em}
 .says{list-style:none;margin:0;padding:0}
@@ -148,11 +147,31 @@ footer p+p{margin-top:10px}
 </div>
 <div class="why">
 <div><h3>One device, one at a time</h3><p>A test rig on your desk, a licence, a build that eats all your memory: declare it, and agents queue for it, across all your projects if you like. When a test needs hands, it asks for yours.</p></div>
-<blockquote class="call"><b>device-tester asks</b>Please stand at the door. Did it open?</blockquote>
+<svg class="draw" viewBox="0 0 520 230" role="img" aria-label="Tasks of two projects stand in one queue. The first one has the test rig, the others wait.">
+<path d="M338 115H372" stroke="#56c5d6" stroke-width="6"/>
+<g fill="none" stroke="#e0a52f" stroke-width="5"><path d="M392 38V24M414 38V24M436 38V24M458 38V24M480 38V24M392 192v14M414 192v14M436 192v14M458 192v14M480 192v14"/></g>
+<rect x="372" y="38" width="128" height="154" rx="10" fill="#e0a52f"/>
+<rect x="402" y="62" width="68" height="62" rx="5" fill="#17130a"/><circle cx="412" cy="72" r="3.5" fill="#e0a52f"/>
+<rect x="362" y="103" width="22" height="24" rx="3" fill="#8b949e"/><circle cx="485" cy="54" r="5" fill="#1a7f37"/>
+<text x="436" y="162" fill="#17130a" font-size="20" font-weight="700" text-anchor="middle">test rig</text>
+<g font-size="19"><rect x="230" y="72" width="108" height="86" rx="9" fill="#56c5d6"/><text x="284" y="109" fill="#0f1a1f" font-weight="700" text-anchor="middle">lock</text><text x="284" y="137" fill="#0f1a1f" text-anchor="middle">has it</text>
+<rect x="125" y="78" width="92" height="74" rx="9" fill="#5c410c"/><text x="171" y="110" fill="#fff" font-weight="700" text-anchor="middle">lamp</text><text x="171" y="136" fill="#f1dcae" text-anchor="middle">waits</text>
+<rect x="20" y="78" width="92" height="74" rx="9" fill="#3a4350"/><text x="66" y="110" fill="#fff" font-weight="700" text-anchor="middle">lock</text><text x="66" y="136" fill="#cdd3dc" text-anchor="middle">waits</text></g>
+</svg>
 </div>
 <div class="why">
 <div><h3>Your main branch waits for your yes</h3><p>Agents work on their tasks in a folder apart from yours, and never on the main branch. <code>claude</code> and <code>agy</code> are stopped from merging into it until you agree to that exact commit.</p></div>
-<blockquote class="call"><b>integrator asks</b>All checks passed. Merge the lock into main?</blockquote>
+<svg class="draw" viewBox="0 0 520 230" role="img" aria-label="The agents work on a branch in their own folder. The way back into main leads through your yes.">
+<rect x="112" y="122" width="262" height="90" rx="12" fill="#2b323c"/>
+<text x="243" y="197" fill="#cdd3dc" font-size="18" text-anchor="middle">the agents’ folder</text>
+<path d="M20 62H500" stroke="#8b949e" stroke-width="6" stroke-linecap="round"/>
+<g fill="none" stroke-width="6"><path d="M70 62C100 62 96 148 134 148H330C378 148 392 132 410 108" stroke="#56c5d6"/><path d="M432 80C438 70 446 62 462 62" stroke="#e0a52f" stroke-dasharray="7 6"/></g>
+<g fill="#1c2128" stroke="#8b949e" stroke-width="5"><circle cx="38" cy="62" r="9"/><circle cx="70" cy="62" r="9"/></g>
+<g fill="#56c5d6"><circle cx="160" cy="148" r="11"/><circle cx="228" cy="148" r="11"/><circle cx="296" cy="148" r="11"/></g>
+<circle cx="474" cy="62" r="11" fill="#1c2128" stroke="#e0a52f" stroke-width="5" stroke-dasharray="6 4"/>
+<rect x="358" y="78" width="118" height="38" rx="19" fill="#e0a52f"/><text x="417" y="104" fill="#17130a" font-size="20" font-weight="700" text-anchor="middle">your yes</text>
+<text x="20" y="36" fill="#e8ebf0" font-size="20" font-weight="700">main</text>
+</svg>
 </div>
 </section>
 <section class="get" id="get">
