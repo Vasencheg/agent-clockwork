@@ -16,7 +16,7 @@ use cwk_domain::failure::{Failure, Result, fail};
 
 /// End the agent of a task or of the room if it has no terminal any more. One whose
 /// terminal is open, or cannot be asked for, is left alone.
-pub fn end(root: &Path, host: Host, agent: &str) -> Result<()> {
+pub fn end(root: &Path, host: &'static dyn Host, agent: &str) -> Result<()> {
     if running_agents::is_there(root, agent) {
         return end_without_terminal(root, host, agent);
     }
@@ -24,7 +24,7 @@ pub fn end(root: &Path, host: Host, agent: &str) -> Result<()> {
 }
 
 /// End all such agents of a board. Return those that go on, and why.
-pub fn end_all(root: &Path, host: Host) -> BTreeMap<String, Failure> {
+pub fn end_all(root: &Path, host: &'static dyn Host) -> BTreeMap<String, Failure> {
     let end = |agent: String| {
         let failure = end_without_terminal(root, host, &agent).err()?;
         Some((agent, failure))
@@ -32,7 +32,11 @@ pub fn end_all(root: &Path, host: Host) -> BTreeMap<String, Failure> {
     running_agents::all(root).into_iter().filter_map(end).collect()
 }
 
-fn end_without_terminal(root: &Path, host: Host, agent: &str) -> Result<()> {
+fn end_without_terminal(
+    root: &Path,
+    host: &'static dyn Host,
+    agent: &str,
+) -> Result<()> {
     match host.status_of(agent, root) {
         AgentStatus::Exited { .. } | AgentStatus::NotStarted => {}
         _ => return Ok(()),

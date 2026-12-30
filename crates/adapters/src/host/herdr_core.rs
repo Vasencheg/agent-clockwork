@@ -3,16 +3,19 @@
 //!
 //! One server holds the terminals of all boards, so each has a label with its board.
 
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::{env, fs};
 
 use cwk_domain::agent_status::{AgentStatus, BlockReason};
 use cwk_domain::failure::{Failure, Result, fail};
 use serde_json::Value;
 
+use super::{Host, Launch};
 use crate::brief_command::{self, run_in_own_group};
-use crate::host::Launch;
+use crate::running_agents;
 
 /// How long `hc` may take to answer.
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -24,81 +27,158 @@ const SEND_TIMEOUT: Duration = Duration::from_secs(75);
 /// idle.
 const START_TIME: Duration = Duration::from_secs(30);
 
-/// Start a program in a terminal of its own that no window has to show.
-pub fn start(launch: &Launch) -> Result<()> {
-    let board = resolved(launch.board).display().to_string();
-    let mut command = hc(&["run", "--bg", "--json", "--name", launch.agent, "--cwd"]);
-    command
-        .arg(launch.folder)
-        // Otherwise it would end with the terminal that this command is typed in.
-        .arg("--no-parent")
-        .args(["--label", &format!("role={}", launch.role)])
-        .args(["--label", &format!("board={board}")])
-        // The server of `hc` starts it, so the variables go through `env`.
-        .args(["--", "env"])
-        .args(launch.environment.iter().map(|(name, value)| format!("{name}={value}")))
-        .args(&launch.command);
-    let answer = ask(command, TIMEOUT)?;
-    if let Some(refusal) = answer.refusal() {
-        return fail(format!("hc refused to start it: {}", refusal.because));
+#[derive(Debug)]
+pub struct HerdrCore;
+
+impl Host for HerdrCore {
+    fn as_text(&self) -> &'static str {
+        "herdr-core"
     }
-    if !answer.is_success {
-        return fail(answer.unexplained());
+
+    fn is_installed(&self) -> bool {
+        is_on_path("hc")
     }
-    if answer.json.is_none_or(|json| json.get("address").is_none()) {
-        return fail(
-            "hc came back saying nothing this understands. It names the terminal it \
-             made, and this answer has no name in it.",
-        );
+
+    /// Ask something of the place where agents run. This command may be in another one,
+    /// and would answer about the wrong programs.
+    fn answer_of(&self, words: &[&str]) -> Result<String> {
+        let mut command = hc(&["exec"]);
+        command.args(words);
+        brief_command::answer_of(command, TIMEOUT).map_err(|failure| {
+            let refusal = last_json(&failure.because);
+            let refusal = refusal.as_ref().and_then(HcRefusal::read);
+            refusal.map_or(failure, |refusal| Failure::new(refusal.because))
+        })
     }
-    Ok(())
+
+    fn attach_command(&self, agent: &str) -> Option<Vec<String>> {
+        Some(["hc", "attach", agent].map(ToString::to_string).to_vec())
+    }
+
+    /// Its server has the environment of the terminal where it was started.
+    fn environment_hint(&self) -> Option<&'static str> {
+        Some(
+            "If it works in your terminal, restart the server from there: `hc server \
+             stop`, then `hc server start`. That ends what runs in it.",
+        )
+    }
+
+    /// Start a program in a terminal of its own that no window has to show.
+    fn start(&self, launch: &Launch) -> Result<()> {
+        let board = resolved(launch.board).display().to_string();
+        let mut command =
+            hc(&["run", "--bg", "--json", "--name", launch.agent, "--cwd"]);
+        command
+            .arg(launch.folder)
+            // Otherwise it would end with the terminal that this command is typed in.
+            .arg("--no-parent")
+            .args(["--label", &format!("role={}", launch.role)])
+            .args(["--label", &format!("board={board}")])
+            // The server of `hc` starts it, so the variables go through `env`.
+            .args(["--", "env"])
+            .args(
+                launch
+                    .environment
+                    .iter()
+                    .map(|(name, value)| format!("{name}={value}")),
+            )
+            .args(&launch.command);
+        let answer = ask(command, TIMEOUT)?;
+        if let Some(refusal) = answer.refusal() {
+            return fail(format!("hc refused to start it: {}", refusal.because));
+        }
+        if !answer.is_success {
+            return fail(answer.unexplained());
+        }
+        if answer.json.is_none_or(|json| json.get("address").is_none()) {
+            return fail(
+                "hc came back saying nothing this understands. It names the terminal it \
+                 made, and this answer has no name in it.",
+            );
+        }
+        Ok(())
+    }
+
+    /// Ask `hc` about one terminal. It holds those of all boards, so one that belongs to
+    /// another board is not the agent that is meant.
+    fn status_of(&self, agent: &str, board: &Path) -> AgentStatus {
+        let answer = match ask(hc(&["get", agent, "--json"]), TIMEOUT) {
+            Ok(answer) => answer,
+            Err(failure) => return unreachable(failure.because),
+        };
+        if let Some(refusal) = answer.refusal() {
+            if refusal.is_not_found {
+                return AgentStatus::NotStarted;
+            }
+            return unreachable(format!(
+                "hc would not say how {agent} is doing: {}",
+                refusal.because
+            ));
+        }
+        let json = match &answer.json {
+            Some(json) if !json["state"].is_null() => json,
+            _ => {
+                return unreachable(format!(
+                    "hc came back saying nothing this understands about {agent}{}",
+                    answer.message()
+                ));
+            }
+        };
+        let marked = json["labels"]["board"].as_str();
+        if marked.is_none_or(|marked| Path::new(marked) != resolved(board)) {
+            return AgentStatus::NotStarted;
+        }
+        read_state(json)
+    }
+
+    /// Write a message to an agent that waits for one.
+    fn send_text(&self, agent: &str, text: &str) -> Result<()> {
+        let answer = ask(hc(&["send", "--json", agent, "--", text]), SEND_TIMEOUT)?;
+        if let Some(refusal) = answer.refusal() {
+            return fail(refusal.because);
+        }
+        if !answer.is_success {
+            return fail(answer.unexplained());
+        }
+        Ok(())
+    }
+
+    /// Only a terminal of this board is closed: that cannot be undone, and another board
+    /// may have one of the same name. The program may go on after that: it does where it
+    /// runs in a container.
+    fn stop(&self, agent: &str, board: &Path) -> Result<()> {
+        let is_open = match self.status_of(agent, board) {
+            AgentStatus::NotStarted
+            | AgentStatus::Exited { .. }
+            | AgentStatus::Unreachable { .. } => false,
+            AgentStatus::Starting
+            | AgentStatus::Working { .. }
+            | AgentStatus::Idle { .. }
+            | AgentStatus::Blocked { .. }
+            | AgentStatus::Faulted { .. }
+            | AgentStatus::Unreported { .. }
+            | AgentStatus::Untracked { .. } => true,
+        };
+        if is_open {
+            // Whether the agent has ended is seen by its program afterwards.
+            let _ = run_in_own_group(hc(&["kill", "--json", agent]), TIMEOUT);
+        }
+        running_agents::end(board, agent)
+    }
 }
 
-/// Ask something of the place where agents run. This command may be in another one,
-/// and would answer about the wrong programs.
-pub fn answer_of(words: &[&str]) -> Result<String> {
-    let mut command = hc(&["exec"]);
-    command.args(words);
-    brief_command::answer_of(command, TIMEOUT).map_err(|failure| {
-        let refusal = last_json(&failure.because);
-        let refusal = refusal.as_ref().and_then(HcRefusal::read);
-        refusal.map_or(failure, |refusal| Failure::new(refusal.because))
-    })
+fn is_on_path(program: &str) -> bool {
+    let is_program = |folder: PathBuf| {
+        let details = fs::metadata(folder.join(program));
+        details.is_ok_and(|metadata| {
+            metadata.is_file() && metadata.permissions().mode() & 0o111 != 0
+        })
+    };
+    env::split_paths(&env::var_os("PATH").unwrap_or_default()).any(is_program)
 }
 
 fn resolved(board: &Path) -> PathBuf {
     board.canonicalize().unwrap_or(board.to_path_buf())
-}
-
-/// Close a terminal, but only one of this board: that cannot be undone, and another
-/// board may have one of the same name.
-pub fn close(agent: &str, board: &Path) {
-    match status_of(agent, board) {
-        AgentStatus::NotStarted
-        | AgentStatus::Exited { .. }
-        | AgentStatus::Unreachable { .. } => return,
-        AgentStatus::Starting
-        | AgentStatus::Working { .. }
-        | AgentStatus::Idle { .. }
-        | AgentStatus::Blocked { .. }
-        | AgentStatus::Faulted { .. }
-        | AgentStatus::Unreported { .. }
-        | AgentStatus::Untracked { .. } => {}
-    }
-    // Whether the agent has ended is seen by its program afterwards.
-    let _ = run_in_own_group(hc(&["kill", "--json", agent]), TIMEOUT);
-}
-
-/// Write a message to an agent that waits for one.
-pub fn send_text(agent: &str, text: &str) -> Result<()> {
-    let answer = ask(hc(&["send", "--json", agent, "--", text]), SEND_TIMEOUT)?;
-    if let Some(refusal) = answer.refusal() {
-        return fail(refusal.because);
-    }
-    if !answer.is_success {
-        return fail(answer.unexplained());
-    }
-    Ok(())
 }
 
 fn hc(arguments: &[&str]) -> Command {
@@ -181,38 +261,6 @@ impl HcRefusal {
 
 fn unreachable(because: String) -> AgentStatus {
     AgentStatus::Unreachable { because }
-}
-
-/// Ask `hc` about one terminal. It holds those of all boards, so one that belongs to
-/// another board is not the agent that is meant.
-pub fn status_of(agent: &str, board: &Path) -> AgentStatus {
-    let answer = match ask(hc(&["get", agent, "--json"]), TIMEOUT) {
-        Ok(answer) => answer,
-        Err(failure) => return unreachable(failure.because),
-    };
-    if let Some(refusal) = answer.refusal() {
-        if refusal.is_not_found {
-            return AgentStatus::NotStarted;
-        }
-        return unreachable(format!(
-            "hc would not say how {agent} is doing: {}",
-            refusal.because
-        ));
-    }
-    let json = match &answer.json {
-        Some(json) if !json["state"].is_null() => json,
-        _ => {
-            return unreachable(format!(
-                "hc came back saying nothing this understands about {agent}{}",
-                answer.message()
-            ));
-        }
-    };
-    let marked = json["labels"]["board"].as_str();
-    if marked.is_none_or(|marked| Path::new(marked) != resolved(board)) {
-        return AgentStatus::NotStarted;
-    }
-    read_state(json)
 }
 
 /// Return the state of a terminal that belongs to this board.

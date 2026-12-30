@@ -13,7 +13,7 @@ use cwk_domain::setup::Setup;
 use cwk_domain::variables;
 
 use crate::folder_settings::FolderSettings;
-use crate::host::{Host, Launch};
+use crate::host::{self, Host, Launch};
 use crate::providers::{ProgramStart, adapter_of};
 use crate::settings_file::machine_folder;
 use crate::store::write_in_folder;
@@ -42,11 +42,11 @@ pub struct AgentStart<'a> {
 }
 
 /// Refuse if the host is not on this machine.
-pub fn check_host(host: Host) -> Result<()> {
+pub fn check_host(host: &'static dyn Host) -> Result<()> {
     if host.is_installed() {
         return Ok(());
     }
-    let installed = Host::ALL.into_iter().filter(|other| other.is_installed());
+    let installed = host::ALL.into_iter().filter(|other| other.is_installed());
     fail(format!(
         "{} is not on this machine, and agents here run in it. Install it, or choose \
          another under [host] in settings. Installed: {}.",
@@ -60,7 +60,7 @@ pub fn check_host(host: Host) -> Result<()> {
 /// If another program goes on with the task, the agent of the earlier one is ended, and
 /// its terminal is free then.
 pub fn tell_running(
-    host: Host,
+    host: &'static dyn Host,
     root: &Path,
     agent: &str,
     message: &str,
@@ -104,7 +104,7 @@ pub fn tell_running(
 }
 
 /// Start the program of an agent, and do not wait for it.
-pub fn start(host: Host, order: &AgentStart) -> Result<()> {
+pub fn start(host: &'static dyn Host, order: &AgentStart) -> Result<()> {
     let AgentStart { root, agent, role, setup, folder, .. } = *order;
     let program = find_program(host, role, setup.provider)?;
     let assets = skills::publish()?;
@@ -156,7 +156,11 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
 }
 
 /// Return the path of an agent program where agents run.
-fn find_program(host: Host, role: &RoleName, provider: Provider) -> Result<String> {
+fn find_program(
+    host: &'static dyn Host,
+    role: &RoleName,
+    provider: Provider,
+) -> Result<String> {
     if let Some(path) = host.find_program(providers::binary(provider)) {
         return Ok(path);
     }
@@ -173,7 +177,7 @@ fn find_program(host: Host, role: &RoleName, provider: Provider) -> Result<Strin
 }
 
 /// Refuse if an agent could not run the engine: it could not hand its work over.
-pub fn check_engine(host: Host) -> Result<()> {
+pub fn check_engine(host: &'static dyn Host) -> Result<()> {
     let Some(problem) = host.why_fails(PROGRAM) else {
         return Ok(());
     };
@@ -189,7 +193,10 @@ pub fn check_engine(host: Host) -> Result<()> {
             format!("{path} fails where agents run: {problem}.")
         }
     };
-    fail(format!("{fact} {}", host.environment_hint()).trim_end())
+    fail(match host.environment_hint() {
+        Some(hint) => format!("{fact} {hint}"),
+        None => fact,
+    })
 }
 
 /// Return the project whose trust holds for the folder of an agent too, or `None`. The

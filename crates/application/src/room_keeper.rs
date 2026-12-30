@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use cwk_adapters::host::Host;
+use cwk_adapters::host::{self, Host};
 use cwk_adapters::launcher::{self, AgentStart};
 use cwk_adapters::role_setups::RoleSetups;
 use cwk_adapters::settings::Settings;
@@ -50,7 +50,7 @@ impl RoomKeeper<'_> {
     ) -> Result<OpenRoom> {
         let host = Settings::read(self.root)?.host;
         if !host.has_terminal() {
-            let others = Host::ALL.into_iter().filter(|other| other.has_terminal());
+            let others = host::ALL.into_iter().filter(|other| other.has_terminal());
             let others: Vec<&str> = others.map(Host::as_text).collect();
             return fail(format!(
                 "{} has no terminal, and the room needs one. Choose another under \
@@ -78,7 +78,12 @@ impl RoomKeeper<'_> {
     }
 
     /// Leave the agent that is there, or start one.
-    fn ensure_agent(&self, host: Host, room: &Room, is_fresh: bool) -> Result<()> {
+    fn ensure_agent(
+        &self,
+        host: &'static dyn Host,
+        room: &Room,
+        is_fresh: bool,
+    ) -> Result<()> {
         let agent = room.id.to_string();
         match host.status_of(&agent, self.root) {
             AgentStatus::Unreachable { because } => return fail(because),
@@ -105,7 +110,7 @@ impl RoomKeeper<'_> {
     /// agent does, as the caller has just asked.
     pub fn send_text(
         &self,
-        host: Host,
+        host: &'static dyn Host,
         room: &Room,
         status: &AgentStatus,
         text: &str,
@@ -145,7 +150,7 @@ impl RoomKeeper<'_> {
     /// changed it.
     fn launch(
         &self,
-        host: Host,
+        host: &'static dyn Host,
         room: &Room,
         message: &str,
         because: &str,

@@ -39,7 +39,7 @@ pub fn live_agents(
 pub fn waiting_for_news(
     root: &Path,
     tasks: &Board,
-    host: Host,
+    host: &'static dyn Host,
 ) -> Result<BTreeSet<TaskId>> {
     let journal = Journal::read(root)?;
     let is_waiting = |id: &TaskId| {

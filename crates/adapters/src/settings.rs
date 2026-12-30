@@ -8,7 +8,7 @@ use cwk_domain::names::{BranchName, TaskPrefix};
 use toml::{Table, Value};
 
 use crate::folder_settings::{FolderSettings, WORKTREE_KEYS};
-use crate::host::Host;
+use crate::host::{self, Host};
 use crate::settings_file::{
     board_text, choice, count, count_of, merged, read_board, read_machine, table,
     unknown,
@@ -39,7 +39,7 @@ const DEFAULT_NOTICE_COMMAND: [&str; 4] = [
 /// What the settings say about one board.
 #[derive(Debug, Clone)]
 pub struct Settings {
-    pub host: Host,
+    pub host: &'static dyn Host,
     /// Whether each branch is worked on in a folder of its own.
     pub has_folder_for_each_branch: bool,
     /// The branch that work starts from, if the board names one, or why it is wrong.
@@ -60,11 +60,11 @@ impl Settings {
 
     fn from_tables(machine: &Table, board: &Table) -> Result<Settings> {
         let host = match choice(machine, board, "host", &HOST_KEYS)? {
-            None => Host::HerdrCore,
-            Some(word) => match Host::from_text(&word) {
+            None => host::DEFAULT,
+            Some(word) => match host::from_text(&word) {
                 Some(host) => host,
                 None => {
-                    let known = Host::ALL.map(Host::as_text).join(", ");
+                    let known = host::ALL.map(Host::as_text).join(", ");
                     return unknown("host.use", &word, &known);
                 }
             },

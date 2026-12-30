@@ -45,7 +45,7 @@ pub trait MessageWriter: InstructionWriter {
 /// Tells the calls of one board as it is now.
 pub struct Notifier<'a> {
     pub root: &'a Path,
-    pub host: Host,
+    pub host: &'static dyn Host,
     pub writer: &'a dyn MessageWriter,
     pub board: &'a Board,
     pub proposals: &'a ProposalMap,

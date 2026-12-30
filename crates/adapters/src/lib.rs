@@ -14,7 +14,6 @@ pub mod fenced;
 pub mod folder_settings;
 pub mod git;
 pub mod git_line;
-mod herdr_core;
 pub mod hook_call;
 pub mod hook_format;
 pub mod hooks;
