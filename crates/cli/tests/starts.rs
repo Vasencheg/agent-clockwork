@@ -361,9 +361,8 @@ fn opencode_gets_its_model_and_the_hooks_with_the_start() {
     project.is_started("peb-1");
     let started = project.read("started");
     assert!(started.contains("\n--standalone\n"), "{started}");
-    let session = project.started_with("--session").unwrap();
-    assert!(session.starts_with("ses_"), "{session}");
-    assert!(project.read(FIRST).contains(&session));
+    // It names the conversation itself, and the plugin reports the name.
+    assert_eq!(project.started_with("--session"), None);
 
     let content = started.split("OPENCODE_CONFIG_CONTENT=").nth(1).unwrap();
     let content = content.lines().next().unwrap();
@@ -381,7 +380,10 @@ fn opencode_gets_its_model_and_the_hooks_with_the_start() {
     assert!(project.started_with("--prompt").is_some());
 
     // The plugin sends the prompt of a conversation that goes on.
-    project.change(FIRST, "in-progress", "new");
+    let session = "ses_one".to_string();
+    let conversation = r#""conversation": {"name": "ses_one", "with": "opencode"},"#;
+    let begun = format!("{conversation}\n  \"stage\": \"new\"");
+    project.change(FIRST, r#""stage": "in-progress""#, &begun);
     project.is_started("peb-1");
     assert_eq!(project.started_with("--session"), Some(session.clone()));
     assert_eq!(project.started_with("--prompt"), None);

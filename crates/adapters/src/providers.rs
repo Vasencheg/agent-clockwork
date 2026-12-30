@@ -34,21 +34,14 @@ pub fn skills_folder_of_person(provider: Provider) -> &'static str {
     }
 }
 
-/// Return whether the program names its conversations itself, so that the engine learns
-/// the name only from its hook.
-pub fn names_own_sessions(provider: Provider) -> bool {
+/// Return a name for a new conversation, or `None` if the program names it itself. Then
+/// the engine learns the name only from its hook.
+pub fn new_session_name(provider: Provider) -> Result<Option<String>> {
     match provider {
-        Provider::Claude | Provider::Opencode => false,
-        Provider::Agy => true,
-    }
-}
-
-/// Return a name for a new conversation, as the program wants it.
-pub fn new_session_name(provider: Provider) -> Result<String> {
-    let uuid = random::uuid()?;
-    match provider {
-        Provider::Claude | Provider::Agy => Ok(uuid),
-        Provider::Opencode => Ok(format!("ses_{}", uuid.replace('-', ""))),
+        Provider::Claude => random::uuid().map(Some),
+        // OpenCode takes a name too, but its own service refuses its free models in a
+        // conversation that OpenCode has not named.
+        Provider::Agy | Provider::Opencode => Ok(None),
     }
 }
 
@@ -102,8 +95,7 @@ pub fn start_words(
             add(option, Some(prompt.to_string()));
         }
         Provider::Opencode => {
-            // It takes a name that it does not know for a new conversation.
-            add("--session", named(session));
+            add("--session", named(resumed));
             // The plugin sends it where the conversation is an earlier one. The window
             // tries that once, and gives up if the models are not loaded by then.
             add("--prompt", resumed.is_none().then(|| prompt.to_string()));

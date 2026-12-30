@@ -23,10 +23,9 @@ pub fn choose_conversation(
         let session = Session { name: earlier.name.clone(), is_resumed: true };
         return Ok((Some(session), Some(Conversation { rules, ..earlier.clone() })));
     }
-    if providers::names_own_sessions(provider) {
+    let Some(name) = providers::new_session_name(provider)? else {
         return Ok((None, None));
-    }
-    let name = providers::new_session_name(provider)?;
+    };
     let session = Session { name: name.clone(), is_resumed: false };
     let losses_at_start = agents_lost;
     Ok((Some(session), Some(Conversation { name, provider, losses_at_start, rules })))
