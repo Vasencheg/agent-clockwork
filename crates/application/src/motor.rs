@@ -14,13 +14,14 @@ use cwk_adapters::{delivery_log, launcher, roles, room_file, store};
 use cwk_domain::actor::Actor;
 use cwk_domain::event::Event;
 use cwk_domain::failure::{Failure, Remedy, Result, fail};
-use cwk_domain::motor::MotorStatus;
+use cwk_domain::motor::{MotorFault, MotorStatus};
 use cwk_domain::names::{RoleName, TaskId};
 use cwk_domain::told_calls::PreviousCalls;
 
 pub use cwk_adapters::motor::{log, running, time_of_day};
 
 use crate::bookkeeping;
+use crate::fault_notices::FaultNotices;
 use crate::library::Library;
 use crate::live_state::LiveState;
 use crate::notifier::{self, Deliveries, MessageWriter, Notifier};
@@ -57,41 +58,35 @@ impl Motor<'_> {
             motor::record_failed_start(self.root, failure);
         })?;
         let mut previous = PreviousCalls::default();
-        let (mut failures_in_row, mut is_person_told) = (0, false);
+        let mut notices = FaultNotices::default();
+        let mut still_running = BTreeMap::new();
         loop {
-            let mut failure = match self.run_round(slots, &mut previous) {
+            let mut fault = match self.run_round(slots, &mut previous) {
                 Ok(done) => {
                     let failed_step = done.failed_steps.first().cloned();
+                    still_running.clone_from(&done.still_running);
                     report(Ok(done));
-                    failed_step
+                    failed_step.map(|failure| (MotorFault::FailedStep, failure))
                 }
                 Err(failure) => {
                     report(Err(failure.clone()));
-                    Some(failure)
+                    Some((MotorFault::NoRound, failure))
                 }
             };
             match settings::interval(self.root) {
                 Ok(seconds) => interval = seconds,
-                Err(fault) if failure.is_none() => {
-                    report(Err(fault.clone()));
-                    failure = Some(fault);
+                Err(failure) if fault.is_none() => {
+                    report(Err(failure.clone()));
+                    fault = Some((MotorFault::NoRound, failure));
                 }
                 // The round did not succeed for that reason either.
                 Err(_) => {}
             }
-            if let Some(failure) = failure {
-                failures_in_row += 1;
-                // One failure may pass by itself.
-                if failures_in_row > 1 && !is_person_told {
-                    let result =
-                        notifier::report_failure(self.root, self.writer, &failure);
-                    is_person_told = result.is_ok();
-                    if let Err(failure) = result {
-                        report(Err(failure));
-                    }
-                }
-            } else {
-                (failures_in_row, is_person_told) = (0, false);
+            let send = |fault, failure: &Failure| {
+                notifier::report_fault(self.root, self.writer, fault, failure)
+            };
+            for failure in notices.after_round(fault, &still_running, send) {
+                report(Err(failure));
             }
             if !lock.wait(Duration::from_secs(interval), is_interrupted) {
                 break;

@@ -14,6 +14,7 @@ mod branch_work;
 pub mod command_hook;
 mod conversation_choice;
 pub mod decisions;
+pub mod fault_notices;
 mod folder_allocator;
 pub mod folders;
 mod handover_files;

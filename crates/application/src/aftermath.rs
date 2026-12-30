@@ -10,7 +10,7 @@ use cwk_adapters::{delivery_log, store};
 use cwk_domain::board::Board;
 use cwk_domain::call::is_record_ended;
 use cwk_domain::event::Event;
-use cwk_domain::failure::Result;
+use cwk_domain::failure::{Failure, Result};
 use cwk_domain::task::Task;
 
 use crate::agent_updates::AgentUpdates;
@@ -26,50 +26,71 @@ pub struct Aftermath<'a> {
 
 impl Aftermath<'_> {
     /// Carry it out for the tasks that were saved. `before` is the board as it was.
-    /// Return what happened, which is in the journal by then.
-    pub fn carry_out(&self, before: &Board, saved: &[Task]) -> Result<Vec<Event>> {
+    /// Return what happened, also what could not be done: the change is saved by now, so
+    /// a fault here must not look like its failure, and must not hold up the rest.
+    pub fn carry_out(&self, before: &Board, saved: &[Task]) -> Vec<Event> {
         // A new task has no agent yet.
         let pairs = saved.iter().filter_map(|task| Some((before.get(&task.id)?, task)));
         let changed: Vec<(&Task, &Task)> = pairs.collect();
         if changed.is_empty() {
-            return Ok(Vec::new());
+            return Vec::new();
         }
-        let has_ended_agents = self.end_finished_agents(&changed);
-        delivery_log::update_told_calls(self.root, &[], |record| {
+        let (has_ended_agents, mut events) = self.end_finished_agents(&changed);
+        let forgotten = delivery_log::update_told_calls(self.root, &[], |record| {
             changed.iter().any(|(before, after)| is_record_ended(record, before, after))
-        })?;
-        let board = store::board(self.root)?;
+        });
+        events.extend(forgotten.err().map(follow_up_failed));
+        let board = match store::board(self.root) {
+            Ok(board) => board,
+            Err(failure) => {
+                events.push(follow_up_failed(failure));
+                return events;
+            }
+        };
         let updates = AgentUpdates {
             root: self.root,
             settings: self.settings,
             board: &board,
             caller: self.caller,
         };
-        let mut events = updates.announce(&changed)?;
+        events.extend(done_or_failed(updates.announce(&changed)));
         if has_ended_agents {
-            events.extend(self.clean_up(&board));
+            let cleaner = BranchCleaner {
+                root: self.root,
+                settings: self.settings,
+                board: &board,
+            };
+            events.extend(done_or_failed(cleaner.remove_finished()));
         }
-        Ok(events)
+        events
     }
 
     /// End the agents of tasks that were accepted or abandoned. Return whether there
-    /// was such a task.
-    fn end_finished_agents(&self, changed: &[(&Task, &Task)]) -> bool {
-        let mut has_ended = false;
+    /// was such a task, and which agents could not be ended.
+    fn end_finished_agents(&self, changed: &[(&Task, &Task)]) -> (bool, Vec<Event>) {
+        let (mut has_ended, mut failures) = (false, Vec::new());
         for (before, after) in changed {
             if before.stage != after.stage && after.stage.is_accepted_or_dropped() {
-                // This fails only for a program that the system itself cannot end.
-                let _ = self.settings.host.stop(&after.id.to_string(), self.root);
                 has_ended = true;
+                if let Err(failure) =
+                    self.settings.host.stop(&after.id.to_string(), self.root)
+                {
+                    failures.push(follow_up_failed(Failure::new(format!(
+                        "the agent on {} could not be ended: {failure}",
+                        after.id
+                    ))));
+                }
             }
         }
-        has_ended
+        (has_ended, failures)
     }
+}
 
-    /// Clear away what the work leaves. If that fails, the motor does it later: the
-    /// change is saved by now, so a fault here must not look like its failure.
-    fn clean_up(&self, board: &Board) -> Vec<Event> {
-        let cleaner = BranchCleaner { root: self.root, settings: self.settings, board };
-        cleaner.remove_finished().unwrap_or_default()
-    }
+fn done_or_failed(step: Result<Vec<Event>>) -> Vec<Event> {
+    step.unwrap_or_else(|failure| vec![follow_up_failed(failure)])
+}
+
+/// Return the event for something that was not done after a change was saved.
+pub fn follow_up_failed(failure: Failure) -> Event {
+    Event::FollowUpFailed { because: failure.because, remedy: failure.remedy }
 }

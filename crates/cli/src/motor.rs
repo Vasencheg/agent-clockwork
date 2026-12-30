@@ -67,30 +67,18 @@ fn run_one_round(
 ) -> Result<bool> {
     let report = motor.run_once(slots)?;
     print_role_warnings(console, motor)?;
-    print_freed(console, &report);
-    print_news(console, &report.news);
-    let is_untold = |event: &Event| matches!(event, Event::AgentNotTold { .. });
-    let is_told = !report.news.iter().any(is_untold);
-    let failures = [&report.failures[..], &report.failed_steps].concat();
-    for failure in &failures {
-        console.refuse(failure);
+    if report.is_empty() {
+        return fail(
+            "nothing was started: nothing is ready, or no slot or resource is free. \
+             `cwk motor next` shows which.",
+        );
     }
-    if report.started.is_empty() {
-        if report.news.is_empty() && failures.is_empty() {
-            return fail(
-                "nothing was started: nothing is ready, or no slot or resource is free. \
-                 `cwk motor next` shows which.",
-            );
-        }
-        return Ok(failures.is_empty() && is_told);
-    }
-    console.print_lines(motor_view::as_started(&report.started));
+    print_report(console, &report);
     let started =
         report.started.iter().filter_map(|(_, outcome)| outcome.as_ref().ok());
     let tasks = started.filter_map(|change| change.tasks.first());
     print_default_agents(console, root, tasks.map(|task| &task.role))?;
-    let are_started = report.started.iter().all(|(_, outcome)| outcome.is_ok());
-    Ok(are_started && failures.is_empty() && is_told)
+    Ok(!report.has_failure())
 }
 
 /// Say which agent works for each of these roles that the settings do not name.
@@ -139,7 +127,15 @@ fn print_round(console: &Console, done: &Result<RoundReport>) {
         }
     };
     console.print_line(theme::quiet(&motor::time_of_day()));
+    print_report(console, report);
+}
+
+/// Print all that a round did.
+fn print_report(console: &Console, report: &RoundReport) {
     print_freed(console, report);
+    for failure in report.still_running.values() {
+        console.refuse(failure);
+    }
     console.print_lines(motor_view::as_started(&report.started));
     for call in &report.announced {
         let recipient = calls::describe_recipient(&call.recipient);

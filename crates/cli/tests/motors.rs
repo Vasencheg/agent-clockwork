@@ -129,6 +129,55 @@ fn the_person_hears_of_a_question_although_a_step_of_the_round_fails() {
 }
 
 #[test]
+fn the_person_hears_what_a_planner_cannot_be_told() {
+    let project = project("motor-deaf");
+    let goal = "\n  \"agent-started\": true,";
+    project.add_task("peb-0", "feat/zero", goal);
+    let file = "door/.agent-clockwork/tasks/peb-0.md";
+    project.change(file, r#""stage": "new""#, r#""stage": "in-progress""#);
+    project.change(file, "reviewer", "architect");
+    project.add_task("peb-3", "feat/zero", "\n  \"parent\": \"peb-0\",");
+    printed(&project, &["task", "halt", "--id", "peb-3", "--reason", "Left or right"]);
+    project.set_terminal("peb-0", "idle");
+    project.write("deaf", "");
+    run_motor(&project, || {
+        wait_for(&project, "notices", "Left or right");
+        // Two rounds more, in which it could be told again.
+        sleep(Duration::from_millis(2300));
+    });
+    let notices = project.read("notices");
+    assert_eq!(notices.matches("Left or right").count(), 1, "{notices}");
+}
+
+#[test]
+fn one_round_says_which_folder_it_removed() {
+    let project = project("motor-cleared");
+    let own = "[isolation]\nuse = \"worktree\"\n[git]";
+    project.change("door/.agent-clockwork/settings.toml", "[git]", own);
+    project.is_started("peb-1");
+    project.change(TASK, "in-progress", "closed");
+    let second = "door/.agent-clockwork/tasks/peb-2.md";
+    project.change(second, r#""stage": "new""#, r#""stage": "closed""#);
+    let shown = printed(&project, &["motor", "once"]);
+    assert!(shown.contains("folder removed"), "{shown}");
+}
+
+#[test]
+fn what_was_saved_is_not_refused_because_of_what_follows() {
+    let project = project("saved");
+    project.is_started("peb-1");
+    project.write("door/.agent-clockwork/trees/door_cwk/a.c", "two\n");
+    project.set_terminal("peb-1", "idle");
+    fs::create_dir_all(project.door.join(".agent-clockwork/prompts")).unwrap();
+    project.write("door/.agent-clockwork/prompts/stopped.md", "${NOPE}\n");
+    let halt = ["task", "halt", "--id", "peb-1", "--reason", "Wait"];
+    let shown = printed(&project, &halt);
+    assert!(shown.contains("task halted"), "{shown}");
+    assert!(shown.contains("saved, but not all") && shown.contains("NOPE"), "{shown}");
+    assert!(project.read(TASK).contains("Wait"));
+}
+
+#[test]
 fn what_was_told_is_not_told_again_after_a_round_without_starts() {
     let project = project("motor-busy");
     let settings = project.read("machine/settings.toml");

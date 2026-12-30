@@ -33,7 +33,7 @@ use cwk_operations::{
     stop,
 };
 
-use crate::aftermath::Aftermath;
+use crate::aftermath::{Aftermath, follow_up_failed};
 use crate::bookkeeping;
 use crate::library::Library;
 use crate::session_hook::InstructionWriter;
@@ -420,6 +420,7 @@ impl Actions {
     }
 
     /// Read the board, decide, save, write down what happened, and do what follows.
+    /// Once it is saved it is done: what fails then is an event of the change.
     fn perform_on(
         &self,
         act: impl FnOnce(&Store, &Situation) -> Result<Change>,
@@ -427,13 +428,18 @@ impl Actions {
         let settings = settings::read_checked(&self.root)?;
         let (store, mut change) = self.decide(act)?;
         store.save(&change)?;
-        bookkeeping::write_down_change(&self.root, &change, self.typed_at.as_deref())?;
+        let written = bookkeeping::write_down_change(
+            &self.root,
+            &change,
+            self.typed_at.as_deref(),
+        );
+        change.events.extend(written.err().map(follow_up_failed));
         let aftermath = Aftermath {
             root: &self.root,
             settings: &settings,
             caller: self.typed_at.as_deref(),
         };
-        change.events.extend(aftermath.carry_out(&store.board, &change.tasks)?);
+        change.events.extend(aftermath.carry_out(&store.board, &change.tasks));
         Ok(change)
     }
 

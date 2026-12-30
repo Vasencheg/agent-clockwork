@@ -215,6 +215,9 @@ fn fields_of(event: &Event) -> Vec<(&'static str, String)> {
             ("task", task.to_string()),
             ("because", because.clone()),
         ],
+        Event::FollowUpFailed { because, .. } => {
+            vec![("what", "follow-up failed".to_string()), ("because", because.clone())]
+        }
         Event::FolderRemoved { folder } => {
             vec![("what", "folder removed".to_string()), ("folder", folder.clone())]
         }

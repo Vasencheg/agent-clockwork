@@ -13,6 +13,7 @@ use cwk_domain::board::Board;
 use cwk_domain::call::{Call, Recipient};
 use cwk_domain::event::Event;
 use cwk_domain::failure::{Failure, Result};
+use cwk_domain::motor::MotorFault;
 use cwk_domain::names::{ProposalId, RoleName, TaskId};
 use cwk_domain::prompt::render;
 use cwk_domain::proposal::{Proposal, ProposalMap, Resolution};
@@ -31,8 +32,8 @@ pub trait MessageWriter: InstructionWriter {
     fn message(&self, call: &Call) -> String;
     /// Return what a planner is told about proposals to decide on.
     fn undecided(&self, proposals: &[Proposal]) -> String;
-    /// Return the notice that no round of the motor succeeds.
-    fn motor_failure(&self, failure: &Failure) -> String;
+    /// Return the notice about a fault of the motor.
+    fn motor_fault(&self, fault: MotorFault, failure: &Failure) -> String;
 }
 
 /// Tells the calls of one board as it is now.
@@ -160,7 +161,7 @@ impl Notifier<'_> {
         let beneath = self.board.proposals_under(task, self.proposals);
         let text = self.prompt(batch, beneath)?;
         self.write_down(batch)?;
-        self.check_sent(self.host.send_text(&agent, &text), batch, failures)
+        Ok(keep_told(self.host.send_text(&agent, &text), failures))
     }
 
     fn tell_room(&self, batch: &[Call], failures: &mut Vec<Failure>) -> Result<bool> {
@@ -176,11 +177,7 @@ impl Notifier<'_> {
         let keeper = RoomKeeper { root: self.root, writer: self.writer };
         let sent =
             keeper.send_text(self.host, &room, &status, &text, &subjects_of(batch));
-        // The records stay after a failure: the calls go to the person then, as those
-        // that a planner left lying.
-        let is_sent = sent.is_ok();
-        failures.extend(sent.err());
-        Ok(is_sent)
+        Ok(keep_told(sent, failures))
     }
 
     fn write_down(&self, batch: &[Call]) -> Result<()> {
@@ -188,7 +185,7 @@ impl Notifier<'_> {
         delivery_log::update_told_calls(self.root, &records, |_| false)
     }
 
-    /// Return whether the calls were told. If not, they are told in a later round.
+    /// Return whether the person was told. If not, they are told in a later round.
     fn check_sent(
         &self,
         sent: Result<()>,
@@ -234,15 +231,24 @@ impl Notifier<'_> {
     }
 }
 
-/// Tell the person that no round of the motor succeeds.
-pub fn report_failure(
+/// Return whether an agent was told its calls. The records stay after a failure: the
+/// calls go to the person then, as those that a planner left lying.
+fn keep_told(sent: Result<()>, failures: &mut Vec<Failure>) -> bool {
+    let is_sent = sent.is_ok();
+    failures.extend(sent.err());
+    is_sent
+}
+
+/// Tell the person what is wrong with the motor.
+pub fn report_fault(
     root: &Path,
     writer: &dyn MessageWriter,
+    fault: MotorFault,
     failure: &Failure,
 ) -> Result<()> {
     let command = settings::notice_command(root);
     let command = command.unwrap_or_else(|_| settings::default_notice_command());
-    notice::send(&command, &writer.motor_failure(failure))
+    notice::send(&command, &writer.motor_fault(fault, failure))
 }
 
 /// Return the open proposals that none of the calls is about.

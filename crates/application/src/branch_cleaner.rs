@@ -35,12 +35,19 @@ impl BranchCleaner<'_> {
         let folders = Folders::find(project)?;
         self.release_finished_branch(&folders)?;
         let mut events = self.remove_folders(&folders)?;
-        events.extend(self.delete_empty_branches(&folders)?);
+        self.write_down(&events)?;
+        // After the folders are written down: a fault here must not hide them.
+        let deleted = self.delete_empty_branches(&folders)?;
+        self.write_down(&deleted)?;
+        events.extend(deleted);
+        Ok(events)
+    }
+
+    fn write_down(&self, events: &[Event]) -> Result<()> {
         // A folder that stays is tried in every round, and would fill the journal.
         let is_kept = |event: &&Event| !matches!(event, Event::FolderNotRemoved { .. });
         let to_record: Vec<Event> = events.iter().filter(is_kept).cloned().collect();
-        bookkeeping::write_down(self.root, &to_record, None)?;
-        Ok(events)
+        bookkeeping::write_down(self.root, &to_record, None)
     }
 
     /// Take the shared folder off a branch where all work is accepted, so that the

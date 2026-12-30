@@ -72,6 +72,7 @@ Where `application` needs formatted prompts or notices from the upper layer, it 
 | `command_hook.rs` | `CommandHook` | decide whether an agent may run a shell command |
 | `conversation_choice.rs` | `choose_conversation` | choose whether to resume a conversation or start a new one |
 | `decisions.rs` | `Decision` | load pending questions and finished tasks for `cwk answer` |
+| `fault_notices.rs` | `FaultNotices` | decide when the person hears of a fault of the motor itself |
 | `folder_allocator.rs` | `FolderAllocator` | prepare or switch a worktree/shared checkout for a task |
 | `folders.rs` | `Folders` | read current checkout and worktree states from git |
 | `handover_files.rs` | `read` | inspect uncommitted files and delivered file paths on handoff |

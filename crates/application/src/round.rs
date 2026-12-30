@@ -41,6 +41,9 @@ pub type TaskOutcomes = Vec<(TaskId, Result<Change>)>;
 pub struct RoundReport {
     /// Tasks whose agent was gone: put back in the queue, or stopped.
     pub freed: TaskOutcomes,
+    /// Agents without a terminal that could not be ended, and why. They may still
+    /// change files.
+    pub still_running: BTreeMap<String, Failure>,
     /// Tasks that were started, or whose planner was told or brought back.
     pub started: TaskOutcomes,
     /// Agents that heard now what changed while they were busy, or why not.
@@ -62,12 +65,29 @@ impl RoundReport {
     pub fn is_empty(&self) -> bool {
         let RoundReport { freed, started, news, cleared, announced, .. } = self;
         freed.is_empty()
+            && self.still_running.is_empty()
             && started.is_empty()
             && news.is_empty()
             && cleared.is_empty()
             && announced.is_empty()
             && self.failures.is_empty()
             && self.failed_steps.is_empty()
+    }
+
+    /// Return whether something that was tried did not succeed.
+    pub fn has_failure(&self) -> bool {
+        let is_failure = |event: &Event| {
+            matches!(event, Event::AgentNotTold { .. } | Event::FolderNotRemoved { .. })
+        };
+        !(self.failures.is_empty()
+            && self.failed_steps.is_empty()
+            && self.still_running.is_empty())
+            || self.news.iter().chain(&self.cleared).any(is_failure)
+            || self
+                .freed
+                .iter()
+                .chain(&self.started)
+                .any(|(_, outcome)| outcome.is_err())
     }
 
     /// Return what a step gave, or nothing if it failed. Why is kept in the report.
@@ -109,8 +129,12 @@ impl Round<'_> {
     pub fn run(&self, slots: u64) -> Result<RoundReport> {
         let Round { root, actor, writer } = *self;
         let settings = Settings::read(root)?;
-        let mut report = RoundReport::default();
-        report.freed = report.result_of(self.requeue_lost(&settings));
+        let mut report = RoundReport {
+            still_running: orphaned_agents::end_all(root, settings.host),
+            ..RoundReport::default()
+        };
+        let freed = self.requeue_lost(&settings, &report.still_running);
+        report.freed = report.result_of(freed);
         let board = store::board(root)?;
         let updates =
             AgentUpdates { root, settings: &settings, board: &board, caller: None };
@@ -142,11 +166,15 @@ impl Round<'_> {
     }
 
     /// Put the tasks back in the queue whose agent is gone. Where the host does not
-    /// answer, the agent may still be there, so nothing is done.
-    fn requeue_lost(&self, settings: &Settings) -> Result<TaskOutcomes> {
+    /// answer, the agent may still be there, so nothing is done. The same goes for one
+    /// that could not be ended.
+    fn requeue_lost(
+        &self,
+        settings: &Settings,
+        still_running: &BTreeMap<String, Failure>,
+    ) -> Result<TaskOutcomes> {
         let Round { root, .. } = *self;
         let host = settings.host;
-        let still_running = orphaned_agents::end_all(root, host);
         let board = store::board(root)?;
         let mut outcomes = TaskOutcomes::new();
         for task in board.tasks() {
@@ -159,15 +187,12 @@ impl Round<'_> {
             }
             let agent = task.id.to_string();
             let status = host.status_of(&agent, root);
-            if !status.is_gone() {
+            if !status.is_gone() || still_running.contains_key(&agent) {
                 continue;
             }
-            let outcome = match still_running.get(&agent) {
-                Some(failure) => Err(failure.clone()),
-                None => self.actions().perform(|situation| {
-                    recovery::requeue_after_loss(&task.id, &status, situation)
-                }),
-            };
+            let outcome = self.actions().perform(|situation| {
+                recovery::requeue_after_loss(&task.id, &status, situation)
+            });
             outcomes.push((task.id.clone(), outcome));
         }
         Ok(outcomes)

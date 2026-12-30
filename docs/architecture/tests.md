@@ -20,6 +20,7 @@ No test starts a real agent. Small scripts stand in for `hc`, `claude` and the o
 | :--- | :--- |
 | `crates/domain/tests/`, `crates/operations/tests/` | The rules, without a file |
 | `crates/adapters/tests/` | Files, git, settings |
+| `crates/application/tests/` | When the person hears of a fault of the motor |
 | `crates/presenters/tests/` | How text is laid out |
 | `crates/cli/tests/` | The built program from outside, and the checks below |
 

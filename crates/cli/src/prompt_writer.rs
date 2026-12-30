@@ -12,6 +12,7 @@ use cwk_application::prompt_sources::{RoomSources, TaskSources};
 use cwk_application::session_hook::InstructionWriter;
 use cwk_domain::call::Call;
 use cwk_domain::failure::{Failure, Result};
+use cwk_domain::motor::MotorFault;
 use cwk_domain::names::{RoleName, TaskId};
 use cwk_domain::proposal::Proposal;
 use cwk_domain::role::Role;
@@ -64,8 +65,8 @@ impl MessageWriter for PromptWriter<'_> {
         proposal_view::as_prompt_text(proposals)
     }
 
-    fn motor_failure(&self, failure: &Failure) -> String {
-        calls::as_motor_failure(failure)
+    fn motor_fault(&self, fault: MotorFault, failure: &Failure) -> String {
+        calls::as_motor_fault(fault, failure)
     }
 }
 

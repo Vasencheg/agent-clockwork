@@ -5,6 +5,7 @@ use cwk_domain::board::Board;
 use cwk_domain::call::{Call, CallReason, Recipient};
 use cwk_domain::failure::Failure;
 use cwk_domain::handoff::UnacceptedProducers;
+use cwk_domain::motor::MotorFault;
 use cwk_domain::names::RoleName;
 
 use crate::block::Block;
@@ -162,12 +163,20 @@ pub fn as_message(call: &Call) -> String {
     format!("{}\n  {}", as_sentence(call), next_step(call))
 }
 
-/// Return the notice that no round of the motor succeeds.
-pub fn as_motor_failure(failure: &Failure) -> String {
-    format!(
-        "the motor cannot run a round, so nothing starts: {}\nSee: cwk board",
-        first_line(&refusal::for_person(failure))
-    )
+/// Return the notice about a fault of the motor.
+pub fn as_motor_fault(fault: MotorFault, failure: &Failure) -> String {
+    let because = refusal::for_person(failure);
+    let because = first_line(&because);
+    let sentence = match fault {
+        MotorFault::NoRound => {
+            format!("the motor cannot run a round, so nothing starts: {because}")
+        }
+        MotorFault::FailedStep => {
+            format!("a part of each round of the motor fails: {because}")
+        }
+        MotorFault::AgentLeft => because.to_string(),
+    };
+    format!("{sentence}\nSee: cwk board")
 }
 
 /// Return what is so: with a task, or with a proposal that has none.
