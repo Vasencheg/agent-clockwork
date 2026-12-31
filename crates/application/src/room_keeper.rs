@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use cwk_adapters::host::Host;
+use cwk_adapters::host::{self, Host};
 use cwk_adapters::launcher::{self, AgentStart};
 use cwk_adapters::role_setups::RoleSetups;
 use cwk_adapters::settings::Settings;
@@ -20,6 +20,7 @@ use cwk_domain::prompt::render;
 use cwk_domain::room::Room;
 use cwk_operations::room as room_operation;
 
+use crate::agent_monitor::state_text;
 use crate::bookkeeping;
 use crate::conversation_choice::choose_conversation;
 use crate::library::Library;
@@ -50,7 +51,7 @@ impl RoomKeeper<'_> {
     ) -> Result<OpenRoom> {
         let host = Settings::read(self.root)?.host;
         if !host.has_terminal() {
-            let others = Host::ALL.into_iter().filter(|other| other.has_terminal());
+            let others = host::ALL.into_iter().filter(|other| other.has_terminal());
             let others: Vec<&str> = others.map(Host::as_text).collect();
             return fail(format!(
                 "{} has no terminal, and the room needs one. Choose another under \
@@ -78,7 +79,12 @@ impl RoomKeeper<'_> {
     }
 
     /// Leave the agent that is there, or start one.
-    fn ensure_agent(&self, host: Host, room: &Room, is_fresh: bool) -> Result<()> {
+    fn ensure_agent(
+        &self,
+        host: &'static dyn Host,
+        room: &Room,
+        is_fresh: bool,
+    ) -> Result<()> {
         let agent = room.id.to_string();
         match host.status_of(&agent, self.root) {
             AgentStatus::Unreachable { because } => return fail(because),
@@ -105,7 +111,7 @@ impl RoomKeeper<'_> {
     /// agent does, as the caller has just asked.
     pub fn send_text(
         &self,
-        host: Host,
+        host: &'static dyn Host,
         room: &Room,
         status: &AgentStatus,
         text: &str,
@@ -124,16 +130,15 @@ impl RoomKeeper<'_> {
             AgentStatus::Exited { .. } | AgentStatus::NotStarted => {
                 self.launch(host, room, text, because)
             }
-            AgentStatus::Unreported { because }
-            | AgentStatus::Untracked { because }
-            | AgentStatus::Unreachable { because } => {
-                fail(format!("the planner in the room cannot be told: {because}"))
-            }
             AgentStatus::Starting
             | AgentStatus::Working { .. }
             | AgentStatus::Blocked { .. }
-            | AgentStatus::Faulted { .. } => {
-                fail("the planner is in the room and cannot be told there.")
+            | AgentStatus::Faulted { .. }
+            | AgentStatus::Unreported { .. }
+            | AgentStatus::Untracked { .. }
+            | AgentStatus::Unreachable { .. } => {
+                let state = state_text(status);
+                fail(format!("the planner in the room cannot be told: {state}."))
             }
         }
     }
@@ -145,7 +150,7 @@ impl RoomKeeper<'_> {
     /// changed it.
     fn launch(
         &self,
-        host: Host,
+        host: &'static dyn Host,
         room: &Room,
         message: &str,
         because: &str,

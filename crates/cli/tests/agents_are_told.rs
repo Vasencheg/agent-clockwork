@@ -10,9 +10,13 @@ use std::{env, fs, process};
 
 use project::isolated;
 
-/// Answers that an agent waits for input, and writes down what it is told.
+/// Answers that an agent waits for input, and writes down what it is told. While a file
+/// `silent` is there, it does not say how an agent does.
 const HC: &str = r#"#!/bin/sh
-if [ "$1" = get ]; then
+if [ "$1" = get ] && [ -f "$BOARD/../silent" ]; then
+    echo '{"error": {"kind": "locked", "message": "the server is locked"}}'
+    exit 1
+elif [ "$1" = get ]; then
     printf '{"labels": {"board": "%s"}, "state": "live", ' "$BOARD"
     echo '"turn": 2, "created_ms": 1, "status": {"state": "idle"}}'
 else
@@ -108,6 +112,16 @@ fn an_answer_reaches_the_agent_that_waits() {
         messages.starts_with("send --json peb-1 -- `peb-1` is yours to go on with.")
     );
     assert!(messages.contains("\n\nBlue.\n"), "{messages}");
+}
+
+#[test]
+fn it_is_said_why_the_state_of_an_agent_is_not_known() {
+    let project = Project::new("silent");
+    project.write("silent", "");
+    let printed = project.type_at("", &ANSWER);
+    let words: Vec<&str> = printed.split_whitespace().collect();
+    assert!(words.join(" ").contains("the server is locked"), "{printed}");
+    assert_eq!(project.said(), "");
 }
 
 #[test]

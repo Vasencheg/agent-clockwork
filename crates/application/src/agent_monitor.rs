@@ -39,7 +39,7 @@ pub fn live_agents(
 pub fn waiting_for_news(
     root: &Path,
     tasks: &Board,
-    host: Host,
+    host: &'static dyn Host,
 ) -> Result<BTreeSet<TaskId>> {
     let journal = Journal::read(root)?;
     let is_waiting = |id: &TaskId| {
@@ -50,4 +50,22 @@ pub fn waiting_for_news(
     };
     let new = tasks.tasks().filter(|task| task.stage == Stage::New);
     Ok(new.map(|task| task.id.clone()).filter(is_waiting).collect())
+}
+
+/// Return how an agent does, for the sentence that says why it was not told something.
+/// It has no full stop at the end.
+pub fn state_text(status: &AgentStatus) -> String {
+    let text = match status {
+        AgentStatus::Starting | AgentStatus::Working { .. } => "the agent is busy",
+        AgentStatus::Idle { .. } => "the agent waits for a message",
+        AgentStatus::Blocked { .. } => "the agent waits at a dialog in its terminal",
+        AgentStatus::Faulted { .. } => {
+            "the agent stopped on an error, see its terminal"
+        }
+        AgentStatus::Exited { .. } | AgentStatus::NotStarted => "no agent is there",
+        AgentStatus::Unreported { because }
+        | AgentStatus::Untracked { because }
+        | AgentStatus::Unreachable { because } => because.trim_end_matches('.'),
+    };
+    text.to_string()
 }

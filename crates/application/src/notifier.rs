@@ -45,7 +45,7 @@ pub trait MessageWriter: InstructionWriter {
 /// Tells the calls of one board as it is now.
 pub struct Notifier<'a> {
     pub root: &'a Path,
-    pub host: Host,
+    pub host: &'static dyn Host,
     pub writer: &'a dyn MessageWriter,
     pub board: &'a Board,
     pub proposals: &'a ProposalMap,
@@ -175,7 +175,7 @@ impl Notifier<'_> {
             return Ok(false);
         };
         let status = self.host.status_of(&room.id.to_string(), self.root);
-        if !(status.is_idle() || status.is_gone()) {
+        if !status.is_at_rest() {
             return Ok(false);
         }
         let text = self.prompt(batch, self.live.proposals_for_room.clone())?;

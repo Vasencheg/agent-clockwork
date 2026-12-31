@@ -11,7 +11,7 @@ use cwk_domain::names::{ModelName, RoleName};
 use cwk_domain::setup::{Effort, Setup};
 use toml::Table;
 
-use crate::providers;
+use crate::providers::adapter_of;
 use crate::settings_file::{
     as_table, merged, read_board, read_machine, table, text, unknown,
 };
@@ -83,8 +83,9 @@ fn read_setup(section: &Table, path: &str, base: &Setup) -> Result<Setup> {
         }
         setup.effort = effort;
     }
-    match providers::unsupported(&setup) {
-        None => Ok(setup),
-        Some(because) => fail(format!("`{path}` in settings: {because}.")),
+    let adapter = adapter_of(setup.provider);
+    match setup.model.as_ref().map_or(Ok(()), |model| adapter.check_model(model)) {
+        Ok(()) => Ok(setup),
+        Err(failure) => fail(format!("`{path}` in settings: {failure}.")),
     }
 }

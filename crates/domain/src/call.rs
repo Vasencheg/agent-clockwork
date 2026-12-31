@@ -375,9 +375,7 @@ impl CallSources<'_> {
             AgentStatus::Unreachable { because } => {
                 Some(to_person(CallReason::AgentUnreachable).with_detail(because))
             }
-            AgentStatus::Idle { turn }
-                if task.stage == Stage::InProgress && self.board.is_leaf(&task.id) =>
-            {
+            AgentStatus::Idle { turn } if self.board.is_at_work(task) => {
                 let has_begun = *turn > 0;
                 let reason = if has_begun {
                     CallReason::AgentIdle

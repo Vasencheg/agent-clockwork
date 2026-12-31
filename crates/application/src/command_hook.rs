@@ -6,7 +6,8 @@
 
 use std::path::Path;
 
-use cwk_adapters::hook_call::{self, HookCall, ShellCall};
+use cwk_adapters::hook_call::{HookPayload, ShellCall};
+use cwk_adapters::providers::adapter_of;
 use cwk_adapters::settings::Settings;
 use cwk_adapters::{git, git_line, roles, shell, store, worktrees};
 use cwk_domain::actor::Actor;
@@ -55,7 +56,8 @@ impl CommandHook<'_> {
     /// programs ask for a command only, so a call without one is not understood, and
     /// what it would run is not known.
     pub fn refusal_of(&self, payload: &str) -> Result<Option<Failure>> {
-        let Some(call) = HookCall::read(self.provider, payload).shell_call() else {
+        let payload = HookPayload::read(payload);
+        let Some(call) = adapter_of(self.provider).shell_call(&payload) else {
             let because = "the command could not be read from the call of the hook, so it \
                            may not run. Tell the person that the agent program may \
                            have changed.";
@@ -72,7 +74,7 @@ impl CommandHook<'_> {
 
     /// Return what the hook has to print so that the command is not run.
     pub fn answer(&self, because: &str) -> String {
-        hook_call::refusal(self.provider, because)
+        adapter_of(self.provider).refusal(because)
     }
 
     /// Do the same as `refusal_of`, or fail if that cannot be known.

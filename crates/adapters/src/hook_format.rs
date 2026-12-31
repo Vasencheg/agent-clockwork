@@ -1,7 +1,6 @@
-//! How each agent program keeps its hooks, the commands by which it calls the engine
-//! back. What is sent through a hook is read in `hook_call.rs`.
+//! How an agent program can keep its hooks, the commands by which it calls the engine
+//! back. Which program keeps them how is said in its module under `providers/`.
 
-use cwk_domain::conversation::Provider;
 use serde_json::{Value, json};
 
 /// A moment at which a program calls the engine.
@@ -40,29 +39,9 @@ pub struct HookFormat {
     /// The part of the file with the hooks of the engine.
     pub section: &'static str,
     /// The tool that runs commands in a shell.
-    shell_tool: &'static str,
+    pub(crate) shell_tool: &'static str,
     /// Whether each entry is a group of hooks, and not only those for a tool.
-    groups_all: bool,
-}
-
-/// Return how a program keeps its hooks, or `None` for one that gets a plugin of the
-/// engine at its start, and needs no file in the project.
-pub fn hook_format(provider: Provider) -> Option<HookFormat> {
-    match provider {
-        Provider::Claude => Some(HookFormat {
-            file: ".claude/settings.local.json",
-            section: "hooks",
-            shell_tool: "Bash",
-            groups_all: true,
-        }),
-        Provider::Agy => Some(HookFormat {
-            file: ".agents/hooks.json",
-            section: "agent-clockwork",
-            shell_tool: "run_command",
-            groups_all: false,
-        }),
-        Provider::Opencode => None,
-    }
+    pub(crate) groups_all: bool,
 }
 
 impl HookFormat {

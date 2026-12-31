@@ -56,10 +56,8 @@ impl Board {
     /// Return whether the agent in the room of that role is told about the task: work
     /// it has yet to plan, or its goal in progress.
     pub fn is_heard_in_room(&self, task: &Task, role: &RoleName) -> bool {
-        let is_goal_in_progress = task.role == *role
-            && task.stage == Stage::InProgress
-            && !self.is_leaf(&task.id);
-        is_goal_in_progress || self.is_planned_in_room(task, role)
+        task.role == *role && self.is_goal_in_progress(task)
+            || self.is_planned_in_room(task, role)
     }
 
     /// Return the roles that can answer a question on the task: those of the goals

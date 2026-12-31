@@ -6,7 +6,8 @@
 
 use std::path::Path;
 
-use cwk_adapters::hook_call::{self, HookCall};
+use cwk_adapters::hook_call::HookPayload;
+use cwk_adapters::providers::adapter_of;
 use cwk_adapters::store::{Store, write_in_folder};
 use cwk_adapters::{prompts, room_file, running_agents};
 use cwk_domain::conversation::{Conversation, Provider};
@@ -59,7 +60,8 @@ impl SessionHook<'_> {
     /// marks and gets no answer.
     pub fn answer(&self, agent: &str, payload: &str, rules: &str) -> Result<String> {
         let nothing = Ok(String::new());
-        let Some(session) = HookCall::read(self.provider, payload).session() else {
+        let adapter = adapter_of(self.provider);
+        let Some(session) = adapter.session(&HookPayload::read(payload)) else {
             return fail(format!(
                 "{} reported a new conversation without its name, so it was not \
                  recorded and cannot be resumed.",
@@ -82,12 +84,12 @@ impl SessionHook<'_> {
             return nothing;
         }
         let instructions = self.saved_instructions(agent, &place)?;
-        if hook_call::fits(self.provider, &instructions.directive) {
+        if adapter.fits(&instructions.directive) {
             self.record(&place, &session.name, &instructions.digest())?;
-            return Ok(hook_call::answer(self.provider, &instructions.directive));
+            return Ok(adapter.answer(&instructions.directive));
         }
         self.record(&place, &session.name, "")?;
-        Ok(hook_call::answer(self.provider, &self.prompt_location(agent)?))
+        Ok(adapter.answer(&self.prompt_location(agent)?))
     }
 
     fn place_of(&self, agent: &str) -> Result<Place> {
@@ -108,10 +110,10 @@ impl SessionHook<'_> {
         let shortened = self.render(prompts::SHORTENED, &[])?;
         let values = [("UPDATE", &*shortened), ("DIRECTIVE", &*directive)];
         let mut text = self.render(prompts::UPDATE_AND_DIRECTIVE, &values)?;
-        if !hook_call::fits(self.provider, &text) {
+        if !adapter_of(self.provider).fits(&text) {
             text = format!("{shortened}\n\n{}", self.prompt_location(agent)?);
         }
-        Ok(hook_call::answer(self.provider, &text))
+        Ok(adapter_of(self.provider).answer(&text))
     }
 
     /// Return the whole prompt, written down where the agent can read it again.

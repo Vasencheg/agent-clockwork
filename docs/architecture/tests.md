@@ -48,7 +48,8 @@ These files are in `crates/cli/tests/`. Each fails when it finds one of the foll
 
 - a vague name, or a word that the [domain language](domain-language.md) refuses;
 - a module that is missing in [What calls what](what-calls-what.md);
-- a command named below the presenters.
+- a command named below the presenters;
+- a choice by agent program anywhere but in `adapter_of`.
 
 **`assets.rs`**
 

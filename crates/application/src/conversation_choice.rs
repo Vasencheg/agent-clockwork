@@ -3,7 +3,7 @@
 //! An agent goes on where the same program had it before. It begins anew after its
 //! agent was lost too often, because the conversation itself may be what fails.
 
-use cwk_adapters::providers;
+use cwk_adapters::providers::adapter_of;
 use cwk_domain::conversation::{Conversation, Provider, Session};
 use cwk_domain::failure::Result;
 
@@ -23,7 +23,7 @@ pub fn choose_conversation(
         let session = Session { name: earlier.name.clone(), is_resumed: true };
         return Ok((Some(session), Some(Conversation { rules, ..earlier.clone() })));
     }
-    let Some(name) = providers::new_session_name(provider)? else {
+    let Some(name) = adapter_of(provider).new_session_name()? else {
         return Ok((None, None));
     };
     let session = Session { name: name.clone(), is_resumed: false };

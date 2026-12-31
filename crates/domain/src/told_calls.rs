@@ -83,8 +83,7 @@ impl ToldCalls {
                 let mut tasks: Vec<&Task> =
                     task.map(|task| board.ancestors(&task.id)).unwrap_or_default();
                 tasks.extend(task);
-                let rests = room
-                    .is_some_and(|room| room.agent.is_idle() || room.agent.is_gone());
+                let rests = room.is_some_and(|room| room.agent.is_at_rest());
                 rests && !tasks.iter().any(|task| task.role == *role && is_asking(task))
             }
         };

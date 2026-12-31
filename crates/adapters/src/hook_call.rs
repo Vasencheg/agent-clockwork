@@ -1,20 +1,10 @@
-//! What an agent program sends to a hook of the engine, and what it expects back. Both
-//! are JSON, and each program has its own names for the same. For `opencode` a plugin of
-//! the engine sends it, and expects a plain text back.
+//! What an agent program sends to a hook of the engine. It is JSON, and each program has
+//! its own names for the same: they are in its module under `providers/`.
 
-use cwk_domain::conversation::Provider;
-use serde_json::{Value, json};
+use serde_json::Value;
 
-use crate::hook_format::HookEvent;
-
-/// How many characters of an answer `claude` gives to its agent.
-const CLAUDE_LIMIT: usize = 10_000;
-
-/// A call of a hook by an agent program.
-pub struct HookCall {
-    provider: Provider,
-    payload: Value,
-}
+/// What a program sent. What cannot be read holds nothing.
+pub struct HookPayload(Value);
 
 /// The conversation that an agent program says it is in.
 pub struct ReportedSession {
@@ -31,50 +21,23 @@ pub struct ShellCall {
     pub folder: Option<String>,
 }
 
-impl HookCall {
-    /// Read what a program sent. What cannot be read holds nothing.
-    pub fn read(provider: Provider, payload: &str) -> HookCall {
+impl HookPayload {
+    pub fn read(payload: &str) -> HookPayload {
         let payload = serde_json::from_str(&without_split_emoji(payload));
-        HookCall { provider, payload: payload.unwrap_or_default() }
+        HookPayload(payload.unwrap_or_default())
     }
 
-    fn text_at(&self, place: &str) -> Option<&str> {
-        self.payload.pointer(place)?.as_str()
+    /// Return what is at a place like `/toolCall/args`.
+    pub(crate) fn value_at(&self, place: &str) -> Option<&Value> {
+        self.0.pointer(place)
     }
 
-    /// Return the conversation, or `None` if it is not named.
-    pub fn session(&self) -> Option<ReportedSession> {
-        let root = &self.payload["rootConversationId"];
-        let (key, is_of_subagent) = match self.provider {
-            // A subagent does not call this hook.
-            Provider::Claude => ("/session_id", false),
-            Provider::Agy => {
-                let own = &self.payload["conversationId"];
-                ("/conversationId", !root.is_null() && root != own)
-            }
-            Provider::Opencode => ("/sessionID", self.text_at("/parentID").is_some()),
-        };
-        let name = self.text_at(key)?.trim().to_string();
-        let is_shortened = match self.provider {
-            Provider::Claude => self.text_at("/source") == Some("compact"),
-            Provider::Agy => false,
-            Provider::Opencode => self.payload["isShortened"] == true,
-        };
-        (!name.is_empty()).then_some(ReportedSession {
-            name,
-            is_of_subagent,
-            is_shortened,
-        })
+    pub(crate) fn text_at(&self, place: &str) -> Option<&str> {
+        self.value_at(place)?.as_str()
     }
 
-    /// Return the command for the shell, or `None` if the call does not name one where
-    /// this program is known to put it.
-    pub fn shell_call(&self) -> Option<ShellCall> {
-        let (line, folder) = match self.provider {
-            Provider::Claude => ("/tool_input/command", "/cwd"),
-            Provider::Agy => ("/toolCall/args/CommandLine", "/toolCall/args/Cwd"),
-            Provider::Opencode => ("/command", "/workdir"),
-        };
+    /// Return the command whose line and folder are at these places.
+    pub(crate) fn shell_call_at(&self, line: &str, folder: &str) -> Option<ShellCall> {
         Some(ShellCall {
             line: self.text_at(line)?.to_string(),
             folder: self.text_at(folder).map(ToString::to_string),
@@ -82,38 +45,11 @@ impl HookCall {
     }
 }
 
-/// Return whether the hook of a program can carry a text whole.
-pub fn fits(provider: Provider, text: &str) -> bool {
-    provider != Provider::Claude || text.chars().count() <= CLAUDE_LIMIT
-}
-
-/// Return what the hook prints at the start, so that the agent reads this text.
-pub fn answer(provider: Provider, text: &str) -> String {
-    match provider {
-        Provider::Claude => json!({"hookSpecificOutput": {
-            "hookEventName": HookEvent::Started.key(),
-            "additionalContext": text,
-        }})
-        .to_string(),
-        Provider::Agy => {
-            json!({"injectSteps": [{"ephemeralMessage": text}]}).to_string()
-        }
-        Provider::Opencode => text.to_string(),
-    }
-}
-
-/// Return what the hook prints so that the command is not run, and the agent learns
-/// why.
-pub fn refusal(provider: Provider, because: &str) -> String {
-    match provider {
-        Provider::Claude => json!({"hookSpecificOutput": {
-            "hookEventName": HookEvent::BeforeCommand.key(),
-            "permissionDecision": "deny",
-            "permissionDecisionReason": because,
-        }})
-        .to_string(),
-        Provider::Agy => json!({"decision": "deny", "reason": because}).to_string(),
-        Provider::Opencode => because.to_string(),
+impl ReportedSession {
+    /// Return it, or `None` if its name is empty.
+    pub(crate) fn if_named(self) -> Option<ReportedSession> {
+        let name = self.name.trim().to_string();
+        (!name.is_empty()).then_some(ReportedSession { name, ..self })
     }
 }
 

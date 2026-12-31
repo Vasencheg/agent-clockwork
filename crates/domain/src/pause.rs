@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::agent_status::AgentStatuses;
+use crate::agent_status::{AgentStatus, AgentStatuses};
 use crate::board::Board;
 use crate::names::{BranchName, TaskId};
 use crate::stage::Stage;
@@ -58,8 +58,7 @@ impl Board {
         let mut keeping = Vec::new();
         for task in self.paused() {
             let agent = agents.get(&task.id);
-            let has_ended_turn =
-                agent.is_some_and(|agent| agent.is_idle() || agent.is_gone());
+            let has_ended_turn = agent.is_some_and(AgentStatus::is_at_rest);
             let reason = match folder_of(task) {
                 None => HoldReason::UnreadableFolder,
                 Some(_) if !has_ended_turn => HoldReason::AgentBusy,

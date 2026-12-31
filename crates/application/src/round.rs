@@ -17,7 +17,6 @@ use cwk_domain::event::Event;
 use cwk_domain::failure::{Failure, Remedy, Result, fail};
 use cwk_domain::names::TaskId;
 use cwk_domain::resource::as_list;
-use cwk_domain::stage::Stage;
 use cwk_domain::start_plan::{ResourceWait, StartPlan};
 use cwk_domain::worktree::{are_freed_by_person, no_folder_text};
 use cwk_operations::recovery;
@@ -192,10 +191,7 @@ impl Round<'_> {
         let mut outcomes = TaskOutcomes::new();
         for task in board.tasks() {
             // A stopped task waits for a person and needs no agent.
-            if task.stage != Stage::InProgress
-                || task.stopped_by.is_some()
-                || !board.is_leaf(&task.id)
-            {
+            if !board.is_at_work(task) || task.stopped_by.is_some() {
                 continue;
             }
             let agent = task.id.to_string();

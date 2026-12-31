@@ -384,6 +384,26 @@ fn the_room_is_not_told_what_it_heard_while_the_person_was_told() {
 }
 
 #[test]
+fn it_is_said_why_the_planner_in_the_room_is_not_told() {
+    for (state, reason) in [("blocked", "at a dialog"), ("error", "on an error")] {
+        let project = project(&format!("motor-room-{state}"));
+        project.add_task("peb-3", "feat/three", "");
+        project.change("door/.agent-clockwork/tasks/peb-3.md", "reviewer", "architect");
+        printed(&project, &["room"]);
+        let room = project.started_with("--name").unwrap();
+        project.set_terminal(&room, state);
+        printed(&project, &["task", "halt", "--id", "peb-3", "--reason", "Wait"]);
+        printed(&project, &["task", "lift", "--id", "peb-3"]);
+        let output = project.run(&["motor", "once"]);
+        let shown = String::from_utf8(output.stdout).unwrap();
+        let words: Vec<&str> = shown.split_whitespace().collect();
+        let shown = words.join(" ");
+        assert!(shown.contains("in the room cannot be told"), "{shown}");
+        assert!(shown.contains(reason), "{shown}");
+    }
+}
+
+#[test]
 fn an_agent_hears_of_a_second_stop_for_the_same_reason() {
     let project = project("motor-again");
     project.is_started("peb-1");

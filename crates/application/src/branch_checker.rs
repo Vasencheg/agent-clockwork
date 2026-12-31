@@ -8,8 +8,6 @@ use cwk_domain::board::Board;
 use cwk_domain::branch_blocker::BranchBlocker;
 use cwk_domain::failure::Result;
 use cwk_domain::names::{BranchName, TaskId};
-use cwk_domain::readiness::Readiness;
-use cwk_domain::stage::Stage;
 use cwk_domain::task::Task;
 
 /// Says which tasks could start if it were not for their branch.
@@ -49,7 +47,7 @@ impl BranchChecker<'_> {
         task: &Task,
         board: &Board,
     ) -> Result<Option<BranchBlocker>> {
-        if !may_be_held(task, board) {
+        if !board.is_ready_to_start(task) {
             return Ok(None);
         }
         let own = board.branch_of(task).filter(|own| *own != self.base);
@@ -120,11 +118,4 @@ impl BranchChecker<'_> {
             can_be_named: board.get(goal).is_some_and(|goal| !goal.stage.is_terminal()),
         }))
     }
-}
-
-/// Return whether the task would start now if its branch allowed it.
-pub fn may_be_held(task: &Task, board: &Board) -> bool {
-    task.stage == Stage::New
-        && board.is_leaf(&task.id)
-        && board.readiness(task) == Readiness::Ready
 }

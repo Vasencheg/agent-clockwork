@@ -28,6 +28,14 @@ pub enum Readiness {
 }
 
 impl Board {
+    /// Return whether the task is new work that waits for nothing on the board. A goal is
+    /// not: it begins with the first task beneath it.
+    pub fn is_ready_to_start(&self, task: &Task) -> bool {
+        task.stage == Stage::New
+            && self.is_leaf(&task.id)
+            && self.readiness(task) == Readiness::Ready
+    }
+
     /// Return whether unfinished work waits for a check of this task that failed.
     pub fn is_failure_awaited(&self, task: &Task) -> bool {
         let is_unusable = |name| {

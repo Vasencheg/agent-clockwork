@@ -17,7 +17,7 @@ pub struct AgentPrograms {
     /// Each program, and whether the host finds it.
     pub programs: Vec<(Provider, bool)>,
     pub setups: Vec<(RoleName, Setup)>,
-    pub host: Host,
+    pub host: &'static dyn Host,
     /// Whether the host itself is on this machine.
     pub has_host: bool,
 }

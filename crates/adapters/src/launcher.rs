@@ -3,7 +3,7 @@
 //! Before a program starts, its skills and hooks are written, and the host is asked
 //! whether the agent will be able to run the engine.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use cwk_domain::agent_status::AgentStatus;
 use cwk_domain::conversation::{Provider, Session};
@@ -13,7 +13,8 @@ use cwk_domain::setup::Setup;
 use cwk_domain::variables;
 
 use crate::folder_settings::FolderSettings;
-use crate::host::{Host, Launch};
+use crate::host::{self, Host, Launch};
+use crate::providers::{ProgramStart, adapter_of};
 use crate::settings_file::machine_folder;
 use crate::store::write_in_folder;
 use crate::{hooks, prompts, providers, skills, worktrees};
@@ -41,11 +42,11 @@ pub struct AgentStart<'a> {
 }
 
 /// Refuse if the host is not on this machine.
-pub fn check_host(host: Host) -> Result<()> {
+pub fn check_host(host: &'static dyn Host) -> Result<()> {
     if host.is_installed() {
         return Ok(());
     }
-    let installed = Host::ALL.into_iter().filter(|other| other.is_installed());
+    let installed = host::ALL.into_iter().filter(|other| other.is_installed());
     fail(format!(
         "{} is not on this machine, and agents here run in it. Install it, or choose \
          another under [host] in settings. Installed: {}.",
@@ -59,7 +60,7 @@ pub fn check_host(host: Host) -> Result<()> {
 /// If another program goes on with the task, the agent of the earlier one is ended, and
 /// its terminal is free then.
 pub fn tell_running(
-    host: Host,
+    host: &'static dyn Host,
     root: &Path,
     agent: &str,
     message: &str,
@@ -103,7 +104,7 @@ pub fn tell_running(
 }
 
 /// Start the program of an agent, and do not wait for it.
-pub fn start(host: Host, order: &AgentStart) -> Result<()> {
+pub fn start(host: &'static dyn Host, order: &AgentStart) -> Result<()> {
     let AgentStart { root, agent, role, setup, folder, .. } = *order;
     let program = find_program(host, role, setup.provider)?;
     let assets = skills::publish()?;
@@ -117,17 +118,17 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
         ));
     }
     check_engine(host)?;
-    let trusted = is_trusted(root, folder, setup.provider)?.then_some(folder);
-    let has_terminal = host.has_terminal();
-    let words = providers::start_words(
+    let trusted_with = project_to_trust(root, folder)?;
+    let launch = adapter_of(setup.provider).launch(&ProgramStart {
         setup,
-        &assets,
-        order.message,
-        order.session,
-        order.is_in_room,
-        has_terminal,
-        trusted,
-    );
+        assets: &assets,
+        prompt: order.message,
+        session: order.session,
+        is_in_room: order.is_in_room,
+        has_terminal: host.has_terminal(),
+        folder,
+        trusted_with: trusted_with.as_deref(),
+    });
     // Before the start: a fault after it would leave an agent that the board does not
     // know of.
     write_in_folder(&prompts::directive_path(root, agent), order.directive)?;
@@ -143,15 +144,9 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
         (variables::BOARD, board.display().to_string()),
         (variables::MACHINE, machine.display().to_string()),
     ];
-    environment.extend(providers::settings_variable(
-        setup,
-        &assets,
-        order.message,
-        order.session,
-        order.is_in_room,
-    ));
+    environment.extend(launch.variables);
     host.start(&Launch {
-        command: [vec![program], words].concat(),
+        command: [vec![program], launch.words].concat(),
         agent,
         role,
         board: root,
@@ -161,7 +156,11 @@ pub fn start(host: Host, order: &AgentStart) -> Result<()> {
 }
 
 /// Return the path of an agent program where agents run.
-fn find_program(host: Host, role: &RoleName, provider: Provider) -> Result<String> {
+fn find_program(
+    host: &'static dyn Host,
+    role: &RoleName,
+    provider: Provider,
+) -> Result<String> {
     if let Some(path) = host.find_program(providers::binary(provider)) {
         return Ok(path);
     }
@@ -178,7 +177,7 @@ fn find_program(host: Host, role: &RoleName, provider: Provider) -> Result<Strin
 }
 
 /// Refuse if an agent could not run the engine: it could not hand its work over.
-pub fn check_engine(host: Host) -> Result<()> {
+pub fn check_engine(host: &'static dyn Host) -> Result<()> {
     let Some(problem) = host.why_fails(PROGRAM) else {
         return Ok(());
     };
@@ -194,17 +193,19 @@ pub fn check_engine(host: Host) -> Result<()> {
             format!("{path} fails where agents run: {problem}.")
         }
     };
-    fail(format!("{fact} {}", host.environment_hint()).trim_end())
+    fail(match host.environment_hint() {
+        Some(hint) => format!("{fact} {hint}"),
+        None => fact,
+    })
 }
 
-/// Return whether the agent need not ask about its folder: the engine made it, for a
-/// project that the person trusts already.
-fn is_trusted(root: &Path, folder: &Path, provider: Provider) -> Result<bool> {
+/// Return the project whose trust holds for the folder of an agent too, or `None`. The
+/// engine has made that folder, and the person allows it in the settings.
+fn project_to_trust(root: &Path, folder: &Path) -> Result<Option<PathBuf>> {
     let project = worktrees::project_of(root)?.folder;
     let is_made = folder.canonicalize().ok().as_ref() != Some(&project);
-    Ok(is_made
-        && FolderSettings::read(root)?.are_trusted
-        && providers::trusts(provider, &project))
+    let is_allowed = is_made && FolderSettings::read(root)?.are_trusted;
+    Ok(is_allowed.then_some(project))
 }
 
 fn listed(names: impl Iterator<Item = &'static str>) -> String {

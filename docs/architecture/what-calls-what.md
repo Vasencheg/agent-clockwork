@@ -63,10 +63,10 @@ Where `application` needs formatted prompts or notices from the upper layer, it 
 | `bookkeeping.rs` | `write_down`, `write_down_change` | the journal, then a commit of the board on its own branch |
 | `aftermath.rs` | `Aftermath` | post-save steps: stop finished agents, announce updates, clean up |
 | `agent_launcher.rs` | `AgentLauncher`, `Instructions`, `FailedLaunch` | start or message an agent, then save task state |
-| `agent_monitor.rs` | `live_agents`, `waiting_for_news` | query host status for active tasks and idle resuming tasks |
+| `agent_monitor.rs` | `live_agents`, `waiting_for_news`, `state_text` | query host status for active tasks and idle resuming tasks; say why an agent cannot be told now |
 | `agent_programs.rs` | `AgentPrograms`, `setup_of` | which agent program each role uses and whether it is installed |
 | `agent_updates.rs` | `AgentUpdates`, `news_text`, `changes_text` | deliver answers, lifted stops, returns and stop notices |
-| `branch_checker.rs` | `BranchChecker`, `may_be_held` | check git for missing branches and unmerged required files |
+| `branch_checker.rs` | `BranchChecker` | check git for missing branches and unmerged required files |
 | `branch_cleaner.rs` | `BranchCleaner` | remove finished worktrees and empty engine branches |
 | `branch_work.rs` | `commit`, `check_name`, `apply_name` | commit checkpoints and rename branches in git |
 | `command_hook.rs` | `CommandHook` | decide whether an agent may run a shell command |
@@ -241,10 +241,10 @@ Nothing here is stored. Multi-task rules are methods on `Board` or summary types
 **Agents and hosts**
 
 - `launcher.rs` puts an agent to work, on a host.
-- `host.rs`: where agents run. The terminals of `hc` are in `herdr_core.rs`.
-- `providers.rs`: what differs between the agent programs.
+- `host.rs`: the trait `Host`, a place where agents run. Each has one module: `host/herdr_core.rs` for the terminals of `hc`, and `host/process.rs` for tests. To add one, write its module, and name it in `ALL`.
+- `providers.rs`: the trait `ProviderAdapter`, with all that an agent program has to answer for. Each program has one module: `providers/claude.rs`, `providers/agy.rs` and `providers/opencode.rs`. To add one, write its module, and name it in `Provider` and in `adapter_of`.
 - `running_agents.rs` finds and ends agent programs by the marks they were started with.
-- `hooks.rs`, `hook_call.rs` and `hook_format.rs`: the hooks of the agent programs.
+- `hooks.rs` writes the hooks into the files of a project. `hook_format.rs` is how a program can keep them, and `hook_call.rs` what it sends through them.
 - `notice.rs`: the notice on the desktop of the person.
 - `brief_command.rs` runs a command that ends soon, such as `git`, and stops waiting after a limit.
 

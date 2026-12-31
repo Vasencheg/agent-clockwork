@@ -10,9 +10,7 @@ use crate::branch_blocker::BranchBlocker;
 use crate::failure::Failure;
 use crate::names::{BranchName, ResourceId, RoleName, TaskId};
 use crate::queue_order::QueueEntry;
-use crate::readiness::Readiness;
 use crate::resource::{ExternalUsage, Holder, ResourceMap};
-use crate::stage::Stage;
 use crate::task::Task;
 use crate::worktree::{OccupiedWorktree, WorktreePlace, WorktreePool};
 
@@ -120,10 +118,7 @@ impl StartConditions<'_> {
     /// not among them: it begins with the first task beneath it.
     fn ordered_queue(&self) -> Vec<QueueEntry> {
         let is_waiting = |task: &&Task| {
-            task.stage == Stage::New
-                && self.board.is_leaf(&task.id)
-                && !self.in_room.contains(&task.id)
-                && self.board.readiness(task) == Readiness::Ready
+            self.board.is_ready_to_start(task) && !self.in_room.contains(&task.id)
         };
         let waiting: Vec<&Task> = self.board.tasks().filter(is_waiting).collect();
         let mut queue = self.board.queue_of(&waiting);

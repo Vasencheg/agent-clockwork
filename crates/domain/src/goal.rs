@@ -110,6 +110,17 @@ impl Board {
         descendants
     }
 
+    /// Return whether an agent has begun the task and not handed it over. A goal is
+    /// never at work itself: what is beneath it is.
+    pub fn is_at_work(&self, task: &Task) -> bool {
+        task.stage == Stage::InProgress && self.is_leaf(&task.id)
+    }
+
+    /// Return whether the task is a goal in progress, so that it needs its planner.
+    pub fn is_goal_in_progress(&self, task: &Task) -> bool {
+        task.stage == Stage::InProgress && !self.is_leaf(&task.id)
+    }
+
     /// Return whether something beneath the goal is worked on.
     pub fn is_begun(&self, goal: &TaskId) -> bool {
         self.descendants(goal).iter().any(|part| part.stage == Stage::InProgress)
